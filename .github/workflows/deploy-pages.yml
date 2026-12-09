@@ -1,3 +1,4 @@
+# Publish after the repository Pages source has been set to GitHub Actions.
 name: Publish Opportunity Pet website
 on:
   push:
