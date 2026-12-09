@@ -58,7 +58,7 @@ function updateMotion() {
 }
 motion.addEventListener('click', () => { paused = !paused; previousTime = null; updateMotion(); });
 reducedMotion.addEventListener('change', event => { paused = event.matches; updateMotion(); });
-stages.forEach(button => button.addEventListener('click', () => { paused = true; showStage(Number(button.dataset.stage)); updateMotion(); }));
+stages.forEach(button => button.addEventListener('click', () => { showStage(Number(button.dataset.stage)); updateMotion(); }));
 document.getElementById('approve-demo').addEventListener('click', () => { showStage(2); });
 document.getElementById('skip-demo').addEventListener('click', () => { showStage(0); });
 document.getElementById('replay').addEventListener('click', () => { paused = reducedMotion.matches; showStage(0); updateMotion(); });
