@@ -32,29 +32,20 @@ let paused = reducedMotion.matches;
 let stage = 0;
 let elapsed = 0;
 let previousTime = null;
-let frameIndex = -1;
-const pet = document.getElementById('pet-frame');
 const stages = document.querySelectorAll('[data-stage]');
 const views = document.querySelectorAll('[data-view]');
 const status = document.getElementById('pet-status');
-const frames = Array.from({ length: 8 }, (_, index) => 'assets/walk_00' + (index + 1) + '.png');
-frames.forEach(src => { const image = new Image(); image.src = src; });
 function showStage(nextStage) {
   stage = nextStage;
   elapsed = 0;
-  frameIndex = -1;
   stages.forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.stage) === stage)));
   views.forEach(view => { view.hidden = Number(view.dataset.view) !== stage; });
   status.textContent = ['On opportunity patrol.', 'Boss, what do you think?', 'Brief handed to MAH.'][stage];
-  pet.src = 'assets/iron.png';
-  pet.classList.toggle('walking', stage === 0 && !paused);
 }
 function updateMotion() {
   document.body.classList.toggle('paused', paused);
   motion.textContent = paused ? 'Play motion' : 'Pause motion';
   motion.setAttribute('aria-pressed', String(paused));
-  pet.classList.toggle('walking', stage === 0 && !paused);
-  if (paused) pet.src = 'assets/iron.png';
 }
 motion.addEventListener('click', () => { paused = !paused; previousTime = null; updateMotion(); });
 reducedMotion.addEventListener('change', event => { paused = event.matches; updateMotion(); });
@@ -68,10 +59,7 @@ function tick(time) {
   if (!paused && !document.hidden) {
     elapsed += delta;
     if (elapsed >= 6500) showStage((stage + 1) % 3);
-    if (stage === 0) {
-      const nextFrame = Math.floor(elapsed / 130) % frames.length;
-      if (frameIndex !== nextFrame) { pet.src = frames[nextFrame]; frameIndex = nextFrame; }
-    }
+
   }
   requestAnimationFrame(tick);
 }
