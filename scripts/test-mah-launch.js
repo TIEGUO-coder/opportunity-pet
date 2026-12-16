@@ -13,9 +13,9 @@ const {
 } = require('../src/mah-launch');
 
 const payload = {
-  idempotencyKey: 'opportunity:creator-store',
+  idempotencyKey: 'opportunity:creator-store-launch-kit',
   opportunity: {
-    id: 'creator-store',
+    id: 'creator-store-launch-kit',
     title: 'Creator Store Launch Kit',
     type: 'Digital product',
     summary: 'Package one useful asset and test demand.',
@@ -36,6 +36,9 @@ const leadActions = rendererHtml.slice(rendererHtml.indexOf('<div class="action-
 assert.doesNotMatch(leadActions.replace(/\b(?:id|class)="[^"]*"/g, ''), /\bMAH\b/i);
 assert.doesNotMatch(rendererHtml, />Accept and open in MAH<\/button>/);
 assert.doesNotMatch(rendererHtml, /copyMahOpportunity/);
+assert.match(rendererHtml, /<details id="leadDetails"/);
+assert.match(rendererHtml, /What to validate/);
+assert.match(rendererHtml, /id="leadFirstStep"/);
 const preload = fs.readFileSync(path.join(__dirname, '..', 'src', 'preload.js'), 'utf8');
 assert.doesNotMatch(preload, /mah:(?:copy-opportunity|save-opportunity|pet-opened)/);
 
@@ -118,6 +121,7 @@ assert.deepEqual(compactHandoff(payload).scoutingPreferences, {
   let animationCancellations = 0;
   const context = vm.createContext({
     currentLead: payload.opportunity, approveLead: button, leadCard: card,
+    workflowRestoreToken: 0,
     PENDING_MAH_KEY: 'pending',
     localStorage: { getItem: (key) => store.get(key), setItem: (key, value) => store.set(key, value) },
     document: { getElementById: () => status },
@@ -142,10 +146,24 @@ assert.deepEqual(compactHandoff(payload).scoutingPreferences, {
   await context.approveCurrentLead();
   assert.equal(attempts, 2);
   assert.equal(button.disabled, false);
-  assert.match(status.textContent, /no roadmap has been created or opened/);
+  assert.match(status.textContent, /task creation is not confirmed/);
   assert.equal(motionChanges, 0, 'Handoff must not change the pet pose or play chase motion.');
   assert.equal(animationCancellations, 2);
   assert.equal(button.textContent, 'Make this happen →');
+  // Leaving this lead while a launch is pending must not overwrite the new card.
+  let finishOldLaunch;
+  context.bridge.openMahOpportunity = () => new Promise((resolve) => { finishOldLaunch = resolve; });
+  const oldLaunch = context.approveCurrentLead();
+  context.currentLead = { id: 'another-lead' };
+  context.workflowRestoreToken += 1;
+  status.textContent = 'New opportunity status';
+  button.disabled = true;
+  finishOldLaunch({ opened: true, target: 'desktop' });
+  await oldLaunch;
+  assert.equal(status.textContent, 'New opportunity status');
+  assert.equal(button.disabled, true);
+  context.currentLead = payload.opportunity;
+  button.disabled = false;
   assert.doesNotMatch(renderer, /launchedFromMah|copyMahOpportunity|bridge\.saveMahOpportunity|handoffComplete/);
   // A rejected or stalled IPC request must preserve context and re-enable the action.
   context.bridge.openMahOpportunity = async () => { throw new Error('launch failed'); };

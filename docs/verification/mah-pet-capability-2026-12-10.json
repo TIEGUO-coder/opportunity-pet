@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-10",
+  "timezone": "Asia/Shanghai",
+  "inspection": "read-only local CLI feature report",
+  "feature": [
+    "image_generation                         stable             true"
+  ],
+  "mahConfiguredAdapter": "codex-cli",
+  "liveImageGenerationCalled": false,
+  "realPetGenerationVerified": false
+}

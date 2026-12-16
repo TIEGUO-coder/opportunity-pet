@@ -1,0 +1,46 @@
+{
+  "fixtureOnly": true,
+  "realPhotos": false,
+  "imageGenerationRequested": false,
+  "nativeStages": [
+    {
+      "state": "waiting_photos",
+      "taskStatus": "completed",
+      "requestId": "9d3f6afe-f119-4f1e-bc53-e79f4cb82d58",
+      "idleReadbackVerified": true,
+      "restartVerified": true
+    },
+    {
+      "state": "waiting_approval",
+      "taskStatus": "completed",
+      "requestId": "18947220-a543-4070-bdae-d99c24bfa72e",
+      "idleReadbackVerified": true,
+      "restartVerified": true
+    },
+    {
+      "state": "ready",
+      "taskStatus": "completed",
+      "requestId": "ae692de9-b476-4b45-b339-14fbe52acf45",
+      "normalizedFrames": 80,
+      "importedOnlyInIsolatedTestStorage": true
+    }
+  ],
+  "taskId": "d4ca042b-ec08-4435-a2a0-4166b4a0bddb",
+  "jobId": "mah-pet-d4ca042b-ec08-4435-a2a0-4166b4a0bddb",
+  "complete": true,
+  "date": "2026-12-10",
+  "timezone": "Asia/Shanghai",
+  "gatewayRetry": {
+    "error": "account_gateway_transport_unavailable",
+    "sameTaskReused": true,
+    "acceptedApprovalWaitPreserved": true
+  },
+  "productionWorkflow": {
+    "taskId": "706425c0-50b4-4abb-9fc8-f2fc4cffa7ca",
+    "requestId": "e632582f-e1d3-41e4-a975-a5af68141288",
+    "taskStatus": "completed",
+    "workflowState": "waiting_photos",
+    "revision": 2,
+    "imageGenerationStarted": false
+  }
+}

@@ -1,0 +1,22 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { promisify } = require('node:util');
+const execFile = promisify(require('node:child_process').execFile);
+
+async function build(arch = process.arch) {
+  if (process.platform !== 'darwin') return null;
+  if (!['arm64', 'x64'].includes(arch)) throw new Error('Unsupported Mac architecture');
+  const source = path.join(__dirname, '../src/native/mah-task-navigator.swift');
+  const target = path.join(__dirname, '../work/native', arch, 'MahTaskNavigator');
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  if (!fs.existsSync(target) || fs.statSync(source).mtimeMs > fs.statSync(target).mtimeMs) {
+    await execFile('/usr/bin/swiftc', ['-Onone', '-module-cache-path', path.join(path.dirname(target), 'module-cache'), '-target', `${arch === 'x64' ? 'x86_64' : arch}-apple-macos11.0`, source, '-o', target], { timeout: 180000 });
+  }
+  return target;
+}
+// electron-builder hook: compile for the package's architecture, not the build host.
+module.exports = async context => {
+  if (context.electronPlatformName === 'darwin') await build(require('builder-util').Arch[context.arch]);
+};
+module.exports.build = build;
+if (require.main === module) build().then(file => console.log(file || 'Mac navigation helper skipped.')).catch(error => { console.error(error.message); process.exitCode = 1; });

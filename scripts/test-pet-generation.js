@@ -165,6 +165,27 @@ fs.writeFileSync(qualityReportPath, JSON.stringify(qualityReport));
     fs.copyFileSync(path.join(fakeSheets, 'idle.png'), path.join(handoff.jobDir, 'output', 'idle.png'));
     assert.equal(getPetCodexHandoffStatus({ jobId: handoff.jobId }, { userDataPath: path.join(tempRoot, 'user-data-handoff') }).completed, 1);
     assert.match(fs.readFileSync(path.join(handoff.jobDir, 'RUN_IN_CODEX.md'), 'utf8'), /complete action pack/);
+    const handoffOutput = path.join(handoff.jobDir, 'output');
+    const handoffInput = path.join(handoff.jobDir, 'inputs');
+    assert.equal(fs.existsSync(handoffInput), true, 'keep references while movements are being created');
+    for (const file of fs.readdirSync(fakeSheets)) {
+      fs.copyFileSync(path.join(fakeSheets, file), path.join(handoffOutput, file));
+    }
+    const handoffJob = JSON.parse(fs.readFileSync(path.join(handoff.jobDir, 'job.json'), 'utf8'));
+    const qualityPath = path.join(handoffOutput, 'quality-report.json');
+    const quality = JSON.parse(fs.readFileSync(qualityPath, 'utf8'));
+    quality.poseGuideManifestSha256 = handoffJob.poseGuideManifestSha256;
+    fs.writeFileSync(qualityPath, JSON.stringify(quality));
+    const handoffOptions = { userDataPath: path.join(tempRoot, 'user-data-handoff') };
+    const finishedHandoff = getPetCodexHandoffStatus({ jobId: handoff.jobId }, handoffOptions);
+    assert.equal(finishedHandoff.state, 'actions-ready', finishedHandoff.error);
+    assert.equal(finishedHandoff.petName, 'Test Pet');
+    assert.equal(finishedHandoff.sourcePhotoCount, 3);
+    assert.equal(fs.existsSync(handoffInput), false, 'manual handoff should clear the copied photos after validation');
+    fs.mkdirSync(handoffInput);
+    fs.writeFileSync(path.join(handoffOutput, 'error.json'), '{"error":"Could not generate movements"}');
+    assert.equal(getPetCodexHandoffStatus({ jobId: handoff.jobId }, handoffOptions).state, 'error');
+    assert.equal(fs.existsSync(handoffInput), false, 'a reported terminal failure should also clear the copied photos');
 
     const preview = await generatePetIdentityWithCodex({ photos, petName: 'Test Pet', feedback: ['Face / proportions'], feedbackNote: 'slimmer face' }, {
       codexPath: fakeCodex,
@@ -283,7 +304,8 @@ fs.writeFileSync(path.join(output, 'error.json'), JSON.stringify({ error: 'Ident
   }
 }
 
-main().catch((error) => {
+module.exports = { makeSheet };
+if (require.main === module) main().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });

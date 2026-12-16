@@ -694,6 +694,7 @@ function preparePetCodexHandoff({ photos, petName, feedback = [], feedbackNote =
     writeCodexHandoff(paths.jobDir, 'identity');
     return { ok: true, jobId, jobDir: paths.jobDir };
   } catch (error) {
+    if (paths?.inputDir) fs.rmSync(paths.inputDir, { recursive: true, force: true });
     return { ok: false, error: error.message || String(error), jobId, jobDir: paths?.jobDir };
   }
 }
@@ -702,15 +703,22 @@ function getPetCodexHandoffStatus({ jobId }, options) {
   try {
     const paths = generationPaths(options.userDataPath, String(jobId || ''));
     const job = JSON.parse(fs.readFileSync(path.join(paths.jobDir, 'job.json'), 'utf8'));
+    const info = { stage: job.stage, petName: job.petName, sourcePhotoCount: job.sourcePhotoCount };
     const errorPath = path.join(paths.outputDir, 'error.json');
-    if (fs.existsSync(errorPath)) return { ok: true, state: 'error', error: JSON.parse(fs.readFileSync(errorPath, 'utf8')).error || 'Codex could not generate this pet.' };
-    const characterPath = path.join(paths.outputDir, 'character-sheet.png');
-    if (!fs.existsSync(characterPath)) return { ok: true, state: 'waiting', stage: job.stage };
-    if (job.stage === 'identity') return { ok: true, state: 'identity-ready', previewDataUrl: readIdentityPreview(paths.outputDir) };
-    if (!fs.existsSync(path.join(paths.outputDir, 'manifest.json'))) {
-      return { ok: true, state: 'waiting', stage: 'actions', ...actionSheetProgress(paths.outputDir) };
+    if (fs.existsSync(errorPath)) {
+      const { error } = JSON.parse(fs.readFileSync(errorPath, 'utf8'));
+      fs.rmSync(paths.inputDir, { recursive: true, force: true });
+      return { ok: true, ...info, state: 'error', error: error || 'Codex could not generate this pet.' };
     }
-    return { ok: true, state: 'actions-ready', actions: loadGeneratedActions(paths.outputDir), actionMetadata: actionMetadata() };
+    const characterPath = path.join(paths.outputDir, 'character-sheet.png');
+    if (!fs.existsSync(characterPath)) return { ok: true, ...info, state: 'waiting' };
+    if (job.stage === 'identity') return { ok: true, ...info, state: 'identity-ready', previewDataUrl: readIdentityPreview(paths.outputDir) };
+    if (!fs.existsSync(path.join(paths.outputDir, 'manifest.json'))) {
+      return { ok: true, ...info, state: 'waiting', ...actionSheetProgress(paths.outputDir) };
+    }
+    const actions = loadGeneratedActions(paths.outputDir);
+    fs.rmSync(paths.inputDir, { recursive: true, force: true });
+    return { ok: true, ...info, state: 'actions-ready', actions, actionMetadata: actionMetadata() };
   } catch (error) {
     return { ok: false, error: error.message || String(error) };
   }

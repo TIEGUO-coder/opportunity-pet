@@ -1,0 +1,115 @@
+{
+  "fixtureOnly": true,
+  "realImageGeneration": false,
+  "canvas": [
+    512,
+    512
+  ],
+  "sampledRefreshFrames": 806,
+  "refreshP95Ms": 17.599999999998545,
+  "maxRefreshGapMs": 100.30000000000291,
+  "preparationRefreshP95Ms": 17.5,
+  "preparationMaxGapMs": 467.5,
+  "predecodedFrames": 80,
+  "actionFramesDrawn": {
+    "idle": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "walk": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "settle": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "gaze": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ],
+    "sleep": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "happy": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "chase": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "catch": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "yawn": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ]
+  },
+  "backgroundValidationAndDecodeMs": 18772
+}

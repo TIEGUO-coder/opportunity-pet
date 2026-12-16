@@ -1,7 +1,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
-const { frameIndexAtElapsed, actionDuration } = require('../src/pet-animation-timing');
+const { frameIndexAtElapsed, actionDuration, calibratedFrameScale } = require('../src/pet-animation-timing');
 
 assert.equal(frameIndexAtElapsed(0, 100, 4), 0);
 assert.equal(frameIndexAtElapsed(99, 100, 4), 0);
@@ -10,11 +10,20 @@ assert.equal(frameIndexAtElapsed(399, 100, 4), 3);
 assert.equal(frameIndexAtElapsed(400, 100, 4), 0);
 assert.equal(frameIndexAtElapsed(900, 100, 4, false), 3);
 assert.equal(actionDuration(125, 4), 500);
+assert.equal(calibratedFrameScale(270, 270), 1);
+assert.equal(calibratedFrameScale(100, 270), 1.24);
+assert.equal(calibratedFrameScale(400, 270), 0.82);
 const rendererHtml = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer.html'), 'utf8');
 const rendererJs = fs.readFileSync(path.join(__dirname, '..', 'src', 'renderer.js'), 'utf8');
 assert.match(rendererHtml, /<canvas id="pet"/);
 assert.match(rendererJs, /requestAnimationFrame\(runAnimationFrame\)/);
 assert.match(rendererJs, /getContext\('2d'/);
+assert.match(rendererJs, /IRON_TARGET_VISUAL_MASS\s*=\s*270/);
+assert.match(rendererJs, /IRON_TARGET_SILHOUETTE_DIAGONAL\s*=\s*535/);
+assert.match(rendererJs, /IRON_ACTION_SCALE_CORRECTIONS\s*=\s*Object\.freeze\(\{ sleep: 0\.78 \}\)/);
+assert.match(rendererJs, /function measureIronFrame\(image, action\)/);
+assert.match(rendererJs, /calibratedFrameScale\(diagonal, IRON_TARGET_SILHOUETTE_DIAGONAL\)/);
+assert.match(rendererJs, /pet\.height - PET_RENDER_BOTTOM_PADDING \/ 2 - metric\.bottom \* scale/);
 assert.doesNotMatch(rendererJs, /setInterval\(showFrame/);
 assert.doesNotMatch(rendererJs, /scoutStepOffsetAtElapsed/);
 const styles = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8');
@@ -31,7 +40,7 @@ assert.match(rendererJs, /1000 \/ fps/);
 assert.match(rendererJs, /localStorage\.setItem\('opportunityPet\.actionMetadata'/);
 const handoff = rendererJs.slice(rendererJs.indexOf('async function approveCurrentLead()'), rendererJs.indexOf('async function skipCurrentLead()'));
 assert.doesNotMatch(handoff, /setPetMotion\(|playActionOnce\(|startAnimation\(/);
-assert.match(rendererJs, /if \(action === 'idle'\) \{\s*stopAnimationOnFirstFrame\('idle'\);/);
+assert.match(rendererJs, /if \(action === 'idle' && actionMetadata\.idle\?\.loop !== true\) \{\s*stopAnimationOnFirstFrame\('idle'\);/);
 assert.match(rendererJs, /function settleToIdle\(onComplete\)/);
 assert.match(rendererJs, /playActionOnce\('settle', undefined, 'idle', onComplete, false, onComplete\)/);
 assert.match(rendererJs, /settleToIdle\(scheduleAmbient\)/);
@@ -53,4 +62,51 @@ assert.doesNotMatch(rendererJs, /target\.classList\.add\('breathing'\)/);
 assert.doesNotMatch(styles, /@keyframes breathing/);
 assert.doesNotMatch(styles, /--scout-step-x/);
 
-console.log('Verified Canvas rendering, refresh-synchronized timing, looping, and one-shot completion boundaries.');
+// Run the actual renderer playback functions without Electron or image generation.
+require('vm').runInNewContext(`
+  let currentAction = 'idle', frameIndex = 0, animationFrameRequest = null;
+  let animationState = { running: false };
+  const actions = { idle: Array(8).fill('frame'), happy: Array(8).fill('frame') };
+  let actionMetadata = { idle: { fps: 4, loop: true }, happy: { fps: 7, loop: false } };
+  const actionFrameDurations = {};
+  const draws = [];
+  const drawCurrentFrame = () => draws.push([currentAction, frameIndex]), setVisualClass = () => {};
+  const requestAnimationFrame = () => 1, cancelAnimationFrame = () => {};
+  ${rendererJs.slice(rendererJs.indexOf('function requestNextAnimationFrame()'), rendererJs.indexOf('function animateWhileCursorMoves()'))}
+  stopAnimationOnFirstFrame('idle');
+  assert.equal(animationState.running, true);
+  runAnimationFrame(0);
+  runAnimationFrame(250);
+  assert.equal(frameIndex, 1, 'personalized idle must advance');
+  runAnimationFrame(2000);
+  assert.equal(frameIndex, 2, 'a long refresh stall must not skip unseen poses');
+  for (let time = 2250; time <= 3500; time += 250) runAnimationFrame(time);
+  assert.equal(frameIndex, 0, 'personalized idle must loop after every pose');
+  let completed = 0;
+  playActionOnce('happy', undefined, 'idle', () => completed++);
+  runAnimationFrame(4000);
+  runAnimationFrame(6000);
+  assert.equal(completed, 0, 'a stalled one-shot must not finish before showing its frames');
+  for (let time = 6200; time <= 7600; time += 200) runAnimationFrame(time);
+  assert.equal(completed, 1);
+  assert.deepEqual(draws.filter(([action]) => action === 'happy').map(([, index]) => index), [0,1,2,3,4,5,6,7]);
+  assert.equal(currentAction, 'idle');
+  assert.equal(animationState.running, true, 'resume idle after a one-shot action');
+  actions.extra = Array(8).fill('frame');
+  for (let fps = 1; fps <= 30; fps++) {
+    actionMetadata.extra = { fps, loop: false };
+    let finished = 0;
+    playActionOnce('extra', undefined, 'idle', () => finished++);
+    for (let i = 0; i <= 8; i++) runAnimationFrame(10000 + i * 1000);
+    assert.equal(finished, 1, 'fractional durations and delayed refreshes must finish at fps ' + fps);
+    actionMetadata.extra.loop = true;
+    startAnimation('extra');
+    for (let i = 0; i <= 8; i++) runAnimationFrame(20000 + i * 1000);
+    assert.equal(frameIndex, 0, 'loop must finish all poses before wrapping at fps ' + fps);
+  }
+  actionMetadata = {};
+  startAnimation('idle');
+  assert.equal(animationState.running, false, 'sample and legacy idle stay still');
+`, { assert, animationTiming: require('../src/pet-animation-timing') });
+
+console.log('Verified Canvas rendering, refresh-synchronized timing, personalized idle playback, looping, and one-shot completion boundaries.');

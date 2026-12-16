@@ -23,6 +23,9 @@ const SCOUT_PREFERENCES = {
   ]
 };
 
+const RECENT_EVIDENCE_MAX_AGE_DAYS = 90;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
 function optionLabel(group, id) {
   return SCOUT_PREFERENCES[group].find((option) => option.id === id)?.label || id;
 }
@@ -58,10 +61,51 @@ function scoreOpportunity(opportunity, preferences = {}, feedback = []) {
   return (roleMatch ? 3 : 0) + (interestMatches.length * 2) - feedbackPenalty(opportunity, feedback);
 }
 
-function rankOpportunities(opportunities, preferences = {}, feedback = []) {
+function evidenceFreshness(opportunity, now = new Date()) {
+  if (opportunity.evidenceSources === undefined) return 0;
+  if (!Array.isArray(opportunity.evidenceSources)) throw new TypeError('evidenceSources 必须是数组');
+  const nowMs = new Date(now).getTime();
+  if (!Number.isFinite(nowMs)) throw new TypeError('now 必须是有效日期');
+  const urls = new Set();
+  let latest = 0;
+  for (const source of opportunity.evidenceSources) {
+    let url;
+    try {
+      url = new URL(source?.url);
+    } catch {
+      throw new TypeError('证据来源 url 必须是有效的 http(s) URL');
+    }
+    if (!['http:', 'https:'].includes(url.protocol)) {
+      throw new TypeError('证据来源 url 必须是有效的 http(s) URL');
+    }
+    if (urls.has(url.href)) throw new TypeError('证据来源 url 不得重复');
+    urls.add(url.href);
+    const dateParts = typeof source.observedAt === 'string'
+      && source.observedAt.match(/^(\d{4})-(\d{2})-(\d{2})(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2}))?$/);
+    if (!dateParts) {
+      throw new TypeError('证据来源 observedAt 必须是 ISO 日期');
+    }
+    const [, year, month, day] = dateParts.map(Number);
+    if (month < 1 || month > 12 || day < 1 || day > new Date(Date.UTC(year, month, 0)).getUTCDate()) {
+      throw new TypeError('证据来源 observedAt 必须是有效日期');
+    }
+    const observedAt = Date.parse(source.observedAt);
+    if (!Number.isFinite(observedAt)) throw new TypeError('证据来源 observedAt 必须是有效日期');
+    if (observedAt > nowMs) throw new TypeError('证据来源 observedAt 不能晚于当前时间');
+    if (nowMs - observedAt <= RECENT_EVIDENCE_MAX_AGE_DAYS * DAY_MS) latest = Math.max(latest, observedAt);
+  }
+  return latest;
+}
+
+function rankOpportunities(opportunities, preferences = {}, feedback = [], now = new Date()) {
   return opportunities
-    .map((opportunity, index) => ({ opportunity, index, score: scoreOpportunity(opportunity, preferences, feedback) }))
-    .sort((a, b) => b.score - a.score || a.index - b.index)
+    .map((opportunity, index) => ({
+      opportunity,
+      index,
+      score: scoreOpportunity(opportunity, preferences, feedback),
+      freshness: evidenceFreshness(opportunity, now)
+    }))
+    .sort((a, b) => b.score - a.score || b.freshness - a.freshness || a.index - b.index)
     .map(({ opportunity }) => opportunity);
 }
 
@@ -87,6 +131,7 @@ const api = {
   SCOUT_PREFERENCES,
   feedbackPenalty,
   scoreOpportunity,
+  evidenceFreshness,
   rankOpportunities,
   explainOpportunityFit,
   canBeginScouting

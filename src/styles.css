@@ -701,6 +701,29 @@ body.brief-open .lead-card {
   font-weight: 850;
 }
 
+.lead-card[data-pet-choice="true"] > :not(#petChoice):not(#closeCard) {
+  display: none !important;
+}
+
+body.pet-choice-open .lead-notice {
+  display: none;
+}
+
+.pet-creation-steps {
+  padding-left: 16px;
+  margin: 12px 0;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.pet-creation-steps li + li {
+  margin-top: 6px;
+}
+
+#petChoice .action-stack {
+  bottom: -74px;
+}
+
 .eyebrow {
   margin: 0 0 10px;
   color: #7b776e;
@@ -1277,6 +1300,34 @@ body[data-view="setup"] .advanced-assets summary {
   display: none;
 }
 
+.lead-details-slot { height: 12px; margin-top: 7px; }
+.lead-details { font-size: 9px; line-height: 12px; }
+.lead-details summary { cursor: pointer; color: #526f64; font-weight: 650; }
+.lead-details .details-open-label { display: none; }
+.lead-details[open] {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  padding: 12px;
+  border-radius: 16px;
+  margin: 0;
+  overflow-y: auto;
+  background: #f2eee5;
+}
+.lead-details[open] summary {
+  position: sticky;
+  top: 0;
+  padding-bottom: 10px;
+  background: #f2eee5;
+}
+.lead-details[open] .details-closed-label { display: none; }
+.lead-details[open] .details-open-label { display: inline; }
+.lead-details[open] .evidence-grid { display: grid; gap: 6px; }
+.lead-details .evidence-grid article { padding: 7px 8px; }
+.lead-details .evidence-grid span { font-size: 8px; }
+.lead-details .evidence-grid strong { font-size: 9px; font-weight: 500; line-height: 1.4; }
+
 .evidence-grid article {
   padding: 11px 13px;
   border: 1px solid rgba(58, 52, 42, 0.12);
@@ -1825,3 +1876,21 @@ body[data-view="lead"] #resetPet {
     transform: translateY(-5px);
   }
 }
+
+.daily-scout { margin: 8px 0 12px; font-size: 11px; line-height: 1.45; }
+.daily-scout p { margin: 0 0 4px; white-space: pre-line; overflow-wrap: anywhere; }
+.daily-scout button { margin-right: 8px; }
+.lead-card[data-empty-scout="true"] .lead-details-slot,
+.lead-card[data-empty-scout="true"] > .action-stack,
+.lead-card[data-empty-scout="true"] #leadMatch,
+.lead-card[data-empty-scout="true"] #leadStatus { display: none; }
+#leadSource { overflow-wrap: anywhere; }
+
+body:not(.brief-open) .lead-card:not([data-pet-choice="true"]) { max-height: calc(100vh - 170px); overflow-y: auto; scrollbar-width: thin; }
+.daily-scout details { margin: 5px 0; }
+.daily-scout details p { max-height: 100px; overflow: auto; }
+.daily-scout summary { cursor: pointer; }
+
+.daily-scout { margin-top: 24px; }
+.daily-scout .review-action { width: auto; min-height: 22px; padding: 3px 7px; font-size: 9px; background: transparent; color: #506456; border: 1px solid #b7c1b4; }
+#leadSourceStatus:empty { display: none; }

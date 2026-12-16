@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-11",
+  "mahVersion": "0.1.2251",
+  "method": "macOS Accessibility adapter called by the existing desktop card button",
+  "taskId": "706425c0-50b4-4abb-9fc8-f2fc4cffa7ca",
+  "taskTitle": "Create my Opportunity Pet",
+  "sameProjectLiveButton": {
+    "passed": true,
+    "helperVerifiedTaskId": "706425c0-50b4-4abb-9fc8-f2fc4cffa7ca",
+    "independentNativeUI": "Task details: Create my Opportunity Pet; Current task ID 706425c0-50b4-4abb-9fc8-f2fc4cffa7ca"
+  },
+  "crossProject": {
+    "passed": true,
+    "cases": [
+      {
+        "fromProject": "/Users/a11111/Documents/dive/my-mah-project",
+        "result": "Original desktop button selected Opportunity Pet and exact saved pet task; independently confirmed in native MAH UI."
+      },
+      {
+        "fromProject": "/Users/a11111/Documents/dive/111",
+        "result": "Final adapter: one original-button click selected Opportunity Pet and exact saved pet task; no manual task selection or Refresh action used."
+      }
+    ],
+    "verifiedTaskId": "706425c0-50b4-4abb-9fc8-f2fc4cffa7ca",
+    "nativeUI": "Task details: Create my Opportunity Pet; Current task ID 706425c0-50b4-4abb-9fc8-f2fc4cffa7ca",
+    "fixes": [
+      "Reopen confirmed submitted task from saved receipt without blocking on another CLI task read.",
+      "Avoid pressing already-selected tabs.",
+      "Keep navigation pending through project/list loading.",
+      "Automatically retry visible Refresh Tasks read failure, at most twice, instead of asking owner to retry."
+    ],
+    "scope": "Existing open projects on this Mac; MAH service must be responsive. Persistent backend failure remains an explicit bounded navigation failure."
+  },
+  "checks": [
+    "navigation UUID acknowledgement and error guards passed",
+    "real Electron single-card UI regression passed",
+    "MAH launch regression passed",
+    "arm64 helper compiled; x64 helper compiled before final list-wait adjustment"
+  ],
+  "notPerformed": [
+    "photo upload",
+    "real image generation",
+    "new MAH Follow Up",
+    "pet replacement",
+    "distribution package execution"
+  ],
+  "requirements": [
+    "macOS Accessibility permission",
+    "target project already open in MAH",
+    "MAH UI compatible with adapter"
+  ]
+}

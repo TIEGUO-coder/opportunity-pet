@@ -96,33 +96,66 @@
         </div>
       </section>
 
-      <div id="leadNotice" class="lead-notice" aria-live="polite">Ding! I brought back something you can sell.</div>
+      <div id="leadNotice" class="lead-notice" aria-live="polite">Daily scout</div>
       <div id="scoutButterfly" class="scout-butterfly" aria-hidden="true">
         <span></span>
       </div>
 
       <section id="leadCard" class="lead-card" aria-live="polite">
-        <button type="button" id="closeCard" class="icon-button close-card" title="收起">×</button>
+        <button type="button" id="closeCard" class="icon-button close-card" title="Hide opportunity" aria-label="Hide opportunity">×</button>
         <button type="button" id="resetPetLead" class="change-pet-action">Change pet</button>
+        <div id="petChoice" hidden>
+          <p class="eyebrow">YOUR COMPANION</p>
+          <h1>Make it your pet.</h1>
+          <p id="petChoiceIntro" class="summary">Iron is ready to scout. Want your own pet? Create it in MAH.</p>
+          <ol class="pet-creation-steps">
+            <li>Upload 3–5 photos in MAH.</li>
+            <li>Review your pet’s look.</li>
+            <li>Let an agent create the movements.</li>
+          </ol>
+          <p class="summary">Keep exploring with Iron while your pet is being made.</p>
+          <p id="petCreationStatus" class="status-pill" role="status">Opens MAH, or its download page.</p>
+          <div class="pet-choice-actions action-stack">
+            <button type="button" id="createPetInMah" class="primary-action">Create my pet in MAH →</button>
+            <button type="button" id="keepCurrentPet" class="secondary-action">Keep exploring with Iron</button>
+          </div>
+        </div>
+        <section id="dailyScout" class="daily-scout" aria-label="Daily scout">
+          <p id="dailyScoutStatus" role="status">Checking daily scout…</p>
+          <details id="dailyScoutNotes" hidden><summary>Search notes</summary><p id="dailyScoutLimitations"></p></details>
+          <button type="button" id="refreshDailyScout" class="review-action">Refresh results</button>
+          <button type="button" id="connectDailyScout" class="review-action" hidden>Connect daily scout</button>
+        </section>
         <p id="cardEyebrow" class="eyebrow">YOUR PET FOUND A LEAD</p>
         <h1 id="leadTitle">AI Resource Pack Shop</h1>
         <p id="leadMatch" class="lead-match"></p>
         <p id="leadSummary" class="summary"></p>
+        <button type="button" id="leadSource" class="review-action" hidden>Read original request ↗</button>
+        <p id="leadSourceStatus" class="lead-match" role="status"></p>
         <div id="leadStatus" class="status-pill">Waiting for owner approval</div>
 
-        <div class="evidence-grid">
-          <article>
-            <span>Type</span>
-            <strong id="leadType"></strong>
-          </article>
-          <article>
-            <span>Evidence</span>
-            <strong id="leadEvidence"></strong>
-          </article>
-          <article>
-            <span>Risk</span>
-            <strong id="leadRisk"></strong>
-          </article>
+        <div class="lead-details-slot">
+          <details id="leadDetails" class="lead-details">
+            <summary><span class="details-closed-label">Opportunity details</span><span class="details-open-label">Back to opportunity</span></summary>
+            <div class="evidence-grid">
+              <article>
+                <span>Type</span>
+                <strong id="leadType"></strong>
+              </article>
+              <article>
+                <span>Smallest first step</span>
+                <strong id="leadFirstStep"></strong>
+              </article>
+              <article>
+                <span>What to validate</span>
+                <strong id="leadEvidence"></strong>
+              </article>
+              <article>
+                <span>Risk</span>
+                <strong id="leadRisk"></strong>
+              </article>
+            </div>
+          </details>
         </div>
 
         <div class="action-stack">

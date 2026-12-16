@@ -25,6 +25,10 @@ assert.match(skipFunction, /await scoutForLead\(\)/);
 const main = fs.readFileSync(path.join(__dirname, '..', 'src', 'main.js'), 'utf8');
 assert.match(main, /setBounds\([^\n]+, false\)/);
 assert.match(main, /pet:\s*\{\s*width:\s*132,\s*height:\s*150\s*\}/);
+assert.match(main, /lead:\s*\{\s*width:\s*280,\s*height:\s*500\s*\}/);
+const styles = fs.readFileSync(path.join(__dirname, '..', 'src', 'styles.css'), 'utf8');
+assert.match(styles, /\.lead-details-slot\s*\{\s*height:\s*12px/);
+assert.match(styles, /\.lead-details\[open\]\s*\{\s*position:\s*absolute/);
 assert.match(renderer, /PET_RENDER_BOTTOM_PADDING\s*=\s*24/);
 
 console.log('Verified skip-to-scout preserves the pet center and disables animated window sliding.');

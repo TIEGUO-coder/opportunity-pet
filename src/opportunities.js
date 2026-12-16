@@ -10,7 +10,7 @@ window.OPPORTUNITIES = [
     summary: 'Package a Notion template, checklist, guide, or repeatable client workflow into a small digital product for freelancers or solo businesses. Create a clear product page, ready-to-download files, a quick-start guide, and an FAQ. Start with one asset and one target buyer, then test demand before building a full store.',
     evidence: 'Before acting, collect at least two recent public examples with source links and dates that show similar products sell or that creators struggle to package this kind of asset.',
     risk: 'The first version must package one narrow asset into a sellable product. It should not promise passive income, fake sales, or automate spammy social posting.',
-    v1: 'Package one user-owned asset into the Freelance Client Portal Kit: a complete ZIP download, quick-start guide, storefront copy, FAQ, cover brief, and reviewable $29-$79 price range.',
+    v1: 'Build the Freelance Client Portal Kit as an editable browser worksheet, with a buyer ZIP, quick-start guide and storefront preview.',
     recommendedDirection: [
       'Use the owner profile to find one template, prompt pack, checklist, guide, workflow, or repeated client process the owner already understands.',
       'Aim the first product at a narrow buyer, such as freelancers or solo service businesses that need repeatable onboarding and delivery.',

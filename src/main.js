@@ -1,10 +1,14 @@
-const { app, BrowserWindow, clipboard, ipcMain, screen, shell } = require('electron');
+const { app, BrowserWindow, clipboard, dialog, ipcMain, screen, shell } = require('electron');
+const fs = require('node:fs');
 const path = require('path');
 const { discardPetGeneration, preparePetCodexHandoff, getPetCodexHandoffStatus, advancePetCodexHandoff } = require('./pet-generation');
 const { createMahIntegration } = require('./mah-integration');
 const { nextWindowOrigin } = require('./window-layout');
 const { launchMahOpportunity, openMahApplication } = require('./mah-launch');
-const { findMahProjectRoot, saveMahOpportunity } = require('./mah-project');
+const { findMahProjectRoot, saveMahOpportunity, submitMahOpportunityTask } = require('./mah-project');
+const { createMahPetCreation } = require('./mah-pet-creation');
+const { openMahTask } = require('./mah-task-navigation');
+const { createMahScout, publicUrl } = require('./mah-scout');
 
 let mahProjectRoot = findMahProjectRoot(process.env.OPPORTUNITY_PET_MAH_PROJECT_ROOT || path.join(__dirname, '..'));
 
@@ -17,7 +21,7 @@ const windowSizes = {
   scout: { width: 200, height: 140 },
   setup: { width: 280, height: 450 },
   preferences: { width: 300, height: 450 },
-  lead: { width: 280, height: 450 },
+  lead: { width: 280, height: 500 },
   result: { width: 320, height: 520 }
 };
 
@@ -108,14 +112,7 @@ app.whenReady().then(() => {
   if (app.isPackaged) app.setAsDefaultProtocolClient('opportunity-pet');
   createWindow();
 
-  app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      createWindow();
-      return;
-    }
-    if (petWindow?.isMinimized()) petWindow.restore();
-    petWindow?.show();
-  });
+  app.on('activate', showPet);
 });
 
 app.on('window-all-closed', () => {
@@ -164,8 +161,9 @@ ipcMain.handle('window:minimize', () => {
 });
 
 ipcMain.handle('cursor:get-position', () => {
+  if (!petWindow || petWindow.isDestroyed()) return null;
   const point = screen.getCursorScreenPoint();
-  const [windowX, windowY] = petWindow ? petWindow.getPosition() : [0, 0];
+  const [windowX, windowY] = petWindow.getPosition();
   return {
     x: point.x,
     y: point.y,
@@ -211,21 +209,188 @@ ipcMain.handle('pet:copy-codex-instruction', (_event, payload) => {
 
 ipcMain.handle('mah:get-status', async () => mahAdapter().getStatus());
 
-ipcMain.handle('mah:open-opportunity', async (_event, payload) => {
-  const saved = saveMahOpportunity(payload || {}, { projectRoot: mahProjectRoot, userDataPath: app.getPath('userData') });
-  const launch = await launchMahOpportunity(payload || {}, {
+async function chooseMahProject(userDataPath) {
+  if (mahProjectRoot) return mahProjectRoot;
+  const binding = path.join(userDataPath, 'mah-project-root.txt');
+  const previous = fs.readFileSync(binding, { encoding: 'utf8', flag: 'r' });
+  return findMahProjectRoot(previous.trim());
+}
+
+async function prepareMahProject(userDataPath, title = 'Choose the MAH project for this opportunity') {
+  try {
+    const existing = await chooseMahProject(userDataPath);
+    if (existing) return existing;
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+  const { canceled, filePaths } = await dialog.showOpenDialog(petWindow, {
+    title,
+    properties: ['openDirectory']
+  });
+  if (canceled || !filePaths.length) return '';
+  const selected = findMahProjectRoot(filePaths[0]);
+  if (!selected) return '';
+  fs.mkdirSync(userDataPath, { recursive: true });
+  fs.writeFileSync(path.join(userDataPath, 'mah-project-root.txt'), selected, { mode: 0o600 });
+  mahProjectRoot = selected;
+  return selected;
+}
+
+let opportunityHandoff;
+function installedMahPath() {
+  return process.platform === 'darwin'
+    ? ['/Applications/MAH.app', path.join(app.getPath('home'), 'Applications', 'MAH.app')]
+      .find(candidate => fs.existsSync(candidate))
+    : undefined;
+}
+
+let petCreationManager;
+function petCreation() {
+  if (!petCreationManager) petCreationManager = createMahPetCreation({ userDataPath: app.getPath('userData'), skillPath: petActionPackSkillPath() });
+  return petCreationManager;
+}
+
+function petCreationCli() {
+  const installed = installedMahPath();
+  const cli = installed && path.join(installed, 'Contents', 'Resources', 'bin', 'mah');
+  return cli && fs.existsSync(cli) ? cli : null;
+}
+
+let dailyScout;
+ipcMain.handle('mah:get-scout-results', async (_event, { connect = false } = {}) => {
+  if (!dailyScout) dailyScout = createMahScout({ userDataPath: app.getPath('userData') });
+  let projectRoot = '';
+  try {
+    projectRoot = await chooseMahProject(app.getPath('userData'));
+  } catch { /* An absent project binding is an explicit disconnected state. */ }
+  if (!projectRoot) {
+    const saved = petCreation().current();
+    if (saved?.projectRoot) projectRoot = findMahProjectRoot(saved.projectRoot);
+  }
+  if (!projectRoot && connect) projectRoot = await prepareMahProject(app.getPath('userData'), 'Choose the MAH project with your daily scout');
+  const selectSchedule = connect ? async schedules => {
+    if (!schedules.length) return '';
+    const { response } = await dialog.showMessageBox(petWindow, {
+      type: 'question', message: 'Choose the schedule that produces your daily opportunities',
+      buttons: [...schedules.map(item => item.title), 'Cancel'], cancelId: schedules.length
+    });
+    return schedules[response]?.scheduled_task_id || '';
+  } : undefined;
+  return dailyScout.refresh({ cli: petCreationCli(), projectRoot, selectSchedule });
+});
+ipcMain.handle('mah:open-scout-source', async (_event, url) => {
+  try { await shell.openExternal(publicUrl(url)); return { ok: true }; }
+  catch { return { ok: false }; }
+});
+
+async function resolvePetCreationProject() {
+  const saved = petCreation().current();
+  if (saved?.projectRoot) return findMahProjectRoot(saved.projectRoot);
+  try {
+    const bound = await chooseMahProject(app.getPath('userData'));
+    if (bound) return bound;
+  } catch { /* First standalone launch has no binding yet. */ }
+  try {
+    const selected = JSON.parse(fs.readFileSync(path.join(app.getPath('appData'), 'MAH', 'current-project.json'), 'utf8'));
+    const project = selected.rootDir && findMahProjectRoot(selected.rootDir);
+    if (project) return project;
+  } catch { /* Let the owner choose when MAH has no current project. */ }
+  return prepareMahProject(app.getPath('userData'), 'Choose a MAH project for your pet');
+}
+
+let petCreationLaunch;
+async function openPetCreation() {
+  const installedPath = installedMahPath();
+  const cli = petCreationCli();
+  petCreation().prepare('');
+  let task;
+  if (cli) {
+    const projectRoot = await resolvePetCreationProject();
+    if (!projectRoot) return { opened: false, projectRequired: true };
+    const saved = petCreation().current();
+    // A saved submission is already a receipt. Navigation verifies the native task ID;
+    // reopening it must not wait on another CLI read or submit any agent work.
+    task = saved?.state === 'submitted' && saved.workflowVersion === 2
+      ? { taskId: saved.taskId, jobId: saved.jobId, title: saved.title, state: saved.state }
+      : await petCreation().submit(projectRoot, cli);
+  }
+  const launch = await launchMahOpportunity({}, {
+    getApplicationInfoForProtocol: (url) => installedPath
+      ? Promise.resolve({ path: installedPath }) : app.getApplicationInfoForProtocol(url),
+    openApplication: (applicationPath) => openMahApplication(applicationPath, shell.openPath),
+    openExternal: (url) => shell.openExternal(url, { activate: true })
+  }, { desktopUrl: 'mah://account' });
+  const navigation = launch.target === 'desktop' && task && installedPath
+    ? await openMahTask({ applicationPath: installedPath, projectRoot: petCreation().current().projectRoot,
+      taskId: task.taskId, title: task.title, packaged: app.isPackaged, resourcesPath: process.resourcesPath })
+    : { taskOpened: false };
+  console.info('MAH pet task navigation:', JSON.stringify(navigation));
+  return { ...launch, task, ...navigation, cliUnavailable: Boolean(installedPath && !cli) };
+}
+
+ipcMain.handle('mah:open-pet-creator', async () => {
+  if (petCreationLaunch) return petCreationLaunch;
+  petCreationLaunch = openPetCreation();
+  try { return await petCreationLaunch; } finally { petCreationLaunch = null; }
+});
+
+ipcMain.handle('mah:get-pet-creation-status', async () => {
+  if (!petCreation().current()) return { state: 'none' };
+  const cli = petCreationCli();
+  if (!cli) return { state: 'needs-install' };
+  try { return await petCreation().check(cli); }
+  catch { return { state: 'unavailable' }; }
+});
+
+ipcMain.handle('mah:acknowledge-pet-creation', (_event, { jobId } = {}) => {
+  return petCreation().acknowledge(jobId);
+});
+
+async function handOffOpportunity(payload = {}) {
+  const userDataPath = app.getPath('userData');
+  const installedPath = installedMahPath();
+  const cli = installedPath && path.join(installedPath, 'Contents', 'Resources', 'bin', 'mah');
+  let projectRoot = mahProjectRoot;
+  let task;
+  let taskFailed = false;
+  if (cli && fs.existsSync(cli)) {
+    try {
+      projectRoot = await prepareMahProject(userDataPath);
+    } catch {
+      projectRoot = '';
+    }
+    if (!projectRoot) {
+      saveMahOpportunity(payload, { userDataPath });
+      return { opened: false, projectRequired: true };
+    }
+  }
+  const saved = saveMahOpportunity(payload, { projectRoot, userDataPath });
+  if (cli && projectRoot && fs.existsSync(cli)) {
+    try {
+      task = await submitMahOpportunityTask(saved, { cli, projectRoot });
+    } catch {
+      taskFailed = true;
+    }
+  }
+  const launch = await launchMahOpportunity(payload, {
     getApplicationInfoForProtocol: async (url) => {
-      if (process.platform === 'darwin') {
-        const standardPaths = ['/Applications/MAH.app', path.join(app.getPath('home'), 'Applications', 'MAH.app')];
-        const installedPath = standardPaths.find((candidate) => require('fs').existsSync(candidate));
-        if (installedPath) return { path: installedPath };
-      }
+      if (installedPath) return { path: installedPath };
       return app.getApplicationInfoForProtocol(url);
     },
     openApplication: (applicationPath) => openMahApplication(applicationPath, shell.openPath),
     openExternal: (url) => shell.openExternal(url, { activate: true })
-  });
-  return { ...launch, projectSaved: saved.projectSaved };
+  }).catch(() => ({ opened: false }));
+  return { ...launch, task, taskFailed, projectSaved: saved.projectSaved };
+}
+
+ipcMain.handle('mah:open-opportunity', async (_event, payload) => {
+  if (opportunityHandoff) return { opened: false, handoffInProgress: true };
+  opportunityHandoff = handOffOpportunity(payload);
+  try {
+    return await opportunityHandoff;
+  } finally {
+    opportunityHandoff = null;
+  }
 });
 
 ipcMain.handle('mah:register-project-entry', async (_event, payload) => {

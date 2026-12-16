@@ -47,6 +47,11 @@ const scoutNow = document.getElementById('scoutNow');
 const pin = document.getElementById('pin');
 const resetPet = document.getElementById('resetPet');
 const resetPetLead = document.getElementById('resetPetLead');
+const petChoice = document.getElementById('petChoice');
+const createPetInMah = document.getElementById('createPetInMah');
+const keepCurrentPet = document.getElementById('keepCurrentPet');
+const petCreationStatus = document.getElementById('petCreationStatus');
+let petChoiceReturnView = 'pet';
 const minimize = document.getElementById('minimize');
 const quit = document.getElementById('quit');
 const approveLead = document.getElementById('approveLead');
@@ -73,8 +78,13 @@ const bridge = window.teiguoWindow || {
   advanceCodexHandoff: () => Promise.resolve({ ok: false, error: 'Codex handoff is unavailable.' }),
   openCodexHandoffFolder: () => Promise.resolve({ ok: false, error: 'Codex handoff is unavailable.' }),
   copyCodexInstruction: () => Promise.resolve({ ok: false, error: 'Codex handoff is unavailable.' }),
+  getMahScoutResults: () => Promise.resolve({ state: 'unconfigured', connected: false, opportunities: [] }),
+  openScoutSource: () => Promise.resolve({ ok: false }),
   getMahStatus: () => Promise.resolve({ connected: false, mode: 'preview', label: 'MAH preview adapter' }),
   openMahOpportunity: () => Promise.resolve({ opened: false, target: 'unconfigured' }),
+  openMahPetCreator: () => Promise.resolve({ opened: false }),
+  getMahPetCreationStatus: () => Promise.resolve({ state: 'none' }),
+  acknowledgeMahPetCreation: () => Promise.resolve({ ok: false }),
   registerMahProjectEntry: () => Promise.resolve({ id: 'preview-entry:opportunity-pet', isLive: false }),
   createOpportunityRoutemap: () => Promise.reject(new Error('MAH integration is unavailable.')),
   getMahProjectSnapshot: () => Promise.reject(new Error('MAH integration is unavailable.')),
@@ -83,7 +93,10 @@ const bridge = window.teiguoWindow || {
 };
 
 const preferenceApi = window.SCOUT_PREFERENCE_API;
-const sourceOpportunities = window.OPPORTUNITIES || [];
+let sourceOpportunities = window.OPPORTUNITIES || [];
+let dailyScoutResult = null;
+let dailyScoutBusy = null;
+let dailyScoutRefreshedAt = 0;
 const SCOUT_PREFERENCES_KEY = 'opportunityPet.scoutPreferences';
 const SCOUT_FEEDBACK_KEY = 'opportunityPet.scoutFeedback';
 const PENDING_MAH_KEY = 'opportunityPet.pendingMahOpportunity';
@@ -182,6 +195,9 @@ let frameIndex = 0;
 let animationFrameRequest = null;
 let animationState = { running: false, loop: false, frameDuration: 260, startedAt: null, onComplete: null, onCancel: null };
 const PET_RENDER_BOTTOM_PADDING = 24;
+const IRON_TARGET_VISUAL_MASS = 270;
+const IRON_TARGET_SILHOUETTE_DIAGONAL = 535;
+const IRON_ACTION_SCALE_CORRECTIONS = Object.freeze({ sleep: 0.78 });
 // Keep active motions above the stutter threshold while leaving quiet states gentle.
 const actionFrameDurations = Object.freeze({
   walk: 130,
@@ -191,6 +207,7 @@ const actionFrameDurations = Object.freeze({
   yawn: 150
 });
 let renderedActionFrames = {};
+let renderedActionFrameMetrics = {};
 let actionPackLoadToken = 0;
 let settleTimer = null;
 let scoutingTimer = null;
@@ -214,8 +231,11 @@ let petMotionTimer = null;
 let isScouting = false;
 let scoutingRunToken = 0;
 let generationBusy = false;
-let pendingGenerationJobId = '';
+const PENDING_GENERATION_KEY = 'opportunityPet.pendingGenerationJobId';
+let pendingGenerationJobId = localStorage.getItem(PENDING_GENERATION_KEY) || '';
 let codexHandoffTimer = null;
+let mahPetCreationTimer = null;
+let mahPetCreationBusy = false;
 const identityFeedbackOptions = ['Face / proportions', 'Coat / markings', 'Body shape', 'Pose / size', 'Illustration style'];
 let selectedIdentityFeedback = new Set();
 let preferenceCueTimer = null;
@@ -402,31 +422,74 @@ function loadCanvasFrame(source) {
   return new Promise((resolve) => {
     const image = new Image();
     image.decoding = 'async';
-    image.addEventListener('load', () => resolve(image), { once: true });
+    image.addEventListener('load', () => {
+      if (image.decode) image.decode().then(() => resolve(image), () => resolve(null));
+      else resolve(image);
+    }, { once: true });
     image.addEventListener('error', () => resolve(null), { once: true });
     image.src = source;
   });
 }
 
-async function preloadActionFrames(nextActions) {
+async function preloadActionFrames(nextActions, profile = petProfile, requireComplete = false) {
   const token = ++actionPackLoadToken;
   const entries = await Promise.all(Object.entries(nextActions).map(async ([action, sources]) => {
     const frames = await Promise.all((sources || []).map(loadCanvasFrame));
+    if (requireComplete && (!frames.length || frames.some(frame => !frame))) throw new Error('Some pet frames could not be loaded.');
     return [action, frames.filter(Boolean)];
   }));
   if (token !== actionPackLoadToken) return false;
   renderedActionFrames = Object.fromEntries(entries);
+  renderedActionFrameMetrics = profile?.generatedFrom === 'default-iron'
+    ? Object.fromEntries(entries.map(([action, frames]) => [action, frames.map((frame) => measureIronFrame(frame, action))]))
+    : {};
   drawCurrentFrame();
   return true;
 }
 
-function drawCanvasFrame(image) {
-  const scale = Math.min(pet.width / image.naturalWidth, (pet.height - PET_RENDER_BOTTOM_PADDING) / image.naturalHeight);
+function measureIronFrame(image, action) {
+  const canvas = document.createElement('canvas');
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const context = canvas.getContext('2d', { willReadFrequently: true });
+  context.drawImage(image, 0, 0);
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+  let area = 0;
+  let centerSum = 0;
+  let left = canvas.width;
+  let top = canvas.height;
+  let right = -1;
+  let bottom = 0;
+  for (let y = 0; y < canvas.height; y += 1) {
+    for (let x = 0; x < canvas.width; x += 1) {
+      if (pixels[(y * canvas.width + x) * 4 + 3] <= 32) continue;
+      area += 1;
+      centerSum += x;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = y;
+    }
+  }
+  const baseScale = Math.min(pet.width / image.naturalWidth, (pet.height - PET_RENDER_BOTTOM_PADDING) / image.naturalHeight);
+  const massScale = animationTiming.calibratedFrameScale(Math.sqrt(area) * baseScale, IRON_TARGET_VISUAL_MASS);
+  const diagonal = Math.hypot((right - left + 1) * baseScale * massScale, (bottom - top + 1) * baseScale * massScale);
+  return {
+    scale: baseScale * massScale * animationTiming.calibratedFrameScale(diagonal, IRON_TARGET_SILHOUETTE_DIAGONAL) * (IRON_ACTION_SCALE_CORRECTIONS[action] || 1),
+    centerX: area ? centerSum / area : image.naturalWidth / 2,
+    bottom
+  };
+}
+
+function drawCanvasFrame(image, metric) {
+  const scale = metric?.scale || Math.min(pet.width / image.naturalWidth, (pet.height - PET_RENDER_BOTTOM_PADDING) / image.naturalHeight);
   const width = image.naturalWidth * scale;
   const height = image.naturalHeight * scale;
   petContext.imageSmoothingEnabled = true;
   petContext.imageSmoothingQuality = 'high';
-  petContext.drawImage(image, (pet.width - width) / 2, pet.height - height - PET_RENDER_BOTTOM_PADDING / 2, width, height);
+  const x = metric ? pet.width / 2 - metric.centerX * scale : (pet.width - width) / 2;
+  const y = metric ? pet.height - PET_RENDER_BOTTOM_PADDING / 2 - metric.bottom * scale : pet.height - height - PET_RENDER_BOTTOM_PADDING / 2;
+  petContext.drawImage(image, x, y, width, height);
 }
 
 function showCanvasPet() {
@@ -443,7 +506,7 @@ function drawCurrentFrame() {
     fallbackPet.classList.add('visible');
     return;
   }
-  drawCanvasFrame(image);
+  drawCanvasFrame(image, renderedActionFrameMetrics[currentAction]?.[frameIndex % Math.max(1, frames.length)]);
   showCanvasPet();
 }
 
@@ -469,8 +532,14 @@ function runAnimationFrame(timestamp) {
   if (animationState.startedAt === null) animationState.startedAt = timestamp;
 
   const frameCount = Math.max(1, (actions[currentAction] || []).length);
-  const elapsed = timestamp - animationState.startedAt;
+  let elapsed = timestamp - animationState.startedAt;
   const duration = animationTiming.actionDuration(animationState.frameDuration, frameCount);
+  // A delayed refresh must hold the current pose, not skip unseen motion beats.
+  const nextBeat = (frameIndex + 1) * Math.max(1, animationState.frameDuration);
+  if (elapsed > nextBeat) {
+    animationState.startedAt += elapsed - nextBeat;
+    elapsed = nextBeat;
+  }
   if (!animationState.loop && elapsed >= duration) {
     const onComplete = animationState.onComplete;
     const nextAction = animationState.nextAction || 'idle';
@@ -481,14 +550,17 @@ function runAnimationFrame(timestamp) {
     return;
   }
 
-  const nextFrameIndex = animationTiming.frameIndexAtElapsed(
+  let nextFrameIndex = animationTiming.frameIndexAtElapsed(
     elapsed,
     animationState.frameDuration,
     frameCount,
     animationState.loop
   );
+  // Fractional frame durations (e.g. 1000/6) must not stick just below a beat.
+  if (elapsed >= nextBeat && nextFrameIndex === frameIndex) nextFrameIndex = (frameIndex + 1) % frameCount;
   if (nextFrameIndex !== frameIndex) {
     frameIndex = nextFrameIndex;
+    if (animationState.loop && elapsed >= duration) animationState.startedAt += duration;
     drawCurrentFrame();
   }
   requestNextAnimationFrame();
@@ -516,9 +588,8 @@ function frameDurationFor(action, fallback) {
 }
 
 function startAnimation(action, speed, moving = false) {
-  // The generated idle stills are separate poses, not a seamless loop.
-  // Keep one calm pose on screen instead of looping between separate idle stills.
-  if (action === 'idle') {
+  // Legacy/sample stills stay quiet; validated packs declare a real idle loop.
+  if (action === 'idle' && actionMetadata.idle?.loop !== true) {
     stopAnimationOnFirstFrame('idle');
     return;
   }
@@ -565,6 +636,10 @@ function playActionOnce(action, speed, nextAction = 'idle', onComplete, holdLast
 }
 
 function stopAnimationOnFirstFrame(action = 'idle') {
+  if (action === 'idle' && actionMetadata.idle?.loop === true) {
+    startAnimation('idle');
+    return;
+  }
   stopAnimationOnFrame(action, 0);
 }
 
@@ -593,17 +668,26 @@ function animateWhileCursorMoves() {
 
 function setLeadText(lead) {
   const petName = petProfile?.name || 'Your pet';
-  document.getElementById('cardEyebrow').textContent = `${petName.toUpperCase()} FOUND A LEAD`;
+  leadCard.dataset.emptyScout = 'false';
+  document.getElementById('leadNotice').textContent = lead.provenance ? 'I found a public request to review.' : 'An example idea to explore.';
+  document.getElementById('leadSource').hidden = !lead.provenance;
+  document.getElementById('leadSourceStatus').textContent = '';
+  showResult.hidden = Boolean(lead.provenance);
+  document.getElementById('cardEyebrow').textContent = lead.provenance ? 'VERIFIED PUBLIC DEMAND' : `${petName.toUpperCase()} · EXAMPLE IDEA`;
   document.getElementById('leadTitle').textContent = lead.title;
-  document.getElementById('leadMatch').textContent = preferenceApi.explainOpportunityFit(lead, scoutPreferences || { skipped: true });
+  document.getElementById('leadMatch').textContent = lead.provenance
+    ? `Checked ${new Date(lead.provenance.checkedAt).toLocaleString()} · ${lead.provenance.status}`
+    : preferenceApi.explainOpportunityFit(lead, scoutPreferences || { skipped: true });
   document.getElementById('leadSummary').textContent = lead.summary;
   document.getElementById('leadType').textContent = lead.type;
+  document.getElementById('leadFirstStep').textContent = lead.v1;
+  document.getElementById('leadDetails').open = false;
   document.getElementById('leadEvidence').textContent = lead.evidence;
   document.getElementById('leadRisk').textContent = lead.risk;
   document.getElementById('briefOpportunity').textContent = `${lead.title} (${lead.type}): ${lead.summary}`;
   document.getElementById('briefV1').textContent = 'Waiting for the opportunity to be accepted.';
   document.getElementById('briefQuestions').innerHTML = '';
-  setResultText(lead.result);
+  if (!lead.provenance) setResultText(lead.result);
 }
 
 function setResultText(result = {}) {
@@ -633,13 +717,13 @@ function setResultText(result = {}) {
 function loadPetProfile() {
   try {
     const profile = JSON.parse(localStorage.getItem('opportunityPet.profile')) || null;
-    if (!profile && new URLSearchParams(window.location.search).get('fromMah') === '1') {
+    if (!profile) {
       const sample = defaultIronProfile();
       localStorage.setItem('opportunityPet.profile', JSON.stringify(sample));
       return sample;
     }
     const staleGeneratedPack = profile &&
-      profile.generatedFrom === 'codex-action-pack' &&
+      ['codex-action-pack', 'mah-action-pack'].includes(profile.generatedFrom) &&
       profile.actionPackPolicyVersion !== ACTION_PACK_POLICY_VERSION;
     const staleIronSample = profile &&
       profile.generatedFrom === 'default-iron' &&
@@ -657,11 +741,13 @@ function loadPetProfile() {
       localStorage.removeItem('opportunityPet.profile');
       localStorage.removeItem('opportunityPet.importedActions');
       localStorage.removeItem('opportunityPet.actionMetadata');
-      return null;
+      const sample = defaultIronProfile();
+      localStorage.setItem('opportunityPet.profile', JSON.stringify(sample));
+      return sample;
     }
     return profile;
   } catch {
-    return null;
+    return defaultIronProfile();
   }
 }
 
@@ -846,8 +932,8 @@ function setBriefOpen(open) {
   if (!open && reviewPlan) reviewPlan.textContent = 'View managed workflow';
 }
 
-function applyPetProfile() {
-  if (!petProfile) {
+function applyPetProfile(resumeGeneration = false) {
+  if (!petProfile || resumeGeneration) {
     cancelAutonomousPetActivity();
     hidePreferencePanel();
     petSetup.classList.add('visible');
@@ -883,6 +969,90 @@ function applyPetProfile() {
   bridge.setMode('pet');
 }
 
+function dailyScoutMessage(result) {
+  if (!result) return 'Checking daily scout…';
+  const labels = {
+    unconfigured: 'Connect your MAH project to read daily scout results.',
+    'no-schedule': 'No daily scout schedule found in this project.',
+    ambiguous: 'More than one daily scout schedule found. Connect daily scout to choose one.',
+    'missing-schedule': 'The connected daily scout schedule is unavailable.',
+    unavailable: 'Daily scout unavailable. Refresh to try again.',
+    'invalid-result': 'The latest scout result could not be read. Refresh to try again.',
+    waiting: 'Daily scout is waiting for its first run.',
+    running: 'Daily scout is running. Results will update when it finishes.',
+    failed: 'The latest daily scout run did not complete.'
+  };
+  const checked = result.checkedAt ? new Date(result.checkedAt).toLocaleString() : '';
+  const batch = result.searchStatus === 'blocked' ? 'Search blocked.'
+    : result.opportunities?.length ? `${result.opportunities.length} sourced opportunities.` : 'No qualifying new opportunities.';
+  const partial = result.searchStatus === 'partial' ? ' Search partially completed.' : '';
+  const timing = result.cached || result.stale ? 'Saved results' : 'Checked';
+  const paused = ['paused', 'aborted'].includes(result.scheduleStatus) ? ' Daily scout is paused in MAH.' : '';
+  const next = result.nextFireAt ? ` Next scout: ${new Date(result.nextFireAt).toLocaleString()}.` : '';
+  return `${labels[result.state] || ''}${checked ? ` ${timing} ${checked}: ${batch}${partial}` : ''}${paused}${next}`.trim();
+}
+
+function renderEmptyScout() {
+  currentLead = null;
+  currentLeadIndex = -1;
+  leadCard.dataset.emptyScout = 'true';
+  document.getElementById('leadNotice').textContent = 'Daily scout checked in.';
+  document.getElementById('cardEyebrow').textContent = 'DAILY SCOUT';
+  document.getElementById('leadTitle').textContent = dailyScoutResult?.searchStatus === 'blocked' ? 'Search needs attention' : 'No new leads to review';
+  document.getElementById('leadSummary').textContent = dailyScoutResult?.searchStatus === 'blocked'
+    ? 'The scout could not finish its search. Check the search notes for details.'
+    : 'The next completed scout will appear here automatically. Check the search notes for this run’s coverage and limits.';
+  document.getElementById('leadSource').hidden = true;
+  document.getElementById('leadSourceStatus').textContent = '';
+  showResult.hidden = true;
+  hideSkipFeedback();
+}
+
+async function refreshDailyScout(connect = false, force = true) {
+  if (dailyScoutBusy) return dailyScoutBusy;
+  if (!force && Date.now() - dailyScoutRefreshedAt < 5 * 60 * 1000) return;
+  const button = document.getElementById('refreshDailyScout');
+  button.disabled = true;
+  dailyScoutBusy = (async () => {
+    try {
+      dailyScoutResult = await bridge.getMahScoutResults({ connect });
+    } catch {
+      dailyScoutResult = { ...(dailyScoutResult || {}), state: 'unavailable', cached: true };
+    }
+    dailyScoutRefreshedAt = Date.now();
+    document.getElementById('dailyScoutStatus').textContent = dailyScoutMessage(dailyScoutResult);
+    document.getElementById('dailyScoutLimitations').textContent = (dailyScoutResult.limitations || []).join('\n');
+    document.getElementById('dailyScoutNotes').hidden = !dailyScoutResult.limitations?.length;
+    document.getElementById('connectDailyScout').hidden = dailyScoutResult.connected && dailyScoutResult.state !== 'missing-schedule';
+    if (dailyScoutResult.connected) {
+      sourceOpportunities = dailyScoutResult.opportunities || [];
+      opportunities = preferenceApi.rankOpportunities(sourceOpportunities, scoutPreferences || {}, scoutFeedback);
+      // Pending owner decisions remain reviewable even if today's batch is empty.
+      const saved = pendingMahOpportunity()?.opportunity;
+      if (saved?.id && !opportunities.some(lead => lead.id === saved.id)) {
+        opportunities.unshift({ ...saved, v1: saved.smallestExperiment, routemapChecks: saved.checks });
+      }
+      currentLeadIndex = currentLead ? opportunities.findIndex(lead => lead.id === currentLead.id) : -1;
+      if (leadCard.dataset.emptyScout === 'true' && leadCard.dataset.petChoice !== 'true') {
+        if (opportunities.length) nextLead();
+        else renderEmptyScout();
+      }
+    } else {
+      document.getElementById('dailyScoutStatus').textContent += ' Showing example ideas.';
+    }
+  })();
+  try { await dailyScoutBusy; } finally { dailyScoutBusy = null; button.disabled = false; }
+}
+
+document.getElementById('refreshDailyScout').addEventListener('click', () => refreshDailyScout());
+document.getElementById('connectDailyScout').addEventListener('click', () => refreshDailyScout(true));
+document.getElementById('leadSource').addEventListener('click', async () => {
+  const url = currentLead?.provenance?.sourceUrl;
+  if (!url) return;
+  const result = await bridge.openScoutSource(url).catch(() => ({ ok: false }));
+  document.getElementById('leadSourceStatus').textContent = result.ok ? '' : 'Could not open the original request. Please try again.';
+});
+
 function nextLead() {
   stopWorkflowPolling();
   hideSkipFeedback();
@@ -898,6 +1068,7 @@ function nextLead() {
   approveLead.disabled = false;
   approveLead.textContent = 'Make this happen →';
   showResult.textContent = 'Preview target outcome';
+  document.getElementById('leadStatus').textContent = 'Waiting for owner approval';
 }
 
 function loadProjectIndex() {
@@ -936,8 +1107,9 @@ async function restoreProjectForLead(lead) {
 }
 
 async function showLeadCard() {
-  if (!opportunities.length || leadCard.classList.contains('visible')) return;
-  nextLead();
+  if (leadCard.classList.contains('visible')) return;
+  if (opportunities.length) nextLead();
+  else renderEmptyScout();
   hideSetupPanel();
   hidePreferencePanel();
   resultCard.classList.remove('visible');
@@ -946,7 +1118,7 @@ async function showLeadCard() {
   document.body.dataset.view = 'lead';
   setBriefOpen(false);
   briefPanel.classList.remove('visible');
-  const pending = pendingMahOpportunity()?.opportunity?.id === currentLead?.id;
+  const pending = currentLead && pendingMahOpportunity()?.opportunity?.id === currentLead.id;
   approveLead.textContent = 'Make this happen →';
   document.getElementById('leadStatus').textContent = pending
     ? 'Your opportunity is saved. Ready when you are.' : 'Waiting for owner approval';
@@ -978,6 +1150,7 @@ async function scoutForLead() {
     setPetMotion('pacing');
     startAnimation('walk', undefined, true);
     await bridge.setMode('scout');
+    await refreshDailyScout(false, false);
     // Walking is a loop, so this is an intentional scouting dwell—not a guessed action duration.
     await wait(2500);
     if (runToken !== scoutingRunToken || !canBeginScouting()) return false;
@@ -1066,7 +1239,8 @@ function opportunityRoutemapPayload() {
       smallestExperiment: currentLead.v1,
       recommendedDirection: currentLead.recommendedDirection,
       checks: currentLead.routemapChecks,
-      salesChannel: 'Gumroad'
+      provenance: currentLead.provenance,
+      salesChannel: currentLead.provenance ? '' : 'Gumroad'
     },
     scoutingPreferences: scoutPreferences
   };
@@ -1146,6 +1320,10 @@ function startWorkflowPolling() {
 
 async function approveCurrentLead() {
   if (!currentLead || approveLead.disabled) return;
+  const lead = currentLead;
+  const leadToken = workflowRestoreToken;
+  const isCurrentLead = () => currentLead === lead && workflowRestoreToken === leadToken;
+  document.getElementById('leadDetails').open = false;
   approveLead.disabled = true;
   approveLead.textContent = 'Make this happen →';
   document.getElementById('leadStatus').textContent = 'Preparing your next step...';
@@ -1162,9 +1340,11 @@ async function approveCurrentLead() {
     const launch = await Promise.race([
       bridge.openMahOpportunity(payload),
       new Promise((_, reject) => {
-        handoffTimer = setTimeout(() => reject(new Error('Handoff timed out.')), 12000);
+        // Allow the two bounded CLI calls, local compression, and application launch to finish.
+        handoffTimer = setTimeout(() => reject(new Error('Handoff timed out.')), 90000);
       })
     ]);
+    if (!isCurrentLead()) return;
     if (!launch?.opened) {
       leadCard.dataset.approved = 'false';
       document.getElementById('leadStatus').textContent = 'Could not continue. Please try again.';
@@ -1173,20 +1353,29 @@ async function approveCurrentLead() {
       return;
     }
     leadCard.dataset.approved = 'false';
-    document.getElementById('leadStatus').textContent = {
-      desktop: 'MAH is open, but this version has no external roadmap handoff. Your opportunity is saved; no roadmap has been created or opened.',
-      web: 'Your workspace is open. Review the opportunity there; task creation is not confirmed.',
-      download: 'Install MAH from the download page, then click “Make this happen” to continue. Your opportunity is saved.'
-    }[launch.target] || 'Your opportunity is saved.';
+    if (launch.taskFailed) {
+      document.getElementById('leadStatus').textContent = 'MAH opened, but the task was not created. Your opportunity is saved; please try again.';
+    } else if (launch.task?.id) {
+      document.getElementById('leadStatus').textContent = 'MAH opened and the task was submitted. Continue it from Work Queue.';
+    } else {
+      document.getElementById('leadStatus').textContent = {
+        desktop: 'MAH opened. Your opportunity is saved, but task creation is not confirmed.',
+        web: 'Your workspace is open. Review the opportunity there; task creation is not confirmed.',
+        download: 'Install MAH from the download page, then click “Make this happen” to continue. Your opportunity is saved.'
+      }[launch.target] || 'Your opportunity is saved.';
+    }
   } catch (error) {
+    if (!isCurrentLead()) return;
     leadCard.dataset.approved = 'false';
     document.getElementById('leadStatus').textContent = 'Could not continue. Your opportunity is saved; please try again.';
     approveLead.disabled = false;
     approveLead.textContent = 'Make this happen →';
   } finally {
     clearTimeout(handoffTimer);
-    approveLead.disabled = false;
-    approveLead.textContent = 'Make this happen →';
+    if (isCurrentLead()) {
+      approveLead.disabled = false;
+      approveLead.textContent = 'Make this happen →';
+    }
   }
 }
 
@@ -1230,7 +1419,7 @@ async function reviewCurrentPlan() {
 }
 
 async function showResultPage() {
-  if (!currentLead) return;
+  if (!currentLead || currentLead.provenance) return;
   hideSetupPanel();
   hidePreferencePanel();
   leadCard.classList.remove('visible');
@@ -1252,43 +1441,140 @@ async function closeResultPage() {
 }
 
 async function resetPetProfile() {
-  if (!window.confirm('Change pet and return to setup?')) return;
-  stopWorkflowPolling();
-  currentMahSnapshot = null;
-  clearTimeout(scoutingTimer);
-  clearTimeout(ambientTimer);
-  clearTimeout(settleTimer);
-  clearTimeout(petMotionTimer);
-  localStorage.removeItem('opportunityPet.profile');
-  localStorage.removeItem('opportunityPet.importedActions');
-  localStorage.removeItem('opportunityPet.actionMetadata');
-  localStorage.removeItem('opportunityPet.spriteSheet');
-  localStorage.removeItem(SCOUT_PREFERENCES_KEY);
-  scoutPreferences = null;
-  pendingRole = '';
-  pendingInterests = new Set();
-  opportunities = preferenceApi.rankOpportunities(sourceOpportunities, {}, scoutFeedback);
-  renderPreferenceChoices();
-  selectedPhotoDataUrls = [];
-  photoValidationIssue = '';
-  importedSpriteSheet = '';
-  petProfile = null;
-  actions = defaultActions;
-  actionMetadata = {};
-  await preloadActionFrames(actions);
-  petPhotoInput.value = '';
-  spriteSheetInput.value = '';
-  petPhotoPreview.innerHTML = '';
-  petPhotoPreview.classList.remove('visible');
-  spritePreview.removeAttribute('src');
-  spritePreview.classList.remove('visible');
-  photoPrompt.textContent = 'Choose 3-5 pet photos';
-  assetNote.textContent = 'Best order: front view, side full-body view, standing view, then sleeping or curled-up view. Distinct markings should be visible in more than one photo.';
-  updatePipeline('photos');
-  updateGeneratePetButton();
-  stopAnimationOnFirstFrame('idle');
-  await closeLeadCardView();
+  if (leadCard.dataset.petChoice === 'true') return;
+  petChoiceReturnView = document.body.dataset.view || 'pet';
+  cancelAutonomousPetActivity();
+  cancelCurrentAnimation();
+  hideSetupPanel();
+  hidePreferencePanel();
+  resultCard.classList.remove('visible');
+  hideSkipFeedback();
+  document.getElementById('leadDetails').open = false;
+  setBriefOpen(false);
+  leadCard.dataset.petChoice = 'true';
+  petChoice.hidden = false;
+  leadCard.classList.add('visible');
+  document.body.dataset.view = 'lead';
+  document.body.classList.add('pet-choice-open');
+  keepCurrentPet.textContent = `Keep exploring with ${petProfile?.name || 'Iron'}`;
+  document.getElementById('petChoiceIntro').textContent = `${petProfile?.name || 'Iron'} is ready to scout. Want your own pet? Create it in MAH.`;
+  closeCard.title = 'Back';
+  closeCard.setAttribute('aria-label', 'Back');
+  await bridge.setMode('lead');
+  createPetInMah.focus();
+}
+
+async function closePetChoice() {
+  petChoice.hidden = true;
+  leadCard.dataset.petChoice = 'false';
+  document.body.classList.remove('pet-choice-open');
+  closeCard.title = 'Hide opportunity';
+  closeCard.setAttribute('aria-label', 'Hide opportunity');
+  if (petChoiceReturnView === 'lead' && currentLead) {
+    document.body.dataset.view = 'lead';
+    await bridge.setMode('lead');
+    resetPetLead.focus();
+    return;
+  }
+  leadCard.classList.remove('visible');
   applyPetProfile();
+  scheduleAmbient();
+  scheduleScouting();
+}
+
+keepCurrentPet.addEventListener('click', closePetChoice);
+let petNavigationNotice = '';
+createPetInMah.addEventListener('click', async () => {
+  createPetInMah.disabled = true;
+  petNavigationNotice = '';
+  petCreationStatus.textContent = 'Preparing your pet task in MAH…';
+  try {
+    const result = await bridge.openMahPetCreator();
+    if (result?.projectRequired) {
+      petCreationStatus.textContent = 'Choose a MAH project to continue. Your current pet is unchanged.';
+      return;
+    }
+    if (!result?.opened) throw new Error('Could not open MAH.');
+    if (result.task && !result.taskOpened) {
+      petNavigationNotice = result.reason === 'accessibility_required'
+        ? 'To open your task automatically, enable Opportunity Pet (Electron during development) in System Settings → Privacy & Security → Accessibility, then try again.'
+        : result.reason === 'project_not_open'
+          ? 'Open your pet project in MAH once, then click here again. Your saved task will be reused.'
+          : 'Your pet task is saved, but automatic navigation did not finish. Click here to retry; no new task will be created.';
+    }
+    petCreationStatus.textContent = petNavigationNotice || (result.target === 'download'
+      ? 'Install MAH, then click here again to continue.'
+      : result.taskOpened
+        ? 'Your pet task is open in MAH. Add photos whenever you are ready.'
+        : 'MAH is open, but pet tasks are unavailable in this installation. Please update MAH and try again.');
+    watchMahPetCreation();
+  } catch {
+    petCreationStatus.textContent = 'Could not open MAH. Please try again.';
+  } finally {
+    createPetInMah.disabled = false;
+  }
+});
+
+function watchMahPetCreation() {
+  if (mahPetCreationTimer === null) mahPetCreationTimer = setInterval(checkMahPetCreation, 10000);
+}
+
+async function checkMahPetCreation() {
+  if (mahPetCreationBusy) return;
+  mahPetCreationBusy = true;
+  try {
+    const result = await bridge.getMahPetCreationStatus();
+    if (result.state === 'none' || result.state === 'imported') {
+      clearInterval(mahPetCreationTimer);
+      mahPetCreationTimer = null;
+      return;
+    }
+    watchMahPetCreation();
+    if (result.state === 'ready') {
+      if (petProfile?.generationJobId !== result.jobId) {
+        await activateGeneratedPet(result.actions, 'mah-action-pack', {
+          generationJobId: result.jobId, name: result.petName, sourcePhotoCount: result.sourcePhotoCount
+        }, result.actionMetadata, true);
+      }
+      await bridge.acknowledgeMahPetCreation(result.jobId);
+      clearInterval(mahPetCreationTimer);
+      mahPetCreationTimer = null;
+      petCreationStatus.textContent = `${result.petName} is ready and is now your desktop companion.`;
+      keepCurrentPet.textContent = `Keep exploring with ${result.petName}`;
+      document.getElementById('petChoiceIntro').textContent = `${result.petName} is ready to scout with you.`;
+      if (currentLead) document.getElementById('cardEyebrow').textContent = `${result.petName.toUpperCase()} FOUND A LEAD`;
+      return;
+    }
+    const messages = {
+      'needs-install': 'Install MAH, then click here again to continue.',
+      resuming: 'Preparing your photo step in MAH. You can keep exploring.',
+      waiting_photos: 'Waiting for photos in MAH. Add them whenever you are ready; nothing is running while you wait.',
+      waiting_approval: 'Your pet preview is ready in MAH. Approve it or ask for changes; movements have not started.',
+      blocked: 'This pet stage needs a capability that is unavailable in MAH. Your current pet stays available.',
+      'needs-workflow-update': 'Continue in MAH to prepare the next pet step.',
+      'checkpoint-missing': 'The pet step finished without its progress record. Continue the same MAH task to repair it.',
+      'invalid-checkpoint': 'The pet progress record could not be verified. Continue the same MAH task to repair it.',
+      'invalid-approval': 'The movements do not match the approved preview. Continue the MAH task to correct them.',
+      active: 'Your pet task is in progress in MAH. Keep exploring while it works.',
+      running: 'Your pet task is in progress in MAH. Keep exploring while it works.',
+      queued: 'Your pet task is queued in MAH. Your current pet is ready to use.',
+      waiting: 'Your pet task is waiting in MAH. Continue it there when you are ready.',
+      follow_up: 'Continue your pet task in MAH. Your current pet stays available.',
+      yielded: 'Continue your pet task in MAH. Your current pet stays available.',
+      'waiting_for_user': 'Your pet task needs your help. Continue it in MAH.',
+      'generation-failed': 'MAH could not generate your pet. Continue the same task in MAH to retry.',
+      failed: 'Your pet task stopped. Continue the same task in MAH to retry.',
+      'delivery-missing': 'MAH finished without a complete pet bundle. Continue the same task to finish it.',
+      'invalid-result': 'The pet bundle did not pass validation. Ask the MAH task to correct it.',
+      unavailable: 'Could not check your pet task. Your current pet is unchanged; we will retry.'
+    };
+    if (messages[result.state] && !createPetInMah.disabled) petCreationStatus.textContent = petNavigationNotice || messages[result.state];
+  } catch {
+    petCreationStatus.textContent = 'Could not import your pet yet. Your current pet is unchanged; we will retry.';
+    watchMahPetCreation();
+  } finally {
+    mahPetCreationBusy = false;
+  }
 }
 
 petPhotoInput.addEventListener('change', () => {
@@ -1388,13 +1674,37 @@ function showCodexHandoff(stage) {
     : 'Your Codex task folder is ready. Open that exact folder in Codex, then paste and send the copied message. Codex will make the portrait first and this app will show it automatically.';
 }
 
-async function checkCodexHandoff() {
-  if (!pendingGenerationJobId) return;
-  const result = await bridge.getCodexHandoffStatus({ jobId: pendingGenerationJobId });
-  if (!result.ok) return;
-  if (result.state === 'error') {
+function setPendingGenerationJob(jobId) {
+  pendingGenerationJobId = jobId;
+  if (jobId) localStorage.setItem(PENDING_GENERATION_KEY, jobId);
+  else {
+    localStorage.removeItem(PENDING_GENERATION_KEY);
     clearInterval(codexHandoffTimer);
     codexHandoffTimer = null;
+  }
+}
+
+async function checkCodexHandoff() {
+  const jobId = pendingGenerationJobId;
+  if (!jobId || generationBusy) return;
+  let result;
+  try {
+    result = await bridge.getCodexHandoffStatus({ jobId });
+  } catch {
+    if (jobId === pendingGenerationJobId) assetNote.textContent = 'Could not check the Codex task. Use Check for my pet to retry.';
+    return;
+  }
+  if (jobId !== pendingGenerationJobId || generationBusy) return;
+  if (!result.ok) {
+    assetNote.textContent = result.error;
+    return;
+  }
+  if (result.state === 'error') {
+    setPendingGenerationJob('');
+    codexHandoff.hidden = true;
+    identityPreview.hidden = true;
+    actionProgress.hidden = true;
+    updatePipeline('photos');
     assetNote.textContent = result.error;
     return;
   }
@@ -1405,21 +1715,32 @@ async function checkCodexHandoff() {
     showIdentityPreview(result.previewDataUrl);
     return;
   }
-  if (result.state === 'waiting' && result.stage === 'actions') {
-    if (result.completed > 0) {
+  if (result.state === 'waiting') {
+    if (codexHandoff.hidden) showCodexHandoff(result.stage);
+    if (result.stage === 'actions') {
       showActionProgress(result.completed, result.total);
-      assetNote.textContent = `Codex is creating your movements: ${result.completed} of ${result.total} sheets are ready.`;
+      assetNote.textContent = `Codex is creating your movements: ${result.completed || 0} of ${result.total || 10} sheets are ready.`;
     }
     return;
   }
   if (result.state === 'actions-ready') {
-    clearInterval(codexHandoffTimer);
-    codexHandoffTimer = null;
-    codexHandoff.hidden = true;
-    actionProgress.hidden = true;
-    await activateGeneratedPet(result.actions, 'codex-action-pack', { generationJobId: pendingGenerationJobId }, result.actionMetadata);
-    pendingGenerationJobId = '';
-    assetNote.textContent = 'Your Codex-generated pet is ready to scout.';
+    setGenerationBusy(true);
+    try {
+      await activateGeneratedPet(result.actions, 'codex-action-pack', {
+        generationJobId: jobId, name: result.petName || petName(), sourcePhotoCount: result.sourcePhotoCount
+      }, result.actionMetadata);
+      setPendingGenerationJob('');
+      codexHandoff.hidden = true;
+      actionProgress.hidden = true;
+      assetNote.textContent = 'Your Codex-generated pet is ready to scout.';
+    } catch {
+      clearInterval(codexHandoffTimer);
+      codexHandoffTimer = null;
+      showCodexHandoff('actions');
+      assetNote.textContent = 'Could not finish importing the pet. Use Check for my pet to retry.';
+    } finally {
+      setGenerationBusy(false);
+    }
   }
 }
 
@@ -1493,12 +1814,13 @@ function setGenerationBusy(busy) {
   }
 }
 
-async function activateGeneratedPet(nextActions, generatedFrom, extraProfile = {}, nextActionMetadata = {}) {
-  actions = withActionFallbacks(nextActions);
+async function activateGeneratedPet(nextActions, generatedFrom, extraProfile = {}, nextActionMetadata = {}, preserveView = false) {
+  const next = withActionFallbacks(nextActions);
+  await preloadActionFrames(next, { generatedFrom }, true);
+  actions = next;
   actionMetadata = nextActionMetadata;
   localStorage.setItem('opportunityPet.importedActions', JSON.stringify(actions));
   localStorage.setItem('opportunityPet.actionMetadata', JSON.stringify(actionMetadata));
-  await preloadActionFrames(actions);
   updatePipeline('ready');
   const name = petName();
   savePetProfile({
@@ -1511,11 +1833,20 @@ async function activateGeneratedPet(nextActions, generatedFrom, extraProfile = {
     createdAt: new Date().toISOString(),
     ...extraProfile
   });
-  applyPetProfile();
-  if (scoutPreferences) await scoutForLead();
+  if (!preserveView) {
+    applyPetProfile();
+    if (scoutPreferences) await scoutForLead();
+  } else if (currentAction !== 'walk') {
+    stopAnimationOnFirstFrame('idle');
+  }
 }
 
 async function startIdentityGeneration() {
+  if (generationBusy) return;
+  if (pendingGenerationJobId) {
+    assetNote.textContent = 'Finish the current Codex task or retry its portrait before starting another.';
+    return;
+  }
   if (selectedPhotoDataUrls.length < 3 || photoValidationIssue) {
     assetNote.textContent = photoValidationIssue || 'Choose 3-5 pet photos first. This helps the pet feel like your actual pet, not a one-photo sticker.';
     return;
@@ -1524,7 +1855,6 @@ async function startIdentityGeneration() {
   const feedbackNote = identityFeedbackNote.value.trim();
   setGenerationBusy(true);
   updatePipeline('identity');
-  pendingGenerationJobId = '';
   identityPreview.hidden = true;
   actionProgress.hidden = true;
   codexHandoff.hidden = true;
@@ -1543,7 +1873,7 @@ async function startIdentityGeneration() {
       updatePipeline('photos');
       return;
     }
-    pendingGenerationJobId = result.jobId;
+    setPendingGenerationJob(result.jobId);
     showCodexHandoff('identity');
     assetNote.textContent = 'Ready: first create the pet portrait in Codex, then return here to approve it.';
     watchCodexHandoff();
@@ -1596,8 +1926,12 @@ cancelIdentityFeedback.addEventListener('click', () => {
 
 submitIdentityFeedback.addEventListener('click', async () => {
   if (!pendingGenerationJobId || generationBusy) return;
+  if (selectedPhotoDataUrls.length < 3 || photoValidationIssue) {
+    assetNote.textContent = 'Select the original 3–5 photos again before retrying the portrait.';
+    return;
+  }
   const jobId = pendingGenerationJobId;
-  pendingGenerationJobId = '';
+  setPendingGenerationJob('');
   identityPreview.hidden = true;
   identityFeedback.hidden = true;
   await bridge.discardPetGeneration({ jobId });
@@ -1702,7 +2036,7 @@ skipPreferences.addEventListener('click', async () => {
   });
 });
 backPreference.addEventListener('click', () => setPreferenceStep('role'));
-closeCard.addEventListener('click', closeLeadCardView);
+closeCard.addEventListener('click', () => leadCard.dataset.petChoice === 'true' ? closePetChoice() : closeLeadCardView());
 approveLead.addEventListener('click', approveCurrentLead);
 skipLead.addEventListener('click', showSkipFeedback);
 skipWithoutFeedback.addEventListener('click', skipCurrentLead);
@@ -1789,7 +2123,15 @@ async function watchGlobalCursor() {
 
 renderPreferenceChoices();
 renderFeedbackChoices();
+if (pendingGenerationJobId && petProfile?.generationJobId === pendingGenerationJobId) {
+  setPendingGenerationJob('');
+}
 applyPetProfile();
+checkMahPetCreation();
+refreshDailyScout();
+setInterval(() => refreshDailyScout(), 5 * 60 * 1000);
+// The MAH task owns new pet creation. Keep old job files without letting a late
+// legacy job silently replace a pet activated by the current MAH session.
 updateGeneratePetButton();
 bridge.getMahStatus().then((status) => {
   mahStatus = status;

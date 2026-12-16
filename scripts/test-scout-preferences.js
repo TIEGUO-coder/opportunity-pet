@@ -6,6 +6,7 @@ const {
   SCOUT_PREFERENCES,
   feedbackPenalty,
   scoreOpportunity,
+  evidenceFreshness,
   rankOpportunities,
   explainOpportunityFit,
   canBeginScouting
@@ -32,6 +33,66 @@ assert.equal(canBeginScouting({ hasPet: true, hasPreferences: true }), true);
 assert.equal(canBeginScouting({ hasPet: true, hasPreferences: false }), false);
 assert.equal(canBeginScouting({ hasPet: true, hasPreferences: true, setupVisible: true }), false);
 assert.equal(canBeginScouting({ hasPet: true, hasPreferences: true, preferencesVisible: true }), false);
+
+const fixedNow = '2026-11-18T00:00:00Z';
+const evidenceTie = [
+  { id: 'existing-a', roles: ['creator'], interests: ['digital-products'] },
+  {
+    id: 'recent',
+    roles: ['creator'],
+    interests: ['digital-products'],
+    evidenceSources: [{ url: 'https://example.com/recent', observedAt: '2026-11-17' }]
+  },
+  {
+    id: 'stale',
+    roles: ['creator'],
+    interests: ['digital-products'],
+    evidenceSources: [{ url: 'https://example.com/stale', observedAt: '2026-08-01' }]
+  },
+  { id: 'existing-b', roles: ['creator'], interests: ['digital-products'] }
+];
+assert.ok(evidenceFreshness(evidenceTie[1], fixedNow) > 0, '最近 90 天内观察到的证据应视为近期证据。');
+assert.equal(evidenceFreshness(evidenceTie[2], fixedNow), 0, '超过 90 天的证据应视为过期证据。');
+assert.deepEqual(
+  rankOpportunities(evidenceTie, preferences, [], fixedNow).map((lead) => lead.id),
+  ['recent', 'existing-a', 'stale', 'existing-b'],
+  '近期可读证据应打破同分；无证据卡和过期证据卡应保持输入顺序。'
+);
+assert.deepEqual(
+  rankOpportunities([
+    { ...evidenceTie[0], roles: ['operator'], interests: ['services'] },
+    evidenceTie[1]
+  ], { role: 'operator', interests: ['services'] }, [], fixedNow).map((lead) => lead.id),
+  ['existing-a', 'recent'],
+  '偏好分数必须继续作为主排序键。'
+);
+assert.throws(
+  () => rankOpportunities([{ id: 'invalid', evidenceSources: {} }], {}, [], fixedNow),
+  /evidenceSources 必须是数组/
+);
+assert.throws(
+  () => rankOpportunities([{ id: 'invalid', evidenceSources: [{ url: 'not a url', observedAt: '2026-11-17' }] }], {}, [], fixedNow),
+  /有效的 http\(s\) URL/
+);
+assert.throws(
+  () => rankOpportunities([{ id: 'invalid', evidenceSources: [{ url: 'https://example.com', observedAt: 'tomorrow' }] }], {}, [], fixedNow),
+  /ISO 日期/
+);
+assert.throws(
+  () => rankOpportunities([{ id: 'invalid', evidenceSources: [{ url: 'https://example.com', observedAt: '2026-02-30' }] }], {}, [], fixedNow),
+  /有效日期/
+);
+assert.throws(
+  () => rankOpportunities([{ id: 'future', evidenceSources: [{ url: 'https://example.com', observedAt: '2026-11-19' }] }], {}, [], fixedNow),
+  /不能晚于当前时间/
+);
+assert.throws(
+  () => rankOpportunities([{ id: 'duplicate', evidenceSources: [
+    { url: 'https://example.com/signal', observedAt: '2026-11-16' },
+    { url: 'https://example.com/signal', observedAt: '2026-11-17' }
+  ] }], {}, [], fixedNow),
+  /不得重复/
+);
 
 const rejected = {
   opportunityId: 'best',
@@ -109,7 +170,8 @@ assert.match(renderer, /function scheduleAmbient\(\)[\s\S]*?const view = documen
 assert.match(renderer, /async function showPreferenceSetup\(\) \{\s*cancelAutonomousPetActivity\(\);/);
 assert.match(renderer, /runToken !== scoutingRunToken \|\| !canBeginScouting\(\)/);
 assert.match(renderer, /preferences\?\.version === preferenceApi\.SCOUT_PREFERENCES\.version/);
-assert.match(renderer, /localStorage\.removeItem\(SCOUT_PREFERENCES_KEY\);[\s\S]*?pendingRole = '';[\s\S]*?pendingInterests = new Set\(\)/);
+const changePet = renderer.slice(renderer.indexOf('async function resetPetProfile()'), renderer.indexOf("petPhotoInput.addEventListener('change'"));
+assert.doesNotMatch(changePet, /localStorage\.removeItem|discardPetGeneration|window\.confirm/, 'Changing pets must preserve preferences, opportunities, and generated pets.');
 assert.ok(feedbackPenalty({ id: 'another', roles: ['creator'] }, [{ ...rejected, reason: 'not_skilled' }]) > 0);
 assert.ok(
   feedbackPenalty({ id: 'heavy', effortLevel: 3 }, [{ ...rejected, reason: 'too_much_work' }])

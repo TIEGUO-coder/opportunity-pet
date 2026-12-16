@@ -89,9 +89,9 @@ async function main() {
   await waitFor(win, `document.body.dataset.view === 'lead' && document.getElementById('leadTitle').textContent.includes('Creator Store')`);
   await capture(win, path.join(outputRoot, 'creator-store-lead.png'));
   await win.webContents.executeJavaScript(`document.getElementById('skipLead').click();`);
-  await waitFor(win, `document.querySelector('.action-stack').classList.contains('feedback-open')`);
+  await waitFor(win, `document.querySelector('.action-stack:not(.pet-choice-actions)').classList.contains('feedback-open')`);
   await capture(win, path.join(outputRoot, 'scout-feedback.png'));
-  await win.webContents.executeJavaScript(`document.querySelector('.action-stack').classList.remove('feedback-open');`);
+  await win.webContents.executeJavaScript(`document.querySelector('.action-stack:not(.pet-choice-actions)').classList.remove('feedback-open');`);
 
   await win.webContents.executeJavaScript(`document.getElementById('showResult').click();`);
   await waitFor(win, `document.body.dataset.view === 'result' && document.getElementById('resultRevenue').textContent === '$203'`);

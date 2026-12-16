@@ -46,6 +46,16 @@ function compactHandoff(payload = {}) {
       evidence: clean(opportunity.evidence, 800),
       risk: clean(opportunity.risk, 800),
       smallestExperiment: clean(opportunity.smallestExperiment, 1200),
+      ...(opportunity.provenance ? { provenance: {
+        sourceUrl: clean(opportunity.provenance.sourceUrl, 1600),
+        checkedAt: clean(opportunity.provenance.checkedAt, 80),
+        publishedAt: clean(opportunity.provenance.publishedAt, 80),
+        status: clean(opportunity.provenance.status, 160),
+        budgetEvidence: clean(typeof opportunity.provenance.budgetEvidence === 'string' ? opportunity.provenance.budgetEvidence : JSON.stringify(opportunity.provenance.budgetEvidence || ''), 6000),
+        screeningIdentity: clean(typeof opportunity.provenance.screeningIdentity === 'string' ? opportunity.provenance.screeningIdentity : JSON.stringify(opportunity.provenance.screeningIdentity || {}), 1000),
+        taskId: clean(opportunity.provenance.taskId, 80),
+        scheduleId: clean(opportunity.provenance.scheduleId, 80)
+      } } : {}),
       recommendedDirection: Array.isArray(opportunity.recommendedDirection)
         ? opportunity.recommendedDirection.map((item) => clean(item, 500)).filter(Boolean).slice(0, 8)
         : [],

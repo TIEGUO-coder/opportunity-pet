@@ -1,0 +1,17 @@
+{
+  "verifiedAt": "2026-12-14T06:59:08.246Z",
+  "realMAH": true,
+  "realMainProcess": true,
+  "isolatedUserData": true,
+  "scheduleModified": false,
+  "newRunTriggered": false,
+  "observed": {
+    "state": "ready",
+    "searchStatus": "partial",
+    "count": 0,
+    "checkedAt": "2026-12-14T01:05:40Z",
+    "title": "No new leads to review",
+    "status": "Checked 2026/12/14 09:05:40: No qualifying new opportunities. Search partially completed. Next scout: 2026/12/15 09:00:00.",
+    "notice": "Daily scout checked in."
+  }
+}
