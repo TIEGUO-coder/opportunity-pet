@@ -1,222 +1,126 @@
 # Opportunity Pet
 
-> **My pet learned to earn its own treats by bringing back sellable opportunities. Now it is working on paying my rent.**
+**Let your pet scout for your next opportunity.**
 
-<p align="center">
-  <img src="docs/screenshots/lead-card.svg" width="460" alt="Iron brings back a Creator Store Launch Kit opportunity">
-</p>
+An open-source desktop-pet project for discovering opportunities, reviewing the evidence and choosing what to pursue with MAH.
 
-<p align="center"><em>Iron found something small enough to build and concrete enough to sell.</em></p>
+[Download MAH](https://mah.bot/download) · [Desktop Releases](https://github.com/TIEGUO-coder/opportunity-pet/releases) · [Get Started](#get-started) · [What Appears on Your Desktop?](#what-appears-on-your-desktop) · [Development Status](#development-status) · [Issues](https://github.com/TIEGUO-coder/opportunity-pet/issues) · [MIT](LICENSE)
 
-<p align="center">
-  <img src="docs/screenshots/creator-store-result.svg" width="920" alt="Gumroad-style sales result for a creator product">
-</p>
-
-<p align="center"><em>The finish line is not another idea document. It is a product, delivered orders, and a result you can inspect.</em></p>
-
-Opportunity Pet is a free, open-source desktop pet for builders. Give it 3-5 photos of your own animal and it becomes a small animated scout: it wanders across your desktop, brings back opportunities that match your interests, and asks whether you want to reject one, test it, or turn it into real work.
-
-The pet is playful. The workflow behind it is serious:
-
-```text
-your pet photos
-      -> animated desktop scout
-      -> a small sellable opportunity
-      -> routemap-ready plan
-      -> MAH review and execution
-      -> a shipped product and measurable result
-```
-
-## 1. Create Your Pet
-
-<p align="center">
-  <img src="docs/screenshots/setup-page.png" width="360" alt="Opportunity Pet photo import screen">
-</p>
-
-Start with 3-5 clear photos from different angles. Opportunity Pet uses your signed-in Codex CLI to identify the animal's stable features, build a consistent multi-view character, and prepare the actions needed by each stage of the workflow.
-
-The generated action pack is not one photo sliding around the screen. It contains distinct states:
-
-- **Idle:** faces you, blinks, breathes, and occasionally yawns.
-- **Scout:** walks left and right in side view with its tail raised.
-- **Rest:** curls into a ball and stays still long enough to feel asleep.
-- **Found:** turns toward you when it brings back an opportunity.
-- **Send:** chases a butterfly while the plan is copied for MAH.
-- **Happy:** reacts briefly when clicked or when a task moves forward.
-
-The setup window disappears after generation, leaving only the small transparent desktop pet. Iron is just the included sample pet; you can replace him with your own animal.
-
-<p align="center">
-  <img src="assets/source/iron-expressive-spritesheet.png" width="760" alt="Iron multi-action character sheet">
-</p>
-
-## 2. Let It Bring Back Leads That Fit You
-
-Opportunity Pet is not limited to one kind of business idea. It can bring back different leads based on your preferences, skills, audience, region, risk tolerance, and the platforms you already understand.
-
-<p align="center">
-  <img src="docs/demo/pet-finds-lead.gif" width="460" alt="Iron scouts left and right, then brings back a Creator Store Launch Kit lead card">
-</p>
-
-<p align="center"><em>The scout loop lives on your desktop: pace, notice, return, and ask for your call.</em></p>
-
-One possible lead looks like this:
-
-> **Creator Store Launch Kit**
+> **Download and install MAH to use the full project workflow.** MAH provides the scheduled research and agent execution used by the integrated version of Opportunity Pet. A desktop pet displaying built-in ideas is only a demo; it is not performing live opportunity searches.
 >
-> Turn one messy creator asset into a product page, cleaned delivery file, FAQ, launch copy, and lightweight sales report for Gumroad, Etsy, Stan Store, Shopify, or a link-in-bio store.
+> **Public version status — December 17, 2026:** The code on this repository's public `main` branch and the published `v0.1.2` app downloads are earlier demos. The newer daily-scout connection, default-Iron onboarding and personal-pet creation in MAH have not been published here. Installing MAH alone does not add those features to the old demo.
 
-This kind of lead fits builders because the fulfillment work is mostly files, structured content, and small automations that Codex can produce. A customer might already have a useful Notion template, prompt pack, checklist, guide, or workflow, but still need help turning it into something another person can understand, buy, and receive.
+Looking for a project to build, a service to offer or a problem worth solving? Opportunity Pet's intended workflow is simple: a pet brings an opportunity to your desktop, you inspect the evidence and decide whether to keep scouting or continue the work in MAH.
 
-```text
-messy creator asset
-      -> positioning and product page
-      -> cleaned PDF / template / download
-      -> FAQ and delivery instructions
-      -> launch posts
-      -> sales and delivery report
-```
+## Video
 
-The pet does not claim that every lead will make money. Its job is to make plausible opportunities visible at the moment when you can still make a small decision: approve one, reject it, or investigate it properly.
+<!-- Reserved for a new video of the current product. -->
 
-## 3. Turn The Lead Into A Plan
+## Features and Availability
 
-Approving a card does not launch a giant autonomous project. Opportunity Pet turns the lead into a structured plan: recommended direction, smallest useful experiment, validation tasks, build tasks, distribution path, risks, and the judgment points that should go into MAH.
+| Capability | Public demo | Newer development version |
+| --- | --- | --- |
+| Animated desktop pet | Included sample pet and desktop animations | Iron is loaded by default |
+| Opportunity cards | Built-in example ideas | Examples until a daily scout is connected; MAH research results after connection |
+| Inspect a lead | Idea summary, suggested first step, evidence to collect and risks | Public-source links, check times, demand status, budget evidence and search limitations |
+| Continue work | Marks a card and prepares a text brief for manual use | Supported macOS setups can submit an opportunity task in MAH |
+| Personal pet | Legacy setup interface | Optional **Change pet → Create my pet in MAH** workflow |
+| Live research | Not connected | Requires MAH and a configured scout schedule in your own project |
 
-<p align="center">
-  <img src="docs/screenshots/creator-store-brief.png" width="420" alt="Current Opportunity Pet brief panel showing a routemap-ready plan">
-</p>
+The development version's MAH integration is not included in the current public downloads. It is not yet a complete first-install experience: configuring a new user's scout still requires setup in MAH.
 
-The plan keeps the good answers instead of forcing another interview loop. You can copy it, skim the direction, and return to the lead card without losing your place. It should already say:
+## Get Started
 
-- Who already pays for this outcome.
-- What the smallest deliverable should be.
-- Which claims need evidence or human approval.
-- What Codex can automate, and where a person must decide.
-- What should count as a useful first result.
+### 1. Install MAH
 
-For a creator-store lead, a practical first experiment is one asset, one storefront, one price, and one launch channel. Codex can draft the package and supporting files; you choose the niche, validate demand, approve claims, and publish the offer.
+[Download MAH](https://mah.bot/download), install it and complete its account setup. Live research and agent work require MAH and the agent access needed by those tasks.
 
-## 4. Move The Plan Into MAH
+The old demo can open and show its sample pet without MAH. That limited preview does not provide the full opportunity-scouting workflow.
 
-Opportunity Pet stops at the doorway. It brings back the lead, shapes the first plan, and leaves you with the delicious problem of deciding whether this thing is real enough to pursue.
+### 2. Choose what to download
 
-Then there is **MAH**: the place where a loose plan starts behaving like a living route. Less chat, more gravity. The pet found the spark; MAH is where it either becomes work, or disappears cleanly before it wastes your week.
+- **Repository ZIP / Git clone:** Source files. Downloading or unzipping them does not start an app or create a desktop card. Use the source commands below.
+- **Desktop app from [Releases](https://github.com/TIEGUO-coder/opportunity-pet/releases):** Install the build for your system, then open **Opportunity Pet**. The currently published `v0.1.2` installers are legacy demo builds.
 
-```text
-lead card -> copied plan -> MAH -> something that can actually move
-```
+Installing Opportunity Pet does not automatically launch it when you start MAH. This repository download does not include a preconfigured personal MAH project or search schedule.
 
-[Open the door to MAH ->](https://dev.mah.bot/product)
+### 3. Explore the public demo
 
-## 5. End With A Result, Not A Bookmark
+On a fresh launch, the current public source opens the pet setup interface. Choose **Use Iron sample** to use the included character without generating a personal pet. The pet performs a short scouting animation and displays a built-in opportunity card.
 
-Here is one concrete outcome the loop can aim for:
+The current public app release has an older setup interface and may use different labels. Its cards are also built-in examples, not live searches.
 
-```text
-Product: Freelance Client Portal Kit
-Orders: 7
-Gross revenue: $203
-Files delivered: 7/7
-Refunds: 0
-Balance after fees: $181
-```
+## What Appears on Your Desktop?
 
-The result page makes the finish line legible: did the product ship, did anyone buy it, were the files delivered, where did buyers come from, and did anyone ask for a refund?
+**Nothing appears merely because you downloaded the repository.** A pet window appears only after you launch the app or start the source code.
 
-Opportunity Pet does not guarantee those numbers. The point is to replace a vague promise like “AI helps you make money” with a modest, testable outcome that the workflow can actually aim at.
+For the current public source, the sequence is:
 
-## Choose Your Path
+1. Download source or install an app.
+2. Launch Opportunity Pet.
+3. Choose the sample pet in setup.
+4. The scouting animation runs, then an example card appears.
 
-Gumroad is one lightweight creator-commerce path for selling digital products, memberships, courses, and services without building a complete store from scratch. It can host a product page, take payment, deliver files or links, send receipts, manage customers and refunds, and show sales analytics.
+The public source cycles through ideas including:
 
-That makes it a useful sample finish line for a digital-product lead. Codex can help package many of the deliverables, while Gumroad provides the external surface where you can see whether the offer was purchased and delivered.
+| Example | What the card is about |
+| --- | --- |
+| **Creator Store Launch Kit** | Help a creator package an existing asset into product copy, delivery files, an FAQ and launch material. |
+| **Review Rescue Inbox** | Explore a service that helps local businesses prepare replies to customer reviews. |
+| **Resale Listing Polisher** | Explore improving second-hand listing titles, descriptions and condition checklists. |
 
-- [Gumroad features](https://gumroad.com/features)
-- [Gumroad analytics dashboard](https://gumroad.com/help/article/74-the-analytics-dashboard.html)
-- [Gumroad customer and sales dashboard](https://gumroad.com/help/article/268-customer-dashboard)
+A card contains an idea title, summary, suggested first experiment, evidence to investigate and risks. Approval and brief controls in the legacy demo do not submit a live MAH task. Any example sales or revenue shown in that demo are illustrative, not verified business results.
 
-Gumroad is only one possible destination. The same loop can point to Etsy, Shopify, Stan Store, a creator's own checkout, a paid service marketplace, a local-service booking flow, or any other path with a real transaction and delivery trail.
+The newer development version starts with Iron, asks about your role and interests, and offers **Skip for now**. Its first card depends on the connection:
 
-## What Works Today
+- **No scout connected:** A labelled example idea.
+- **Connected with results:** A public request returned by your MAH scout, with sources, dates and evidence.
+- **Connected with no matches:** **No new leads to review**, with coverage and limitations.
+- **Search blocked or unavailable:** A visible search status; retained results are identified as saved or cached data.
 
-- Import 3-5 pet photos and a name.
-- Generate a multi-view identity and six aligned action states through the signed-in Codex CLI.
-- Fall back to a local transparent scout if image generation is unavailable.
-- Run as a small transparent Electron desktop pet on top of ordinary work.
-- Scout curated opportunity cards and let the user approve or reject them.
-- Copy a routemap-ready plan for an approved lead.
-- Open a result page that shows the intended business outcome.
-- Build packaged desktop downloads for macOS, Windows, and Linux.
+Those development-version screens are not the experience shipped by the current public download.
 
-The current opportunity feed is curated rather than live web search. That is intentional for this version: the complete decision and handoff loop matters more than showing a large pile of weak leads. Pluggable live sources are a later step.
+## Development Status
 
-## Download
+The integrated workflow under development is:
 
-Open [Opportunity Pet Releases](../../releases) and choose the build for your system:
+**Install MAH → launch the pet → connect your own MAH scout → review opportunities → continue a chosen opportunity in a MAH task.**
 
-- macOS: Apple Silicon or Intel `.dmg` / `.zip`
-- Windows: Setup or Portable `.exe`
-- Linux: `.AppImage`
+The pet reads the scout's completed results; **Refresh results** is a results refresh, not a new search. A search may return no qualifying opportunities. A new user's schedule is not created automatically.
 
-These early community builds are not code-signed. On macOS, right-click the app and choose **Open** the first time. On Windows, SmartScreen may require **More info > Run anyway**. Only download builds from the official Releases page.
+Personal-pet creation is an optional branch of that workflow. It takes place in MAH: upload 3–5 photos, review and approve an appearance preview, then generate movements. A completed pack must pass validation before the desktop imports it. Full real-photo generation still requires end-to-end verification. It is not the required first step for opportunity discovery.
 
-## Run From Source
+## Run the Public Source
+
+Use Node.js 22 and npm:
 
 ```bash
-npm install
+git clone https://github.com/TIEGUO-coder/opportunity-pet.git
+cd opportunity-pet
+npm ci
 npm run prepare:assets
 npm run check
-npm run start
+npm start
 ```
 
-For personalized generation, install and sign in to Codex before starting Opportunity Pet. The app detects the CLI automatically and keeps **Generate with Codex** as the primary path. If the full AI action pack fails or takes too long, Opportunity Pet automatically builds a local animated scout from the uploaded photos and moves into the lead card instead of leaving you stuck on setup.
+If Electron's installation download failed, run `npm run install:electron` and retry `npm start`.
 
-Opportunity Pet uses `gpt-5.6-luna` by default. To choose another available Codex model:
+These commands run the code currently published in the repository; they do not download the unpublished MAH integration.
 
-```bash
-OPPORTUNITY_PET_CODEX_MODEL=gpt-5.5 npm run start
-```
+## Customize and Contribute
 
-The Codex action-pack attempt waits up to 6 minutes by default before falling back to the local renderer. To wait longer:
+Bug reports, onboarding feedback and contributions are welcome through [GitHub Issues](https://github.com/TIEGUO-coder/opportunity-pet/issues).
 
-```bash
-OPPORTUNITY_PET_CODEX_TIMEOUT_MS=1200000 npm run start
-```
+Please distinguish public-demo behavior from development plans when reporting an issue. For code changes, include the relevant verification results.
 
-If Electron's post-install download fails:
+## Screenshots
 
-```bash
-npm run install:electron
-npm run start
-```
+<!-- Updated screenshots will be placed here after the current product flow is published. -->
 
-## Build The Desktop App
+## License and Privacy
 
-```bash
-npm ci
-npm run check
-npm run dist
-```
+Opportunity Pet is released under the [MIT License](LICENSE). The desktop app requires no Opportunity Pet API key. MAH and its configured agent services have their own account requirements and usage limits.
 
-Build output is written to `release/`. The included GitHub Actions workflow builds macOS, Windows, and Linux artifacts. Creating a tag such as `v0.1.0` publishes those artifacts to a GitHub Release.
+The public demo saves its pet configuration locally. Its legacy photo-generation controls can invoke the user's configured Codex setup. The newer personal-pet flow moves photo upload and processing into MAH and its configured services; that flow is not included in the current public downloads.
 
-## Privacy And Boundaries
-
-Opportunity Pet has no paid backend and requires no Opportunity Pet API key. Its personalized generation path uses the downloader's signed-in Codex CLI and may count against that account's usage limits.
-
-Selected photos are copied into the app's local user-data directory for the generation job. Temporary input copies are deleted afterward; generated action assets remain local.
-
-Opportunity Pet does not choose what someone should build, promise revenue, publish unreviewed claims, or make business decisions. It turns “maybe this is interesting” into a visible choice, a structured plan, and a path toward reviewable work.
-
-## Roadmap
-
-- Add pluggable live opportunity sources with evidence and freshness checks.
-- Pass approved plans directly into MAH routemap creation.
-- Improve generated-pet quality checks and visual regression coverage.
-- Add a short product video showing the full loop in under one minute.
-- Keep the pet expressive enough that people want to leave it running.
-
----
-
-Opportunity Pet brings the opportunity home. [MAH](https://dev.mah.bot/product) is what happens after you decide to follow it.
+Built-in opportunity cards and sales previews are examples. Review original evidence, scope and payment terms before acting on any opportunity.
