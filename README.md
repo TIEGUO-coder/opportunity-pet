@@ -6,11 +6,11 @@ An open-source desktop pet for discovering opportunities: find public requests t
 
 **Start with Iron, the preset pet, and explore opportunities first.** No photo upload or personal-pet creation is required. If you later want your own companion, choose **Change pet → Create my pet in MAH**. MAH's background research task and its optional personal-pet creation task serve different purposes.
 
-[Download MAH](https://mah.bot/download) · [Desktop Releases](https://github.com/TIEGUO-coder/opportunity-pet/releases) · [Get Started](#get-started) · [Features](#features) · [Customize & Extend](#customize--extend) · [Contributing](#contributing) · [License & Privacy](#license--privacy)
+[Download MAH](https://mah.bot/download) · [Download OpportunityPet.zip](https://github.com/TIEGUO-coder/opportunity-pet/releases/latest/download/OpportunityPet.zip) · [Get Started](#get-started) · [Features](#features) · [Customize & Extend](#customize--extend) · [Contributing](#contributing) · [License & Privacy](#license--privacy)
 
 > **MAH is required for the full opportunity-scouting workflow.** [Download and install MAH](https://mah.bot/download) before using live research, agent tasks or personal-pet creation. Then launch Opportunity Pet and connect a MAH project with a configured daily scout. The pet can display local examples without MAH, but those examples are not live searches. [Get started →](#get-started)
 
-> **Download the current source for the updated MAH workflow.** The `main` branch includes daily-scout result cards, default Iron and the MAH personal-pet entry. The published `v0.1.2` installers are older demos and do not include these updates. Downloading the repository does not launch the app, and installing MAH alone does not upgrade an old pet build.
+> **Open the ready-to-use MAH project.** Install MAH, download and extract **OpportunityPet.zip**, choose **Open Project** in MAH and select the outer **OpportunityPet** folder. Click **Open Iron** in the project sidebar to see Iron and the interest card. The Mac project pack includes the desktop runtime for Apple Silicon and Intel; no terminal, Node.js or npm installation is needed. The automatic GitHub source ZIP and old `v0.1.2` installers are different downloads.
 
 Looking for your next project, service to offer or problem worth solving? Opportunity Pet brings public demand to your desktop as compact opportunity cards. Your pet returns with a lead, why it may be worth exploring, a suggested first deliverable and the risks to check. Open the original request, assess the evidence and decide whether to pursue it or keep scouting.
 
@@ -43,15 +43,19 @@ Daily scouting currently requires a configured MAH schedule. Until you connect o
 
 MAH is the required runtime for live research and agent work. Install it, complete its account setup and configure the agent access needed by your tasks. The pet alone can display local example ideas; it cannot perform new research without the MAH connection and a configured scout schedule.
 
-### 2. Launch Opportunity Pet
+### 2. Download the MAH project pack
 
-For the updated MAH integration, use the [source setup](#for-developers-run-from-source) below. The currently published [v0.1.2 desktop downloads](https://github.com/TIEGUO-coder/opportunity-pet/releases/tag/v0.1.2) are legacy demos. Downloading the repository ZIP gives you source code; it is not an app installer.
+Download [OpportunityPet.zip](https://github.com/TIEGUO-coder/opportunity-pet/releases/latest/download/OpportunityPet.zip) from the release assets and extract it. Keep the whole **OpportunityPet** folder together, including hidden project files and the `runtime` folder. Choose this named release asset rather than **Code → Download ZIP** or the automatic source archives.
 
-The packaging workflow targets macOS Apple Silicon and Intel (`.dmg` / `.zip`), Windows (`.exe`) and Linux (`.AppImage`). The MAH CLI connection and automatic task navigation currently use the macOS installation; Windows and Linux packages do not yet provide the same MAH integration.
+The ready-to-open project pack currently supports macOS on Apple Silicon and Intel. The MAH CLI connection and automatic task navigation use the macOS installation. The separate `v0.1.2` app installers are older demos. Developers can still [run the current source](#for-developers-run-from-source).
+
+### 3. Open it in MAH
+
+In MAH, choose **Open Project**, select the outer **OpportunityPet** folder and click **Open Iron** in the project sidebar. That entry opens the bundled desktop program. Downloading or opening the folder in Finder alone does not launch Iron. The community app is ad-hoc signed rather than notarized; macOS may require first-open approval.
 
 On first launch, start with Iron. Choose your role and interests, or select **Skip for now**. Your companion appears on the desktop; you do not need to create a personal pet first.
 
-### 3. Connect your daily scout
+### 4. Connect your daily scout
 
 Choose **Connect daily scout** in the opportunity card and select the MAH project that already contains your scout schedule. If you have not configured a schedule, follow the [daily-scout setup guide](docs/daily-scout.md) in MAH first. The current integration recognizes the schedule titled `机会宠物：每日真实需求侦察`; if multiple matches are found, choose the intended schedule.
 
@@ -59,7 +63,7 @@ The pet reads the latest completed batch on startup and every five minutes. **Re
 
 ### What appears on your desktop?
 
-Downloading a ZIP or cloning this repository only saves files. To see the updated desktop pet, run the source setup. First launch loads Iron and shows the role/interest questions. Choose your answers or **Skip for now**; the pet then performs its scout animation and opens a card.
+Downloading only saves files. After you open the project in MAH and click **Open Iron**, first launch loads Iron and shows the role/interest questions. Choose your answers or **Skip for now**; the pet then performs its scout animation and opens a card. You do not need to create a personal pet first.
 
 | Connection state | Card contents |
 | --- | --- |
@@ -70,7 +74,7 @@ Downloading a ZIP or cloning this repository only saves files. To see the update
 
 The MAH results integration is implemented: the pet reads completed search tasks and turns their opportunities into sourced cards. Your own MAH project, historical results and per-user cache are not bundled with the download. A new user currently needs to configure their own scout in MAH and connect it; the pet does not create that schedule automatically.
 
-### 4. Review the results and choose your next step
+### 5. Review the results and choose your next step
 
 Open **Read original request** to inspect the source. In **Opportunity details**, review the suggested first deliverable, what still needs validation and the risks. Choose **Not this one. Keep scouting.** to move on, or **Make this happen** to continue in MAH.
 

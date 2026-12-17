@@ -37,4 +37,4 @@ Stage handling, 80-frame import and playback have fixture coverage. Full real-ph
 - Verify real personal-pet generation, approval, delivery and likeness with the owner.
 - Replace OS task navigation with an official receiver when available.
 - Extend MAH integration beyond the current macOS path.
-- Build and verify updated desktop installers. Existing v0.1.2 release installers predate this source update.
+- Ship the ready-to-open MAH project pack: MAH Open Project → Open Iron → role and interest card. The Mac pack bundles a universal runtime; personal-pet creation remains optional. Existing v0.1.2 standalone installers predate this workflow.

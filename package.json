@@ -1,6 +1,6 @@
 {
   "name": "opportunity-pet",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "A desktop scout pet that brings product opportunities back for review.",
   "main": "src/main.js",
   "scripts": {
@@ -20,7 +20,8 @@
     "capture:gif": "electron scripts/create-readme-demo-gif.js",
     "capture:scout": "electron scripts/capture-real-scout-gif.js",
     "dist": "electron-builder --publish never",
-    "dist:dir": "electron-builder --dir"
+    "dist:dir": "electron-builder --dir",
+    "bundle:mah": "node scripts/build-mah-project.js"
   },
   "keywords": [
     "desktop-pet",

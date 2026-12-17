@@ -1,0 +1,68 @@
+name: Publish ready-to-open MAH project
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'mah-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Build universal Mac desktop runtime
+        run: npm run dist:dir -- --mac --universal
+      - name: Create MAH project ZIP
+        run: npm run bundle:mah
+      - name: Verify extraction and portable project binding
+        run: |
+          mkdir -p "$RUNNER_TEMP/Extracted pet with spaces"
+          ditto -x -k release/OpportunityPet.zip "$RUNNER_TEMP/Extracted pet with spaces"
+          node scripts/verify-mah-project.js "$RUNNER_TEMP/Extracted pet with spaces/OpportunityPet"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpportunityPet-MAH-project
+          compression-level: 0
+          path: |
+            release/OpportunityPet.zip
+            release/OpportunityPet.zip.sha256
+          if-no-files-found: error
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/mah-v')
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: OpportunityPet-MAH-project
+          path: release
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Opportunity Pet — ready-to-open MAH project
+          make_latest: true
+          files: release/*
+          body: |
+            Download **OpportunityPet.zip**, not the automatic source archives.
+
+            1. Install MAH from https://mah.bot/download and sign in.
+            2. Extract the ZIP and keep the whole OpportunityPet folder together.
+            3. In MAH choose **Open Project**, select that outer folder and click **Open Iron** in the project sidebar.
+            4. Iron and the role/interest card appear on your desktop. Choose your interests or skip to explore.
+
+            The bundled Mac app supports Apple Silicon and Intel. No terminal, Node.js or npm installation is needed by the user. macOS may require approval to open this community build; it is ad-hoc signed, not notarized.
+
+            Live research requires your own configured MAH scout. Opening this project does not start paid work or a schedule. Until connected, cards are labelled examples. Personal-pet creation is optional later through **Change pet → Create my pet in MAH**.

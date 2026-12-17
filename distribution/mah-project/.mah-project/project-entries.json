@@ -1,0 +1,21 @@
+{
+  "schema_version": 2,
+  "entries": [
+    {
+      "id": "opportunity-pet",
+      "label": "Open Iron",
+      "kind": "file",
+      "target": "runtime/Opportunity Pet.app",
+      "args": [],
+      "component_id": "app",
+      "description": "Show Iron and the interest card on your desktop. Personal-pet creation is optional in MAH.",
+      "priority": 100,
+      "enabled": true,
+      "registered_by": {
+        "actor_kind": "agent",
+        "actor_id": "mah-project-entry-cli",
+        "at": "2026-12-17T06:07:18.376Z"
+      }
+    }
+  ]
+}
