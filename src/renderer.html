@@ -13,7 +13,7 @@
         <h1>Create your scout pet.</h1>
         <p class="summary">Upload 3-5 clear photos: front, side, full-body, and resting.</p>
         <label class="photo-drop">
-          <input id="petPhotoInput" type="file" accept="image/*" multiple>
+          <input id="petPhotoInput" type="file" accept="image/png,image/jpeg,image/webp" multiple>
           <div id="petPhotoPreview" class="photo-preview-grid" aria-label="Selected pet photos"></div>
           <span id="photoPrompt">Choose 3-5 pet photos</span>
         </label>
@@ -22,16 +22,43 @@
           <span id="stepIdentity">2 Pet style</span>
           <span id="stepSprite">3 Animated scout</span>
         </div>
+        <figure id="identityPreview" class="identity-preview" hidden>
+          <img id="identityPreviewImage" alt="Generated illustrated pet identity preview">
+          <figcaption>Does this still look like your pet?</figcaption>
+          <div class="identity-preview-actions">
+            <button type="button" id="approveIdentity" class="review-action">Yes, build movements</button>
+            <button type="button" id="retryIdentity" class="secondary-action">Improve this look</button>
+          </div>
+          <section id="identityFeedback" class="identity-feedback" hidden aria-label="Improve the pet identity">
+            <p>What feels off? Pick any that apply.</p>
+            <div id="identityFeedbackChoices" class="identity-feedback-choices"></div>
+            <label>Optional detail <input id="identityFeedbackNote" maxlength="180" placeholder="e.g. slimmer face, longer legs"></label>
+            <div class="identity-feedback-actions">
+              <button type="button" id="submitIdentityFeedback" class="review-action">Regenerate preview</button>
+              <button type="button" id="cancelIdentityFeedback" class="secondary-action">Keep this one</button>
+            </div>
+          </section>
+        </figure>
+        <section id="actionProgress" class="action-progress" hidden aria-live="polite">
+          <div><span>Building movement sheets</span><strong id="actionProgressLabel">0 / 10</strong></div>
+          <div class="action-progress-track"><span id="actionProgressFill"></span></div>
+          <p id="actionProgressHint">Waiting for the first action sheet…</p>
+        </section>
+        <section id="codexHandoff" class="codex-handoff" hidden aria-live="polite">
+          <p id="codexHandoffText">Your Codex task is ready.</p>
+          <button type="button" id="copyCodexInstruction" class="secondary-action">Copy movement message</button>
+          <button type="button" id="openCodexHandoff" class="review-action">Show Codex task folder</button>
+          <button type="button" id="refreshCodexHandoff" class="secondary-action">Check for my pet</button>
+        </section>
         <p id="assetNote" class="asset-note">Best order: front view, side full-body view, standing view, then sleeping or curled-up view. Distinct markings should be visible in more than one photo.</p>
         <input id="petNameInput" class="name-input" type="text" placeholder="Pet name, e.g. Iron">
         <div class="generation-actions">
-          <button type="button" id="generatePet" class="review-action" disabled>Generate with Codex</button>
+          <button type="button" id="generatePet" class="review-action" disabled>Prepare in Codex</button>
         </div>
-        <p class="privacy-note">AI generation uses your signed-in Codex and sends the selected photos to it. Temporary input copies are deleted after the action pack is created.</p>
+        <p class="privacy-note">Your photos are copied only into this pet task. Codex makes a portrait first; you approve it before it creates any movement.</p>
         <details class="advanced-assets">
           <summary>Advanced asset import and preview</summary>
-          <p>Local stylized fallback creates a transparent cartoon scout from your photo palette when AI image generation is unavailable.</p>
-          <button type="button" id="generateLocalPet" class="secondary-action">Generate local cartoon fallback</button>
+          <p>Personal pets are accepted only after the complete identity-locked action pack passes validation. A partial or recolored substitute is never imported automatically.</p>
           <p>Optional: import a professionally generated sprite sheet if you already have one.</p>
           <label class="import-button">
               <input id="spriteSheetInput" type="file" accept="image/*">
@@ -46,51 +73,120 @@
         <button type="button" id="createPet" class="secondary-action">Use Iron sample</button>
       </section>
 
-      <div id="leadNotice" class="lead-notice" aria-live="polite">Ding! I brought back something you can sell.</div>
+      <section id="preferenceSetup" class="preference-card" aria-labelledby="preferenceTitle">
+        <button type="button" id="backPreference" class="preference-back" aria-label="Back to the first question">Back</button>
+        <p id="preferenceEyebrow" class="eyebrow">QUICK INTRO · 1 OF 2</p>
+        <h1 id="preferenceTitle">What are you good at?</h1>
+        <p id="preferenceSummary" class="summary">Pick the role that feels closest. I will learn the details later.</p>
+
+        <fieldset id="roleQuestion" class="preference-question">
+          <legend>Which role feels closest?</legend>
+          <div id="roleChoices" class="choice-grid" aria-label="Choose one role"></div>
+        </fieldset>
+
+        <fieldset id="interestQuestion" class="preference-question">
+          <legend>What kinds of opportunities do you want?</legend>
+          <div id="interestChoices" class="choice-grid" aria-label="Choose one or more opportunity types"></div>
+        </fieldset>
+
+        <p id="preferenceHint" class="preference-hint" aria-live="polite">Choose one to continue.</p>
+        <div class="preference-actions">
+          <button type="button" id="savePreferences" class="review-action" disabled>Start scouting</button>
+          <button type="button" id="skipPreferences" class="secondary-action">Skip for now</button>
+        </div>
+      </section>
+
+      <div id="leadNotice" class="lead-notice" aria-live="polite">Daily scout</div>
+      <div id="scoutButterfly" class="scout-butterfly" aria-hidden="true">
+        <span></span>
+      </div>
 
       <section id="leadCard" class="lead-card" aria-live="polite">
-        <button type="button" id="closeCard" class="icon-button close-card" title="收起">×</button>
+        <button type="button" id="closeCard" class="icon-button close-card" title="Hide opportunity" aria-label="Hide opportunity">×</button>
         <button type="button" id="resetPetLead" class="change-pet-action">Change pet</button>
+        <div id="petChoice" hidden>
+          <p class="eyebrow">YOUR COMPANION</p>
+          <h1>Make it your pet.</h1>
+          <p id="petChoiceIntro" class="summary">Iron is ready to scout. Want your own pet? Create it in MAH.</p>
+          <ol class="pet-creation-steps">
+            <li>Upload 3–5 photos in MAH.</li>
+            <li>Review your pet’s look.</li>
+            <li>Let an agent create the movements.</li>
+          </ol>
+          <p class="summary">Keep exploring with Iron while your pet is being made.</p>
+          <p id="petCreationStatus" class="status-pill" role="status">Opens MAH, or its download page.</p>
+          <div class="pet-choice-actions action-stack">
+            <button type="button" id="createPetInMah" class="primary-action">Create my pet in MAH →</button>
+            <button type="button" id="keepCurrentPet" class="secondary-action">Keep exploring with Iron</button>
+          </div>
+        </div>
+        <section id="dailyScout" class="daily-scout" aria-label="Daily scout">
+          <p id="dailyScoutStatus" role="status">Checking daily scout…</p>
+          <details id="dailyScoutNotes" hidden><summary>Search notes</summary><p id="dailyScoutLimitations"></p></details>
+          <button type="button" id="refreshDailyScout" class="review-action">Refresh results</button>
+          <button type="button" id="connectDailyScout" class="review-action" hidden>Connect daily scout</button>
+        </section>
         <p id="cardEyebrow" class="eyebrow">YOUR PET FOUND A LEAD</p>
         <h1 id="leadTitle">AI Resource Pack Shop</h1>
+        <p id="leadMatch" class="lead-match"></p>
         <p id="leadSummary" class="summary"></p>
+        <button type="button" id="leadSource" class="review-action" hidden>Read original request ↗</button>
+        <p id="leadSourceStatus" class="lead-match" role="status"></p>
         <div id="leadStatus" class="status-pill">Waiting for owner approval</div>
 
-        <div class="evidence-grid">
-          <article>
-            <span>Type</span>
-            <strong id="leadType"></strong>
-          </article>
-          <article>
-            <span>Evidence</span>
-            <strong id="leadEvidence"></strong>
-          </article>
-          <article>
-            <span>Risk</span>
-            <strong id="leadRisk"></strong>
-          </article>
+        <div class="lead-details-slot">
+          <details id="leadDetails" class="lead-details">
+            <summary><span class="details-closed-label">Opportunity details</span><span class="details-open-label">Back to opportunity</span></summary>
+            <div class="evidence-grid">
+              <article>
+                <span>Type</span>
+                <strong id="leadType"></strong>
+              </article>
+              <article>
+                <span>Smallest first step</span>
+                <strong id="leadFirstStep"></strong>
+              </article>
+              <article>
+                <span>What to validate</span>
+                <strong id="leadEvidence"></strong>
+              </article>
+              <article>
+                <span>Risk</span>
+                <strong id="leadRisk"></strong>
+              </article>
+            </div>
+          </details>
         </div>
 
         <div class="action-stack">
-          <button type="button" id="approveLead" class="primary-action">Approved to act</button>
-          <button type="button" id="skipLead" class="secondary-action">Not this one. Keep scouting.</button>
-          <button type="button" id="reviewPlan" class="review-action">Copy routemap-ready plan</button>
-          <button type="button" id="showResult" class="result-action">Show money page</button>
+          <div class="mah-handoff-action standard-lead-action">
+            <button type="button" id="approveLead" class="primary-action">Make this happen →</button>
+            <p class="mah-continuation-note">Turn this opportunity into your next project.</p>
+          </div>
+          <button type="button" id="skipLead" class="secondary-action standard-lead-action">Not this one. Keep scouting.</button>
+          <button type="button" id="reviewPlan" class="review-action standard-lead-action" hidden disabled>View managed workflow</button>
+          <button type="button" id="showResult" class="result-action standard-lead-action">Preview target outcome</button>
+          <section id="skipFeedback" class="skip-feedback" aria-label="Why this opportunity is not a fit">
+            <p>What felt off? Optional, but it helps me scout better.</p>
+            <div id="feedbackChoices" class="feedback-choice-grid"></div>
+            <button type="button" id="skipWithoutFeedback" class="feedback-skip-action">Skip without feedback</button>
+          </section>
         </div>
 
-        <section id="briefPanel" class="brief-panel">
-          <h2>Routemap-ready Plan</h2>
+        <section id="briefPanel" class="brief-panel" hidden>
+          <h2>MAH Managed Workflow</h2>
+          <p id="mahConnection" class="integration-note">Checking MAH connection...</p>
           <dl>
             <div>
               <dt>Opportunity</dt>
               <dd id="briefOpportunity"></dd>
             </div>
             <div>
-              <dt>Small Experiment</dt>
+              <dt>Current Stage</dt>
               <dd id="briefV1"></dd>
             </div>
             <div>
-              <dt>Recommended Direction</dt>
+              <dt>Execution Path</dt>
               <dd id="briefQuestions"></dd>
             </div>
           </dl>
@@ -99,8 +195,9 @@
       </section>
 
       <section id="resultCard" class="result-card" aria-live="polite">
-        <button type="button" id="closeResult" class="icon-button close-card" title="Close">×</button>
+        <button type="button" id="closeResult" class="result-back-button" title="Back to opportunity" aria-label="Back to opportunity">← Back</button>
         <p class="gumroad-logo">gumroad</p>
+        <p id="resultProvenance" class="result-provenance">ILLUSTRATIVE TARGET</p>
         <h1 id="resultTitle">Weekend store result</h1>
         <p id="resultSubtitle" class="summary"></p>
         <div class="revenue-hero">
@@ -122,7 +219,7 @@
           <span></span>
           <span></span>
         </div>
-        <img id="pet" alt="Iron" draggable="false">
+        <canvas id="pet" width="512" height="512" role="img" aria-label="Iron"></canvas>
         <div class="photo-feet" aria-hidden="true">
           <span></span>
           <span></span>
@@ -148,6 +245,9 @@
         <button type="button" id="quit" title="Quit">×</button>
       </nav>
     </main>
+    <script src="./pet-animation-timing.js"></script>
+    <script src="./scout-preferences.js"></script>
+    <script src="./creator-store-blueprint.js"></script>
     <script src="./opportunities.js"></script>
     <script src="./renderer.js"></script>
   </body>

@@ -4,3 +4,10 @@ npm-debug.log*
 .DS_Store
 微信图片_*.jpg
 铁锅_电子桌宠多视角动作参考图*.png
+
+# Local task state and build/test outputs
+work/
+.mah/
+:memory:.ses
+__pycache__/
+*.pyc

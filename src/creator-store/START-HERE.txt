@@ -1,0 +1,17 @@
+FREELANCE CLIENT PORTAL KIT
+
+1. Unzip the download and open index.html in your browser.
+2. Fill in the client intake and agree on a scope before starting work.
+3. Update the stage and draft an email when the status changes.
+4. Verify the files, paste the delivery link and generate a handoff email.
+5. Use Save project file before closing the page. Open that file when resuming.
+   Keep a separate project file per client. Drafts are generated on demand.
+
+Example
+Client: Cedar Studio
+Project: Brand photography
+Goal: Provide images for the website and launch campaign.
+Scope: 12 retouched images, web and print exports, one revision.
+Next action: Client selects 12 favorites from the contact sheet.
+
+The kit runs in the browser. The project file stays under your control.

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'">
+<title>Freelance Client Portal Kit</title>
+<style>
+:root { font: 16px/1.5 system-ui, sans-serif; color: #202e29; background: #f6f5ef; }
+body { max-width: 760px; margin: 0 auto; padding: 36px 20px; }
+h1 { font: 600 clamp(2rem, 7vw, 3rem)/1.05 Georgia, serif; margin: 0; }
+h2 { font-size: 1.2rem; margin-top: 0; }
+section { margin: 18px 0; padding: 20px; border: 1px solid #d3dad2; border-radius: 12px; background: #fff; }
+label { display: block; margin: 12px 0 0; font-weight: 600; }
+input:not([type=checkbox]), textarea, select { box-sizing: border-box; width: 100%; margin-top: 4px; padding: 8px; border: 1px solid #a4b1a8; border-radius: 6px; font: inherit; }
+textarea { min-height: 76px; resize: vertical; }
+button, .button { display: inline-block; padding: 9px 13px; margin: 4px 4px 4px 0; background: #245641; color: #fff; border: 0; border-radius: 6px; cursor: pointer; font: inherit; }
+output { display: block; min-height: 1.5em; }
+@media print { button, .button, #status { display: none; } section { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Freelance Client Portal Kit</h1>
+  <p>Use one worksheet to agree on a project, send updates and hand over the work.</p>
+</header>
+<form id="workspace">
+  <section>
+    <h2>1. Client intake</h2>
+    <label>Client or company <input name="client" placeholder="e.g. Cedar Studio"></label>
+    <label>Project name <input name="project" placeholder="e.g. Brand photography"></label>
+    <label>Goal and what success looks like <textarea name="goal" placeholder="What should the client be able to do when this is done?"></textarea></label>
+    <label>Agreed deliverables and exclusions <textarea name="scope" placeholder="List what is included, what is outside scope and the agreed revision limit."></textarea></label>
+  </section>
+  <section>
+    <h2>2. Project update</h2>
+    <label>Stage <select name="stage"><option>Planning</option><option>In progress</option><option>Ready for review</option><option>Delivered</option></select></label>
+    <label>What is ready and what needs input <textarea name="update" placeholder="Say what changed, what is blocked and who owns the next action."></textarea></label>
+    <label>Next milestone date <input name="date" type="date"></label>
+    <button type="button" id="draft-update">Draft update email</button>
+  </section>
+  <section>
+    <h2>3. Handoff</h2>
+    <label>Delivery link <input name="delivery" placeholder="Paste the link the client should open"></label>
+    <label><input name="files-checked" type="checkbox"> Opened the final files and checked formats</label>
+    <label><input name="access-checked" type="checkbox"> Tested client access</label>
+    <label><input name="instructions-checked" type="checkbox"> Included usage instructions</label>
+    <button type="button" id="draft-handoff">Draft handoff email</button>
+    <label>Email draft <textarea id="draft" readonly placeholder="Generate a draft, then copy it into your email app."></textarea></label>
+  </section>
+</form>
+<button type="button" id="save">Save project file</button>
+<button type="button" id="open">Open project file</button>
+<input id="import" type="file" accept=".json,application/json" hidden>
+<output id="status" role="status"></output>
+<script>
+const workspace = document.getElementById('workspace');
+const draft = document.getElementById('draft');
+const status = document.getElementById('status');
+const fields = Array.from(workspace.elements).filter(field => field.name);
+const value = name => workspace.elements.namedItem(name).value.trim();
+const greeting = () => 'Hi ' + (value('client') || 'there') + ',';
+workspace.addEventListener('submit', event => event.preventDefault());
+document.getElementById('draft-update').onclick = () => {
+  draft.value = [
+    'Subject: Project update — ' + (value('project') || 'your project'),
+    '', greeting(), '', 'Status: ' + value('stage'),
+    value('update') || 'Add what is ready and what you need from the client.',
+    value('date') ? 'Next milestone: ' + value('date') : '',
+    '', 'Thanks!'
+  ].join('\n');
+};
+document.getElementById('draft-handoff').onclick = () => {
+  draft.value = [
+    'Subject: Final files — ' + (value('project') || 'your project'),
+    '', greeting(), '', 'Here are the files for your review.',
+    value('delivery') || 'Add your delivery link here.',
+    'Please confirm you can open the files and tell me if anything needs a correction.',
+    '', 'Thanks!'
+  ].join('\n');
+};
+document.getElementById('save').onclick = () => {
+  const data = Object.fromEntries(fields.map(field =>
+    [field.name, field.type === 'checkbox' ? field.checked : field.value]));
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, data }, null, 2)],
+    { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'client-project.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  status.textContent = 'Project file exported. Keep it with your client files.';
+};
+const importFile = document.getElementById('import');
+document.getElementById('open').onclick = () => importFile.click();
+importFile.onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const project = JSON.parse(await file.text());
+    if (project?.version !== 1 || !project.data || Array.isArray(project.data) ||
+        typeof project.data !== 'object') throw Error('Invalid project file');
+    for (const field of fields) {
+      const saved = project.data[field.name];
+      if (field.type === 'checkbox') field.checked = saved === true;
+      else field.value = typeof saved === 'string' ? saved : '';
+    }
+    draft.value = '';
+    status.textContent = 'Project file loaded.';
+  } catch {
+    status.textContent = 'This file could not be opened. Choose a project file exported by this kit.';
+  } finally {
+    event.target.value = '';
+  }
+};
+</script>
+</body>
+</html>

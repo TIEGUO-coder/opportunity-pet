@@ -2,125 +2,156 @@
 
 **Let your pet scout for your next opportunity.**
 
-An open-source desktop-pet project for discovering opportunities, reviewing the evidence and choosing what to pursue with MAH.
+An open-source desktop pet for discovering opportunities: find public requests through MAH's scheduled research, review the evidence on your desktop, and choose what to pursue.
 
-[Download MAH](https://mah.bot/download) · [Desktop Releases](https://github.com/TIEGUO-coder/opportunity-pet/releases) · [Get Started](#get-started) · [What Appears on Your Desktop?](#what-appears-on-your-desktop) · [Development Status](#development-status) · [Issues](https://github.com/TIEGUO-coder/opportunity-pet/issues) · [MIT](LICENSE)
+**Start with Iron, the preset pet, and explore opportunities first.** No photo upload or personal-pet creation is required. If you later want your own companion, choose **Change pet → Create my pet in MAH**. MAH's background research task and its optional personal-pet creation task serve different purposes.
 
-> **Download and install MAH to use the full project workflow.** MAH provides the scheduled research and agent execution used by the integrated version of Opportunity Pet. A desktop pet displaying built-in ideas is only a demo; it is not performing live opportunity searches.
->
-> **Public version status — December 17, 2026:** The code on this repository's public `main` branch and the published `v0.1.2` app downloads are earlier demos. The newer daily-scout connection, default-Iron onboarding and personal-pet creation in MAH have not been published here. Installing MAH alone does not add those features to the old demo.
+[Download MAH](https://mah.bot/download) · [Desktop Releases](https://github.com/TIEGUO-coder/opportunity-pet/releases) · [Get Started](#get-started) · [Features](#features) · [Customize & Extend](#customize--extend) · [Contributing](#contributing) · [License & Privacy](#license--privacy)
 
-Looking for a project to build, a service to offer or a problem worth solving? Opportunity Pet's intended workflow is simple: a pet brings an opportunity to your desktop, you inspect the evidence and decide whether to keep scouting or continue the work in MAH.
+> **MAH is required for the full opportunity-scouting workflow.** [Download and install MAH](https://mah.bot/download) before using live research, agent tasks or personal-pet creation. Then launch Opportunity Pet and connect a MAH project with a configured daily scout. The pet can display local examples without MAH, but those examples are not live searches. [Get started →](#get-started)
+
+> **Download the current source for the updated MAH workflow.** The `main` branch includes daily-scout result cards, default Iron and the MAH personal-pet entry. The published `v0.1.2` installers are older demos and do not include these updates. Downloading the repository does not launch the app, and installing MAH alone does not upgrade an old pet build.
+
+Looking for your next project, service to offer or problem worth solving? Opportunity Pet brings public demand to your desktop as compact opportunity cards. Your pet returns with a lead, why it may be worth exploring, a suggested first deliverable and the risks to check. Open the original request, assess the evidence and decide whether to pursue it or keep scouting.
+
+MAH runs the scheduled searches; Opportunity Pet brings back the results for you to review. When an opportunity interests you, choose **Make this happen** to continue in MAH with its context. The pet is your everyday entry point for discovering work, reviewing leads and choosing your next step.
 
 ## Video
 
-<!-- Reserved for a new video of the current product. -->
+<!-- Add a new video of the current product here. -->
 
-## Features and Availability
+## Features
 
-| Capability | Public demo | Newer development version |
-| --- | --- | --- |
-| Animated desktop pet | Included sample pet and desktop animations | Iron is loaded by default |
-| Opportunity cards | Built-in example ideas | Examples until a daily scout is connected; MAH research results after connection |
-| Inspect a lead | Idea summary, suggested first step, evidence to collect and risks | Public-source links, check times, demand status, budget evidence and search limitations |
-| Continue work | Marks a card and prepares a text brief for manual use | Supported macOS setups can submit an opportunity task in MAH |
-| Personal pet | Legacy setup interface | Optional **Change pet → Create my pet in MAH** workflow |
-| Live research | Not connected | Requires MAH and a configured scout schedule in your own project |
+| Feature | What you can do |
+| --- | --- |
+| Daily opportunity scouting | Use MAH's scheduled research to discover public requests and bring the latest results to your desktop. |
+| Evidence you can inspect | Read the original request, check when it was reviewed and see the reported demand status, budget evidence and search limitations. |
+| A practical first step | Each sourced card explains why the request may fit, suggests a deliverable and highlights risks to check before proceeding. |
+| Review or keep scouting | Choose your role and interests, inspect a lead, or skip it and leave optional feedback. |
+| A next step in MAH | Choose **Make this happen** to open MAH. Supported macOS setups can submit a separate experiment task and reuse it when you retry. |
+| Ready-to-use desktop pet | Start with Iron, the included animated companion. No photos or pet creation are required to begin. |
+| Saved progress | Keep your selected opportunity, preferences and last valid scout results across restarts, with visible offline and cached-result states. |
+| Optional personal pet | Create your own companion inside MAH, then bring the completed pet back to your desktop. |
 
-The development version's MAH integration is not included in the current public downloads. It is not yet a complete first-install experience: configuring a new user's scout still requires setup in MAH.
+Daily scouting currently requires a configured MAH schedule. Until you connect one, the pet shows labelled example ideas. Once connected, it displays the search results and their limitations, including searches that find no qualifying opportunities.
 
 ## Get Started
 
 ### 1. Install MAH
 
-[Download MAH](https://mah.bot/download), install it and complete its account setup. Live research and agent work require MAH and the agent access needed by those tasks.
+[Download MAH](https://mah.bot/download), install it and complete its account setup. Use MAH for scheduled opportunity research, personal-pet creation and agent tasks.
 
-The old demo can open and show its sample pet without MAH. That limited preview does not provide the full opportunity-scouting workflow.
+MAH is the required runtime for live research and agent work. Install it, complete its account setup and configure the agent access needed by your tasks. The pet alone can display local example ideas; it cannot perform new research without the MAH connection and a configured scout schedule.
 
-### 2. Choose what to download
+### 2. Launch Opportunity Pet
 
-- **Repository ZIP / Git clone:** Source files. Downloading or unzipping them does not start an app or create a desktop card. Use the source commands below.
-- **Desktop app from [Releases](https://github.com/TIEGUO-coder/opportunity-pet/releases):** Install the build for your system, then open **Opportunity Pet**. The currently published `v0.1.2` installers are legacy demo builds.
+For the updated MAH integration, use the [source setup](#for-developers-run-from-source) below. The currently published [v0.1.2 desktop downloads](https://github.com/TIEGUO-coder/opportunity-pet/releases/tag/v0.1.2) are legacy demos. Downloading the repository ZIP gives you source code; it is not an app installer.
 
-Installing Opportunity Pet does not automatically launch it when you start MAH. This repository download does not include a preconfigured personal MAH project or search schedule.
+The packaging workflow targets macOS Apple Silicon and Intel (`.dmg` / `.zip`), Windows (`.exe`) and Linux (`.AppImage`). The MAH CLI connection and automatic task navigation currently use the macOS installation; Windows and Linux packages do not yet provide the same MAH integration.
 
-### 3. Explore the public demo
+On first launch, start with Iron. Choose your role and interests, or select **Skip for now**. Your companion appears on the desktop; you do not need to create a personal pet first.
 
-On a fresh launch, the current public source opens the pet setup interface. Choose **Use Iron sample** to use the included character without generating a personal pet. The pet performs a short scouting animation and displays a built-in opportunity card.
+### 3. Connect your daily scout
 
-The current public app release has an older setup interface and may use different labels. Its cards are also built-in examples, not live searches.
+Choose **Connect daily scout** in the opportunity card and select the MAH project that already contains your scout schedule. If you have not configured a schedule, follow the [daily-scout setup guide](docs/daily-scout.md) in MAH first. The current integration recognizes the schedule titled `机会宠物：每日真实需求侦察`; if multiple matches are found, choose the intended schedule.
 
-## What Appears on Your Desktop?
+The pet reads the latest completed batch on startup and every five minutes. **Refresh results** reads existing results; it does not start a new search. A completed search can return no qualifying opportunities. Search restrictions, unavailable results and cached data remain visible in the card.
 
-**Nothing appears merely because you downloaded the repository.** A pet window appears only after you launch the app or start the source code.
+### What appears on your desktop?
 
-For the current public source, the sequence is:
+Downloading a ZIP or cloning this repository only saves files. To see the updated desktop pet, run the source setup. First launch loads Iron and shows the role/interest questions. Choose your answers or **Skip for now**; the pet then performs its scout animation and opens a card.
 
-1. Download source or install an app.
-2. Launch Opportunity Pet.
-3. Choose the sample pet in setup.
-4. The scouting animation runs, then an example card appears.
-
-The public source cycles through ideas including:
-
-| Example | What the card is about |
+| Connection state | Card contents |
 | --- | --- |
-| **Creator Store Launch Kit** | Help a creator package an existing asset into product copy, delivery files, an FAQ and launch material. |
-| **Review Rescue Inbox** | Explore a service that helps local businesses prepare replies to customer reviews. |
-| **Resale Listing Polisher** | Explore improving second-hand listing titles, descriptions and condition checklists. |
+| No daily scout connected | A labelled example such as **Creator Store Launch Kit**, **Review Rescue Inbox** or **Resale Listing Polisher**. It explains the idea, a small first step, evidence to collect and risks. It is not a new search result. |
+| Connected, with qualifying results | A public request returned by your MAH task, with its title, fit rationale, source link, check time, status, suggested deliverable, budget evidence and risks. |
+| Connected, with no qualifying results | **No new leads to review**, plus the run's coverage and limitations. |
+| Search blocked or results unavailable | Search notes or an unavailable state; any retained results are identified as saved/cached data. |
 
-A card contains an idea title, summary, suggested first experiment, evidence to investigate and risks. Approval and brief controls in the legacy demo do not submit a live MAH task. Any example sales or revenue shown in that demo are illustrative, not verified business results.
+The MAH results integration is implemented: the pet reads completed search tasks and turns their opportunities into sourced cards. Your own MAH project, historical results and per-user cache are not bundled with the download. A new user currently needs to configure their own scout in MAH and connect it; the pet does not create that schedule automatically.
 
-The newer development version starts with Iron, asks about your role and interests, and offers **Skip for now**. Its first card depends on the connection:
+### 4. Review the results and choose your next step
 
-- **No scout connected:** A labelled example idea.
-- **Connected with results:** A public request returned by your MAH scout, with sources, dates and evidence.
-- **Connected with no matches:** **No new leads to review**, with coverage and limitations.
-- **Search blocked or unavailable:** A visible search status; retained results are identified as saved or cached data.
+Open **Read original request** to inspect the source. In **Opportunity details**, review the suggested first deliverable, what still needs validation and the risks. Choose **Not this one. Keep scouting.** to move on, or **Make this happen** to continue in MAH.
 
-Those development-version screens are not the experience shipped by the current public download.
+If MAH is missing, the button opens its download page. Install it, return to the pet and click again; your selection stays saved. With the supported macOS CLI and a selected MAH project, the pet submits a task with the opportunity and its context. Otherwise, opening MAH keeps the saved opportunity available for retry; an application launch alone does not confirm task creation.
 
-## Development Status
+## Optional: Create Your Own Pet in MAH
 
-The integrated workflow under development is:
+Keep using Iron for opportunity scouting, or choose **Change pet → Create my pet in MAH** to create a personal companion:
 
-**Install MAH → launch the pet → connect your own MAH scout → review opportunities → continue a chosen opportunity in a MAH task.**
+1. In the dedicated MAH task, upload 3–5 clear photos of your pet.
+2. Review the multi-view appearance preview in MAH and approve it, or ask for changes.
+3. After approval, let the MAH agent generate the movements.
+4. Opportunity Pet validates the completed pack and imports it automatically.
 
-The pet reads the scout's completed results; **Refresh results** is a results refresh, not a new search. A search may return no qualifying opportunities. A new user's schedule is not created automatically.
+You can keep exploring opportunities with Iron while your pet is being made. Your selected opportunity and preferences are preserved.
 
-Personal-pet creation is an optional branch of that workflow. It takes place in MAH: upload 3–5 photos, review and approve an appearance preview, then generate movements. A completed pack must pass validation before the desktop imports it. Full real-photo generation still requires end-to-end verification. It is not the required first step for opportunity discovery.
+Automatic navigation to the saved task currently uses a macOS Accessibility helper and requires one-time permission plus the target project already open in MAH. If navigation is unavailable, the card shows a retry message. The complete real-photo generation flow still needs end-to-end verification; see the [personal-pet plan](PLAN.md) for current status.
 
-## Run the Public Source
+## Development
 
-Use Node.js 22 and npm:
+<a id="for-developers-run-from-source"></a>
+
+<details>
+<summary>For developers: run from source</summary>
+
+Use Node.js 22, as configured in the build workflow, and npm. From a terminal:
 
 ```bash
 git clone https://github.com/TIEGUO-coder/opportunity-pet.git
 cd opportunity-pet
 npm ci
-npm run prepare:assets
 npm run check
 npm start
 ```
 
-If Electron's installation download failed, run `npm run install:electron` and retry `npm start`.
+This starts the Electron desktop app. To reopen it later, run `npm start` from the same folder. If Electron's installation download failed, run `npm run install:electron` and try again.
 
-These commands run the code currently published in the repository; they do not download the unpublished MAH integration.
+When this checkout is the app component inside a configured MAH project, launch it with:
 
-## Customize and Contribute
+```bash
+npm run start:mah
+```
 
-Bug reports, onboarding feedback and contributions are welcome through [GitHub Issues](https://github.com/TIEGUO-coder/opportunity-pet/issues).
+That entry requires a parent MAH project; it does not turn a standalone clone into one. From the managed project's root, the equivalent Project Tools command is `npm --prefix components/app run start:mah`.
 
-Please distinguish public-demo behavior from development plans when reporting an issue. For code changes, include the relevant verification results.
+To build desktop packages:
+
+```bash
+npm run dist
+```
+
+Output goes to `release/`. The [desktop build workflow](.github/workflows/build-desktop.yml) builds the platform packages; pushing a version tag triggers its GitHub Release job.
+
+</details>
+
+## Customize & Extend
+
+Use Opportunity Pet as a starting point for the kinds of work you want to discover: digital products, small software tools, creator services or other opportunities backed by a concrete request. Research happens in your MAH scout workflow; adjust that workflow to change what it looks for. Preferences in the pet provide context for reviewing and handing off opportunities.
+
+The current opportunity flow is **review a card → choose Make this happen → continue in a MAH task**. Personal-pet creation runs in a separate task, so it does not replace the opportunity you selected.
+
+For the current workflow and verification status, start with the [current plan](PLAN.md) and [pet-generation pipeline](docs/pet-generation-pipeline.md). Useful extensions include broader platform support, improvements to daily scouting and end-to-end validation of real personal-pet generation.
 
 ## Screenshots
 
-<!-- Updated screenshots will be placed here after the current product flow is published. -->
+<p align="center">
+  <img src="docs/screenshots/pet-choice.png" width="360" alt="Current personal-pet card: create your pet in MAH or keep exploring with Iron">
+</p>
 
-## License and Privacy
+<p align="center"><em>Keep exploring with Iron, or create your own companion in a separate MAH task.</em></p>
 
-Opportunity Pet is released under the [MIT License](LICENSE). The desktop app requires no Opportunity Pet API key. MAH and its configured agent services have their own account requirements and usage limits.
+## Contributing
 
-The public demo saves its pet configuration locally. Its legacy photo-generation controls can invoke the user's configured Codex setup. The newer personal-pet flow moves photo upload and processing into MAH and its configured services; that flow is not included in the current public downloads.
+Bug reports, feature ideas and pull requests are welcome through [GitHub Issues](https://github.com/TIEGUO-coder/opportunity-pet/issues). Useful contributions include clearer onboarding, pet animation improvements, MAH integration, platform support and documentation.
 
-Built-in opportunity cards and sales previews are examples. Review original evidence, scope and payment terms before acting on any opportunity.
+For code changes, run `npm run check` and include relevant verification results. Personal-pet fixture tests verify workflow and asset handling; they do not establish real-photo likeness or successful image generation.
+
+## License & Privacy
+
+Opportunity Pet is released under the [MIT License](LICENSE). The desktop app has no paid Opportunity Pet backend and requires no Opportunity Pet API key. MAH and its configured agent services have their own account requirements and usage limits.
+
+- **Local desktop state:** Preferences, saved opportunities, cached scout results and imported pet assets are stored locally.
+- **MAH research and tasks:** Connecting a scout reads your selected MAH project's results. Submitting an opportunity sends its context and relevant deliverables to a MAH task. Personal-pet photos are uploaded in MAH and processed by its configured agent and image-generation services.
+- **Your decisions:** Opportunity cards are starting points for investigation. The included handoff asks the agent to work within its task; it does not authorize publishing, contacting customers or charging money. Example outcomes are labelled and do not promise revenue.

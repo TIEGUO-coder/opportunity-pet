@@ -1,0 +1,146 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { randomUUID } = require('node:crypto');
+const { fileURLToPath } = require('node:url');
+const { createMahPetCreation } = require('../src/mah-pet-creation');
+const { ACTIONS, ACTION_SPECS, ACTION_PACK_VERSION } = require('../src/pet-generation');
+const { writeFixturePack, sha, makeSheet } = require('./pet-test-fixture');
+
+async function main() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'mah-pet-test-'));
+  const project = path.join(root, 'project');
+  let task;
+  let submissions = 0;
+  let ambiguousReceipt = false;
+  const options = { userDataPath: path.join(root, 'pet'), skillPath: path.join(__dirname, '../skills/pet-action-pack/SKILL.md'),
+    run: async (_cli, args) => {
+      if (args[1] === 'show') return task ? { ok: true, task } : { ok: false, error: { code: 'task_not_found' } };
+      assert.equal(args[1], 'submit');
+      submissions++;
+      assert.ok(args.includes('--no-write'));
+      assert.ok(args.includes('--attach'));
+      assert.match(args[args.indexOf('--description') + 1], /Acceptance is ONLY/);
+      assert.match(args[args.indexOf('--description') + 1], /not uploading photos/);
+      assert.match(args[args.indexOf('--description') + 1], /Do not ask the owner to open Codex/);
+      task = { task_id: args[args.indexOf('--task-id') + 1], status: 'running', last_request_id: randomUUID() };
+      if (ambiguousReceipt) throw new Error('connection lost after submit');
+      return { task_id: task.task_id };
+    } };
+  try {
+    const manager = createMahPetCreation(options);
+    assert.equal((await manager.check('mah')).state, 'none');
+    const prepared = manager.prepare('');
+    const bundle = JSON.parse(fs.readFileSync(path.join(prepared.jobDir, 'pet-creation-contract.json')));
+    assert.equal(bundle.job.version, ACTION_PACK_VERSION);
+    for (const guide of bundle.guides) assert.equal(sha(Buffer.from(guide.data, 'base64')), guide.sha256);
+    ambiguousReceipt = true;
+    await assert.rejects(manager.submit(project, 'mah'), /connection lost/);
+    ambiguousReceipt = false;
+    const restarted = createMahPetCreation(options);
+    const [first, retry] = await Promise.all([restarted.submit(project, 'mah'), restarted.submit(project, 'mah')]);
+    assert.equal(first.taskId, prepared.taskId);
+    assert.equal(retry.taskId, first.taskId);
+    assert.equal(submissions, 1, 'lost receipts and double clicks must not duplicate tasks');
+    assert.equal((await restarted.check('mah')).state, 'running');
+    task.status = 'completed';
+    assert.equal((await restarted.check('mah')).state, 'checkpoint-missing');
+    const artifacts = path.join(project, '.mah/tasks', task.task_id, 'artifacts/opportunity-pet');
+    const output = path.join(artifacts, 'output');
+    fs.mkdirSync(path.join(artifacts, 'checkpoints'), { recursive: true });
+    fs.mkdirSync(output, { recursive: true });
+    function checkpoint(revision, state, extra = {}) {
+      const value = { version: 2, jobId: prepared.jobId, taskId: task.task_id, requestId: task.last_request_id, revision, state, ...extra };
+      const text = JSON.stringify(value);
+      fs.writeFileSync(path.join(artifacts, 'checkpoints', `${String(revision).padStart(4, '0')}.json`), text);
+      fs.writeFileSync(path.join(artifacts, 'checkpoint.json'), text);
+      return value;
+    }
+    checkpoint(1, 'waiting_photos');
+    assert.equal((await restarted.check('mah')).state, 'waiting_photos');
+    assert.equal((await createMahPetCreation(options).check('mah')).state, 'waiting_photos', 'restart must preserve the idle photo wait');
+    const archived = path.join(project, '.mah/task-archive/tasks', task.task_id, 'artifacts/opportunity-pet');
+    fs.mkdirSync(path.dirname(archived), { recursive: true });
+    fs.renameSync(artifacts, archived);
+    assert.equal((await createMahPetCreation(options).check('mah')).state, 'waiting_photos', 'archived user artifacts must preserve the wait');
+    fs.renameSync(archived, artifacts);
+    assert.equal(submissions, 1, 'waiting must not dispatch new work');
+    task.status = 'running';
+    task.last_request_id = randomUUID();
+    assert.equal((await restarted.check('mah')).state, 'running', 'real Follow Up resumes rather than reusing an old wait');
+    const firstIdentity = makeSheet(0);
+    fs.writeFileSync(path.join(output, 'character-sheet.png'), firstIdentity);
+    checkpoint(2, 'waiting_approval', { identityAnchorSha256: sha(firstIdentity) });
+    task.status = 'completed';
+    assert.equal((await restarted.check('mah')).state, 'waiting_approval');
+    assert.equal((await createMahPetCreation(options).check('mah')).state, 'waiting_approval');
+    assert.equal(fs.existsSync(path.join(output, 'walk.png')), false, 'no action sheets before approval');
+    const identity = makeSheet(1);
+    task.last_request_id = randomUUID();
+    fs.writeFileSync(path.join(output, 'character-sheet.png'), identity);
+    const latestPreview = checkpoint(3, 'waiting_approval', { identityAnchorSha256: sha(identity) });
+    assert.equal((await restarted.check('mah')).state, 'waiting_approval');
+    fs.copyFileSync(path.join(artifacts, 'checkpoints/0002.json'), path.join(artifacts, 'checkpoint.json'));
+    assert.equal((await restarted.check('mah')).state, 'invalid-checkpoint', 'stale previews must not override a revision');
+    fs.writeFileSync(path.join(artifacts, 'checkpoint.json'), JSON.stringify(latestPreview));
+    task.last_request_id = randomUUID();
+    writeFixturePack(output, bundle.job.poseGuideManifestSha256, identity);
+    checkpoint(4, 'ready', { identityAnchorSha256: sha(identity), approvedPreviewRevision: 3, approvalInputRef: task.last_request_id });
+    const receipt = { version: 2, taskId: task.task_id, jobId: prepared.jobId, manifestSha256: 'bad',
+      identityAnchorSha256: sha(identity), approvedPreviewRevision: 3, approvalInputRef: task.last_request_id };
+    const writeReceipt = () => fs.writeFileSync(path.join(artifacts, 'ready.json'), JSON.stringify(receipt));
+    writeReceipt();
+    assert.equal((await restarted.check('mah')).state, 'invalid-result');
+    receipt.manifestSha256 = sha(fs.readFileSync(path.join(output, 'manifest.json')));
+    receipt.approvedPreviewRevision = 2;
+    writeReceipt();
+    assert.equal((await restarted.check('mah')).state, 'invalid-approval', 'old preview approval is invalid after corrections');
+    receipt.approvedPreviewRevision = 3;
+    writeReceipt();
+    fs.writeFileSync(path.join(output, 'character-sheet.png'), firstIdentity);
+    assert.equal((await restarted.check('mah')).state, 'invalid-approval', 'approved identity must be immutable');
+    fs.writeFileSync(path.join(output, 'character-sheet.png'), identity);
+    let ticks = 0, maxGap = 0, lastTick = performance.now();
+    const heartbeat = setInterval(() => { const now = performance.now(); maxGap = Math.max(maxGap, now - lastTick); lastTick = now; ticks++; }, 10);
+    const started = performance.now();
+    const result = await restarted.check('mah');
+    assert.equal(result.state, 'ready');
+    clearInterval(heartbeat);
+    assert.ok(ticks > 20, 'PNG validation must not block the main event loop');
+    console.log(JSON.stringify({ fixture: true, frameValidationMs: Math.round(performance.now() - started), mainHeartbeatTicks: ticks, maxHeartbeatGapMs: Math.round(maxGap) }));
+    assert.equal(result.petName, 'Fixture pet');
+    assert.equal(Object.values(result.actions).flat().length, 80);
+    assert.equal(result.actions.gaze.length, 16);
+    for (const file of Object.values(result.actions).flat()) {
+      assert.ok(fileURLToPath(file).startsWith(options.userDataPath));
+      assert.ok(fs.existsSync(fileURLToPath(file)));
+    }
+    fs.rmSync(artifacts, { recursive: true });
+    assert.equal((await createMahPetCreation(options).check('mah')).state, 'ready', 'MAH cleanup must not remove the local pet');
+    assert.throws(() => restarted.acknowledge('another-job'));
+    restarted.acknowledge(prepared.jobId);
+    assert.equal((await restarted.check('mah')).state, 'imported');
+    let recoveries = 0;
+    const recoveryOptions = { ...options, userDataPath: path.join(root, 'recovery'), continueTask: async (_cli, args) => {
+      recoveries++;
+      assert.equal(args[0], 'follow-up');
+      assert.ok(args.includes('--instruction-file'));
+      task = { ...task, status: 'running', last_request_id: randomUUID() };
+      return { pid: 1 };
+    } };
+    const recovery = createMahPetCreation(recoveryOptions);
+    const old = recovery.prepare(project);
+    old.workflowVersion = 1;
+    fs.writeFileSync(path.join(recoveryOptions.userDataPath, 'mah-pets/current.json'), JSON.stringify(old));
+    task = { task_id: old.taskId, status: 'failed', last_request_id: randomUUID() };
+    assert.equal((await recovery.submit(project, 'mah')).state, 'resuming');
+    assert.equal((await recovery.check('mah')).state, 'running');
+    await recovery.submit(project, 'mah');
+    assert.equal(recoveries, 1, 'repair must continue the original Task once');
+    task.status = 'failed';
+    assert.equal((await recovery.check('mah')).state, 'failed', 'a new genuine failure must not be called a wait');
+    console.log('Verified accepted-stage photo/approval waits, restart, correction fences, no work without input, official same-task repair, immutable approval, 80-frame worker validation and durable import.');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+}
+main().catch(error => { console.error(error); process.exitCode = 1; });
