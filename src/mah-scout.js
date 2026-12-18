@@ -95,13 +95,14 @@ function createMahScout({ userDataPath, run = runMahCli, now = Date.now }) {
     fs.writeFileSync(`${file}.tmp`, JSON.stringify(value), { mode: 0o600 });
     fs.renameSync(`${file}.tmp`, file);
   }
-  async function refresh({ cli, projectRoot, scheduleId: explicitId, selectSchedule } = {}) {
+  async function refresh({ cli, projectRoot, scheduleId: explicitId, initialTaskId, initialTaskSince, selectSchedule } = {}) {
     if (!projectRoot) return { state: 'unconfigured', connected: false, opportunities: [] };
     const file = path.join(root, `${createHash('sha256').update(path.resolve(projectRoot)).digest('hex')}.json`);
     const stored = read(file);
     let scheduleId = explicitId || stored?.scheduleId;
     let cached = stored?.scheduleId === scheduleId && validCachedBatch(stored?.batch, scheduleId, now()) ? stored.batch : null;
     const fallback = state => ({ state, connected: Boolean(scheduleId), cached: Boolean(cached), ...(cached || { opportunities: [] }) });
+    if (initialTaskSince && cached && Date.parse(cached.checkedAt) < Date.parse(initialTaskSince)) cached = null;
     if (!cli) return fallback('unavailable');
     const scope = ['--cwd', projectRoot, '--format', 'json'];
     try {
@@ -124,14 +125,24 @@ function createMahScout({ userDataPath, run = runMahCli, now = Date.now }) {
       save(file, { scheduleId, batch: cached });
       const history = await run(cli, ['task', 'schedule', 'runs', '--id', scheduleId, ...scope]);
       if (!history.ok || !Array.isArray(history.runs)) throw new Error('History unavailable');
-      const runs = history.runs.filter(item => item.status !== 'skipped').sort((a, b) =>
+      const runs = history.runs.filter(item => item.status !== 'skipped' && (!initialTaskSince || Date.parse(item.scheduled_for || item.enqueued_at) >= Date.parse(initialTaskSince))).sort((a, b) =>
         Date.parse(b.scheduled_for || b.enqueued_at) - Date.parse(a.scheduled_for || a.enqueued_at));
       const latest = runs[0];
-      const state = !latest ? 'waiting' : latest.status === 'completed' ? 'ready'
+      let state = !latest ? 'waiting' : latest.status === 'completed' ? 'ready'
         : ['running', 'queued'].includes(latest.status) ? 'running' : 'failed';
       const complete = runs.find(item => item.status === 'completed');
-      if (!complete) return { ...fallback(state), connected: true, nextFireAt: schedule.next_fire_at };
-      const taskId = complete.scheduler_task_id;
+      let firstReady = false;
+      if (!complete && initialTaskId) {
+        if (!UUID.test(initialTaskId)) throw new Error('Invalid first search');
+        const first = await run(cli, ['task', 'show', initialTaskId, ...scope]);
+        firstReady = first.ok === true && first.task?.task_id === initialTaskId && first.task.status === 'completed';
+        state = firstReady && latest ? state : first.ok && first.task?.task_id === initialTaskId
+          ? first.task.status === 'completed' ? 'ready'
+            : ['waiting', 'queued', 'running', 'yielded'].includes(first.task.status) ? 'running' : 'failed'
+          : first.error?.code === 'task_not_found' ? 'waiting' : 'unavailable';
+      }
+      if (!complete && !firstReady) return { ...fallback(state), connected: true, nextFireAt: schedule.next_fire_at, scheduleStatus: schedule.status };
+      const taskId = complete?.scheduler_task_id || initialTaskId;
       if (!UUID.test(taskId)) throw new Error('Invalid task');
       let batch = cached;
       if (!batch || batch.taskId !== taskId) {
@@ -152,7 +163,7 @@ function createMahScout({ userDataPath, run = runMahCli, now = Date.now }) {
   }
   return {
     refresh(options = {}) {
-      const key = `${options.projectRoot}\n${options.scheduleId || ''}`;
+      const key = `${options.projectRoot}\n${options.scheduleId || ''}\n${options.initialTaskId || ''}`;
       if (pending && pendingKey === key) return pending;
       pendingKey = key;
       const request = refresh(options);

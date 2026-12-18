@@ -8,6 +8,7 @@ const { launchMahOpportunity, openMahApplication } = require('./mah-launch');
 const { findMahProjectRoot, saveMahOpportunity, submitMahOpportunityTask } = require('./mah-project');
 const { createMahPetCreation } = require('./mah-pet-creation');
 const { openMahTask } = require('./mah-task-navigation');
+const { createMahScoutSetup } = require('./mah-scout-setup');
 const { createMahScout, publicUrl } = require('./mah-scout');
 
 let mahProjectRoot = findMahProjectRoot(process.env.OPPORTUNITY_PET_MAH_PROJECT_ROOT || path.join(__dirname, '..'));
@@ -256,6 +257,28 @@ function petCreationCli() {
   return cli && fs.existsSync(cli) ? cli : null;
 }
 
+let scoutSetupManager;
+function scoutSetup() {
+  if (!scoutSetupManager) scoutSetupManager = createMahScoutSetup({ userDataPath: app.getPath('userData') });
+  return scoutSetupManager;
+}
+async function scoutProject() {
+  try { return await chooseMahProject(app.getPath('userData')); } catch { return ''; }
+}
+ipcMain.handle('mah:get-scout-setup', async () => scoutSetup().current(await scoutProject()));
+ipcMain.handle('mah:start-scout', async (_event, preferences) => {
+  try {
+    const projectRoot = await scoutProject() || await prepareMahProject(app.getPath('userData'), 'Open your OpportunityPet MAH project');
+    const setup = await scoutSetup().start({ cli: petCreationCli(), projectRoot, preferences });
+    return { ok: true, setup };
+  } catch (error) { return { ok: false, message: error.message }; }
+});
+ipcMain.handle('mah:toggle-scout', async (_event, paused) => {
+  try {
+    await scoutSetup().toggle({ cli: petCreationCli(), projectRoot: await scoutProject(), paused: Boolean(paused) });
+    return { ok: true };
+  } catch (error) { return { ok: false, message: error.message }; }
+});
 let dailyScout;
 ipcMain.handle('mah:get-scout-results', async (_event, { connect = false } = {}) => {
   if (!dailyScout) dailyScout = createMahScout({ userDataPath: app.getPath('userData') });
@@ -276,7 +299,10 @@ ipcMain.handle('mah:get-scout-results', async (_event, { connect = false } = {})
     });
     return schedules[response]?.scheduled_task_id || '';
   } : undefined;
-  return dailyScout.refresh({ cli: petCreationCli(), projectRoot, selectSchedule });
+  const setup = scoutSetup().current(projectRoot);
+  const result = await dailyScout.refresh({ cli: petCreationCli(), projectRoot, selectSchedule,
+    ...(!connect && setup ? { scheduleId: setup.scheduleId, initialTaskId: setup.initialTaskId, initialTaskSince: setup.initialTaskSince } : {}) });
+  return { ...result, managed: Boolean(setup?.configured) };
 });
 ipcMain.handle('mah:open-scout-source', async (_event, url) => {
   try { await shell.openExternal(publicUrl(url)); return { ok: true }; }

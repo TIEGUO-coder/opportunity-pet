@@ -104,6 +104,8 @@ function pendingMahOpportunity() {
   try { return JSON.parse(localStorage.getItem(PENDING_MAH_KEY)); } catch { return null; }
 }
 let scoutPreferences = loadScoutPreferences();
+let scoutSetupReady = false;
+let startingScout = false;
 let scoutFeedback = loadScoutFeedback();
 let pendingRole = scoutPreferences?.role || '';
 let pendingInterests = new Set(scoutPreferences?.interests || []);
@@ -913,12 +915,32 @@ async function showPreferenceSetup() {
 }
 
 async function finishPreferenceSetup(preferences) {
-  scoutPreferences = preferences;
-  localStorage.setItem(SCOUT_PREFERENCES_KEY, JSON.stringify(preferences));
-  opportunities = preferenceApi.rankOpportunities(sourceOpportunities, preferences, scoutFeedback);
-  currentLeadIndex = -1;
-  hidePreferencePanel();
-  await scoutForLead();
+  if (startingScout) return;
+  startingScout = true;
+  savePreferences.disabled = true;
+  skipPreferences.disabled = true;
+  document.getElementById('preferenceHint').textContent = 'Setting up your first search and daily scouting in MAH…';
+  try {
+    const result = await bridge.startMahScout(preferences);
+    if (!result?.ok) throw new Error(result?.message || 'MAH could not start scouting. Please retry.');
+    scoutSetupReady = true;
+    scoutPreferences = preferences;
+    localStorage.setItem(SCOUT_PREFERENCES_KEY, JSON.stringify(preferences));
+    sourceOpportunities = [];
+    opportunities = [];
+    currentLead = null;
+    currentLeadIndex = -1;
+    dailyScoutResult = { state: 'running', connected: true, managed: true, opportunities: [] };
+    dailyScoutRefreshedAt = 0;
+    hidePreferencePanel();
+    await scoutForLead();
+  } catch (error) {
+    document.getElementById('preferenceHint').textContent = `${error.message || 'Could not reach MAH.'} Your choices are kept; retry Start scouting.`;
+  } finally {
+    startingScout = false;
+    skipPreferences.disabled = false;
+    savePreferences.disabled = !(pendingRole && pendingInterests.size);
+  }
 }
 
 function hideSetupPanel() {
@@ -960,7 +982,7 @@ function applyPetProfile(resumeGeneration = false) {
   } else {
     pet.classList.remove('photo-pet');
   }
-  if (!scoutPreferences) {
+  if (!scoutPreferences || !scoutSetupReady) {
     showPreferenceSetup();
     return;
   }
@@ -978,7 +1000,7 @@ function dailyScoutMessage(result) {
     'missing-schedule': 'The connected daily scout schedule is unavailable.',
     unavailable: 'Daily scout unavailable. Refresh to try again.',
     'invalid-result': 'The latest scout result could not be read. Refresh to try again.',
-    waiting: 'Daily scout is waiting for its first run.',
+    waiting: 'Your first search is being prepared in MAH.',
     running: 'Daily scout is running. Results will update when it finishes.',
     failed: 'The latest daily scout run did not complete.'
   };
@@ -998,7 +1020,7 @@ function renderEmptyScout() {
   leadCard.dataset.emptyScout = 'true';
   document.getElementById('leadNotice').textContent = 'Daily scout checked in.';
   document.getElementById('cardEyebrow').textContent = 'DAILY SCOUT';
-  document.getElementById('leadTitle').textContent = dailyScoutResult?.searchStatus === 'blocked' ? 'Search needs attention' : 'No new leads to review';
+  document.getElementById('leadTitle').textContent = ['running', 'waiting'].includes(dailyScoutResult?.state) ? 'Searching for your first opportunities…' : dailyScoutResult?.searchStatus === 'blocked' ? 'Search needs attention' : 'No new leads to review';
   document.getElementById('leadSummary').textContent = dailyScoutResult?.searchStatus === 'blocked'
     ? 'The scout could not finish its search. Check the search notes for details.'
     : 'The next completed scout will appear here automatically. Check the search notes for this run’s coverage and limits.';
@@ -1023,6 +1045,8 @@ async function refreshDailyScout(connect = false, force = true) {
     document.getElementById('dailyScoutStatus').textContent = dailyScoutMessage(dailyScoutResult);
     document.getElementById('dailyScoutLimitations').textContent = (dailyScoutResult.limitations || []).join('\n');
     document.getElementById('dailyScoutNotes').hidden = !dailyScoutResult.limitations?.length;
+    document.getElementById('toggleDailyScout').hidden = !dailyScoutResult.managed;
+    document.getElementById('toggleDailyScout').textContent = dailyScoutResult.scheduleStatus === 'paused' ? 'Resume daily searches' : 'Pause daily searches';
     document.getElementById('connectDailyScout').hidden = dailyScoutResult.connected && dailyScoutResult.state !== 'missing-schedule';
     if (dailyScoutResult.connected) {
       sourceOpportunities = dailyScoutResult.opportunities || [];
@@ -1038,12 +1062,22 @@ async function refreshDailyScout(connect = false, force = true) {
         else renderEmptyScout();
       }
     } else {
-      document.getElementById('dailyScoutStatus').textContent += ' Showing example ideas.';
+      document.getElementById('dailyScoutStatus').textContent += sourceOpportunities.length ? ' Showing example ideas.' : ' Use Edit interests to start scouting.';
     }
   })();
   try { await dailyScoutBusy; } finally { dailyScoutBusy = null; button.disabled = false; }
 }
 
+document.getElementById('toggleDailyScout').addEventListener('click', async () => {
+  const button = document.getElementById('toggleDailyScout');
+  button.disabled = true;
+  try {
+    const result = await bridge.toggleMahScout(dailyScoutResult?.scheduleStatus !== 'paused');
+    if (!result?.ok) throw new Error(result?.message || 'Please retry.');
+    await refreshDailyScout();
+  } catch (error) { document.getElementById('dailyScoutStatus').textContent = error.message; }
+  finally { button.disabled = false; }
+});
 document.getElementById('refreshDailyScout').addEventListener('click', () => refreshDailyScout());
 document.getElementById('connectDailyScout').addEventListener('click', () => refreshDailyScout(true));
 document.getElementById('leadSource').addEventListener('click', async () => {
@@ -2126,10 +2160,16 @@ renderFeedbackChoices();
 if (pendingGenerationJobId && petProfile?.generationJobId === pendingGenerationJobId) {
   setPendingGenerationJob('');
 }
-applyPetProfile();
+bridge.getMahScoutSetup().catch(() => null).then(setup => {
+  scoutSetupReady = Boolean(setup?.started);
+  applyPetProfile();
+});
 checkMahPetCreation();
 refreshDailyScout();
-setInterval(() => refreshDailyScout(), 5 * 60 * 1000);
+setInterval(() => {
+  if (['running', 'waiting'].includes(dailyScoutResult?.state)) refreshDailyScout();
+  else refreshDailyScout(false, false);
+}, 15000);
 // The MAH task owns new pet creation. Keep old job files without letting a late
 // legacy job silently replace a pet activated by the current MAH session.
 updateGeneratePetButton();

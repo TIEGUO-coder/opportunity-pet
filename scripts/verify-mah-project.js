@@ -41,7 +41,9 @@ assert.equal(JSON.parse(extractFile(archive, 'package.json').toString()).version
 assert.equal(createHash('sha256').update(extractFile(archive, 'src/main.js')).digest('hex'), manifest.source_main_sha256);
 const renderer = extractFile(archive, 'src/renderer.js').toString();
 assert.match(renderer, /defaultIronProfile/);
-assert.match(renderer, /if \(!scoutPreferences\)/);
+assert.match(renderer, /bridge.startMahScout/);
+assert.match(extractFile(archive, 'src/mah-scout-setup.js').toString(), /0 9 \* \* \*/);
+assert.match(renderer, /if \(!scoutPreferences \|\| !scoutSetupReady\)/);
 assert.equal(extractFile(archive, 'assets/teiguo/idle/idle_001.png').length > 0, true);
 console.log(JSON.stringify({ ok: true, version: manifest.version, sourceCommit: manifest.source_commit,
   entry: entry.label, universal: true, portableProjectBinding: true, personalRuntimeIncluded: false }, null, 2));

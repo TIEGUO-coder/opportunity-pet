@@ -1,0 +1,30 @@
+{
+  "verifiedAt": "2026-12-18T01:33:29.294Z",
+  "realMAH": true,
+  "isolatedProject": true,
+  "setup": {
+    "scheduleId": "f9862a75-3e2e-5aee-a667-1bd2865614c2",
+    "initialTaskId": "c6701224-1308-59b1-ae7d-9c9d01287386",
+    "revision": "d55c36c0-9cea-5803-aed1-8c2572e84fbd",
+    "preferences": {
+      "role": "designer",
+      "interests": [
+        "services"
+      ],
+      "skipped": false
+    },
+    "timezone": "Asia/Shanghai",
+    "initialTaskSince": "2026-12-18T01:28:03.232Z",
+    "configured": true,
+    "started": true
+  },
+  "schedulePausedAfterTest": true,
+  "result": {
+    "state": "running",
+    "connected": true,
+    "cached": false,
+    "opportunities": [],
+    "nextFireAt": "2026-12-19T01:00:00.000Z",
+    "scheduleStatus": "paused"
+  }
+}

@@ -6,7 +6,7 @@
 2. Download the named **OpportunityPet.zip** release asset and extract it.
 3. In MAH choose **Open Project**, selecting the outer **OpportunityPet** folder.
 4. Click **Open Iron** in the project sidebar. The bundled Mac program opens on the desktop with Iron and the role/interest card. Choose your role and interests or skip; personal-pet creation is not required.
-5. Connect your own MAH scout for live opportunities. Without a scout, the pet presents labelled examples. The project does not create a schedule, run research, generate a pet or start Evolution just because it was opened.
+5. Choose **Start scouting** (or **Skip and start scouting**). The pet creates a daily 9:00 AM local-time scout and starts the first search immediately using your MAH agent access. No manual schedule configuration is required. Opening the project alone does not start research, pet generation or Evolution. Daily searches can be paused in the card.
 
 The Mac program includes Apple Silicon and Intel runtime slices. End users do not need Node.js, npm or a terminal. It is ad-hoc signed, not notarized; macOS may require first-open approval. Windows and Linux ready-to-open project packs are not included in this release.
 

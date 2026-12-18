@@ -90,9 +90,10 @@
         </fieldset>
 
         <p id="preferenceHint" class="preference-hint" aria-live="polite">Choose one to continue.</p>
+        <p class="preference-hint">Search now, then daily at 9:00 AM in your local timezone via MAH. Uses your MAH agent access. Pause daily searches anytime.</p>
         <div class="preference-actions">
           <button type="button" id="savePreferences" class="review-action" disabled>Start scouting</button>
-          <button type="button" id="skipPreferences" class="secondary-action">Skip for now</button>
+          <button type="button" id="skipPreferences" class="secondary-action">Skip and start scouting</button>
         </div>
       </section>
 
@@ -124,6 +125,7 @@
           <p id="dailyScoutStatus" role="status">Checking daily scout…</p>
           <details id="dailyScoutNotes" hidden><summary>Search notes</summary><p id="dailyScoutLimitations"></p></details>
           <button type="button" id="refreshDailyScout" class="review-action">Refresh results</button>
+          <button type="button" id="toggleDailyScout" class="secondary-action" hidden>Pause daily searches</button>
           <button type="button" id="connectDailyScout" class="review-action" hidden>Connect daily scout</button>
         </section>
         <p id="cardEyebrow" class="eyebrow">YOUR PET FOUND A LEAD</p>

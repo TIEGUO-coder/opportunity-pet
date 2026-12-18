@@ -7,7 +7,7 @@
 
 No terminal, Node.js installation or npm install is needed for the bundled Mac app. The universal app supports Apple Silicon and Intel Macs.
 
-Live opportunity research needs your own MAH scout schedule; it is not started or created by opening the project. See components/app/docs/daily-scout.md. Until connected, cards are labelled examples. Your pet can be personalized later through Change pet → Create my pet in MAH.
+Choose Start scouting after selecting interests, or Skip and start scouting for open exploration. The pet starts one search immediately and configures daily searches for 9:00 AM in your local timezone through MAH. No manual search schedule is needed. MAH sign-in and research agent access are required. Pause daily searches from the card; an already-running search may still finish. Opening this project alone does not start research. See components/app/docs/daily-scout.md. Your pet can be personalized later through Change pet → Create my pet in MAH.
 
 Keep the app inside runtime/ so it can discover this project. Copying only the app elsewhere loses this automatic binding.
 

@@ -22,6 +22,9 @@ async function waitFor(expression) {
 
 async function main() {
   await app.whenReady();
+  ipcMain.handle('mah:get-scout-setup', () => null);
+  ipcMain.handle('mah:start-scout', () => ({ ok: true }));
+  ipcMain.handle('mah:get-scout-results', () => ({ state: 'ready', connected: true, opportunities: require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../src/opportunities.js'), 'utf8'), { window: {} }) }));
   ipcMain.handle('window:set-mode', (_event, mode) => { win.setSize(...(sizes[mode] || sizes.pet)); return true; });
   ipcMain.handle('cursor:get-position', () => null);
   ipcMain.handle('mah:get-status', () => ({ connected: false }));

@@ -8,7 +8,7 @@ An open-source desktop pet for discovering opportunities: find public requests t
 
 [Download MAH](https://mah.bot/download) · [Download OpportunityPet.zip](https://github.com/TIEGUO-coder/opportunity-pet/releases/latest/download/OpportunityPet.zip) · [Get Started](#get-started) · [Features](#features) · [Customize & Extend](#customize--extend) · [Contributing](#contributing) · [License & Privacy](#license--privacy)
 
-> **MAH is required for the full opportunity-scouting workflow.** [Download and install MAH](https://mah.bot/download) before using live research, agent tasks or personal-pet creation. Then launch Opportunity Pet and connect a MAH project with a configured daily scout. The pet can display local examples without MAH, but those examples are not live searches. [Get started →](#get-started)
+> **MAH is required for the full opportunity-scouting workflow.** [Download and install MAH](https://mah.bot/download) before using live research, agent tasks or personal-pet creation. Open the ready-to-use project in MAH, launch Iron and choose your interests. The pet configures daily scouting and starts your first search automatically. The pet can display local examples without MAH, but those examples are not live searches. [Get started →](#get-started)
 
 > **Open the ready-to-use MAH project.** Install MAH, download and extract **OpportunityPet.zip**, choose **Open Project** in MAH and select the outer **OpportunityPet** folder. Click **Open Iron** in the project sidebar to see Iron and the interest card. The Mac project pack includes the desktop runtime for Apple Silicon and Intel; no terminal, Node.js or npm installation is needed. The automatic GitHub source ZIP and old `v0.1.2` installers are different downloads.
 
@@ -33,7 +33,7 @@ MAH runs the scheduled searches; Opportunity Pet brings back the results for you
 | Saved progress | Keep your selected opportunity, preferences and last valid scout results across restarts, with visible offline and cached-result states. |
 | Optional personal pet | Create your own companion inside MAH, then bring the completed pet back to your desktop. |
 
-Daily scouting currently requires a configured MAH schedule. Until you connect one, the pet shows labelled example ideas. Once connected, it displays the search results and their limitations, including searches that find no qualifying opportunities.
+Choose your role and interests, then select **Start scouting**. The pet starts one search immediately and configures daily searches for 9:00 AM in your local timezone. Cards show real results, search progress or an honest empty/blocked state. You can pause daily searches from the card.
 
 ## Get Started
 
@@ -41,7 +41,7 @@ Daily scouting currently requires a configured MAH schedule. Until you connect o
 
 [Download MAH](https://mah.bot/download), install it and complete its account setup. Use MAH for scheduled opportunity research, personal-pet creation and agent tasks.
 
-MAH is the required runtime for live research and agent work. Install it, complete its account setup and configure the agent access needed by your tasks. The pet alone can display local example ideas; it cannot perform new research without the MAH connection and a configured scout schedule.
+MAH is the required runtime for live research and agent work. Install it, complete its account setup and configure the agent access needed by your tasks. The pet alone can display local example ideas; it cannot perform new research without MAH and its agent access. You do not need to create a search schedule yourself.
 
 ### 2. Download the MAH project pack
 
@@ -53,26 +53,26 @@ The ready-to-open project pack currently supports macOS on Apple Silicon and Int
 
 In MAH, choose **Open Project**, select the outer **OpportunityPet** folder and click **Open Iron** in the project sidebar. That entry opens the bundled desktop program. Downloading or opening the folder in Finder alone does not launch Iron. The community app is ad-hoc signed rather than notarized; macOS may require first-open approval.
 
-On first launch, start with Iron. Choose your role and interests, or select **Skip for now**. Your companion appears on the desktop; you do not need to create a personal pet first.
+On first launch, start with Iron. Choose your role and interests, or select **Skip and start scouting**. Your companion appears on the desktop; you do not need to create a personal pet first.
 
-### 4. Connect your daily scout
+### 4. Start scouting
 
-Choose **Connect daily scout** in the opportunity card and select the MAH project that already contains your scout schedule. If you have not configured a schedule, follow the [daily-scout setup guide](docs/daily-scout.md) in MAH first. The current integration recognizes the schedule titled `机会宠物：每日真实需求侦察`; if multiple matches are found, choose the intended schedule.
+Select **Start scouting** after choosing your role and interests, or **Skip and start scouting** for open exploration. Opportunity Pet automatically creates your MAH daily scout, starts the first search immediately and searches again at **9:00 AM in your local timezone**. No manual prompt, schedule or project connection is needed in the ready-to-use project pack. MAH must be signed in with working research agent access; searches use that access.
 
-The pet reads the latest completed batch on startup and every five minutes. **Refresh results** reads existing results; it does not start a new search. A completed search can return no qualifying opportunities. Search restrictions, unavailable results and cached data remain visible in the card.
+The first search takes time. Iron shows search progress, then turns completed MAH results into cards. **Refresh results** reads progress and existing results without starting another search. While searching, the pet checks progress every 15 seconds; otherwise it checks every five minutes. **Pause daily searches** stops future scheduled searches, while an already-running search may still finish. Changing interests and selecting Start updates the same daily scout and searches for the new interests. Retrying the current selection reuses its first search instead of creating duplicates. [Search details →](docs/daily-scout.md)
 
 ### What appears on your desktop?
 
-Downloading only saves files. After you open the project in MAH and click **Open Iron**, first launch loads Iron and shows the role/interest questions. Choose your answers or **Skip for now**; the pet then performs its scout animation and opens a card. You do not need to create a personal pet first.
+Downloading only saves files. After you open the project in MAH and click **Open Iron**, first launch loads Iron and shows the role/interest questions. Choose your answers or **Skip and start scouting**; the pet then performs its scout animation and opens a card. You do not need to create a personal pet first.
 
 | Connection state | Card contents |
 | --- | --- |
-| No daily scout connected | A labelled example such as **Creator Store Launch Kit**, **Review Rescue Inbox** or **Resale Listing Polisher**. It explains the idea, a small first step, evidence to collect and risks. It is not a new search result. |
+| First search running | Search progress while MAH checks public requests matching your role and interests. No invented opportunity or built-in example is substituted. |
 | Connected, with qualifying results | A public request returned by your MAH task, with its title, fit rationale, source link, check time, status, suggested deliverable, budget evidence and risks. |
 | Connected, with no qualifying results | **No new leads to review**, plus the run's coverage and limitations. |
 | Search blocked or results unavailable | Search notes or an unavailable state; any retained results are identified as saved/cached data. |
 
-The MAH results integration is implemented: the pet reads completed search tasks and turns their opportunities into sourced cards. Your own MAH project, historical results and per-user cache are not bundled with the download. A new user currently needs to configure their own scout in MAH and connect it; the pet does not create that schedule automatically.
+The MAH results integration is implemented: the pet reads completed search tasks and turns their opportunities into sourced cards. Your own MAH project, historical results and per-user cache are not bundled with the download. Selecting Start creates the user’s own schedule and first search through the official MAH CLI. Opening the downloaded project alone does not start research.
 
 ### 5. Review the results and choose your next step
 
@@ -132,7 +132,7 @@ Output goes to `release/`. The [desktop build workflow](.github/workflows/build-
 
 ## Customize & Extend
 
-Use Opportunity Pet as a starting point for the kinds of work you want to discover: digital products, small software tools, creator services or other opportunities backed by a concrete request. Research happens in your MAH scout workflow; adjust that workflow to change what it looks for. Preferences in the pet provide context for reviewing and handing off opportunities.
+Use Opportunity Pet as a starting point for the kinds of work you want to discover: digital products, small software tools, creator services or other opportunities backed by a concrete request. Role and interest selections are included in the actual research prompt. Change them in the pet to update what the daily scout looks for.
 
 The current opportunity flow is **review a card → choose Make this happen → continue in a MAH task**. Personal-pet creation runs in a separate task, so it does not replace the opportunity you selected.
 
@@ -157,5 +157,5 @@ For code changes, run `npm run check` and include relevant verification results.
 Opportunity Pet is released under the [MIT License](LICENSE). The desktop app has no paid Opportunity Pet backend and requires no Opportunity Pet API key. MAH and its configured agent services have their own account requirements and usage limits.
 
 - **Local desktop state:** Preferences, saved opportunities, cached scout results and imported pet assets are stored locally.
-- **MAH research and tasks:** Connecting a scout reads your selected MAH project's results. Submitting an opportunity sends its context and relevant deliverables to a MAH task. Personal-pet photos are uploaded in MAH and processed by its configured agent and image-generation services.
+- **MAH research and tasks:** Starting scouting creates a daily research schedule and one immediate task in your MAH project, using your selected role and interests. Submitting an opportunity sends its context and relevant deliverables to a MAH task. Personal-pet photos are uploaded in MAH and processed by its configured agent and image-generation services.
 - **Your decisions:** Opportunity cards are starting points for investigation. The included handoff asks the agent to work within its task; it does not authorize publishing, contacting customers or charging money. Example outcomes are labelled and do not promise revenue.

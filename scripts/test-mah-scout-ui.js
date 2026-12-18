@@ -15,6 +15,8 @@ const batch = normalizeBatch({ checked_at: now, search_status: 'partial', source
 let result = { state: 'ready', connected: true, ...batch };
 let opened;
 let reads = 0;
+let starts = 0;
+let submittedPreferences;
 async function waitFor(expression) {
   const until = Date.now() + (live ? 60000 : 20000);
   while (Date.now() < until) {
@@ -26,6 +28,8 @@ async function waitFor(expression) {
 (async () => {
   await app.whenReady();
   const reader = createMahScout({ userDataPath: app.getPath('userData') });
+  ipcMain.handle('mah:get-scout-setup', () => null);
+  ipcMain.handle('mah:start-scout', (_event, preferences) => { submittedPreferences = preferences; starts++; return !live && starts === 1 ? { ok: false, message: 'MAH unavailable. Please retry.' } : { ok: true }; });
   ipcMain.handle('mah:get-scout-results', async () => {
     reads++;
     return live ? reader.refresh({ cli: '/Applications/MAH.app/Contents/Resources/bin/mah', projectRoot: liveProjectRoot }) : result;
@@ -41,7 +45,16 @@ async function waitFor(expression) {
   await win.loadFile(path.join(__dirname, '../src/renderer.html'));
   const js = code => win.webContents.executeJavaScript(code);
   await waitFor('dailyScoutResult?.connected === true');
-  await js("document.getElementById('skipPreferences').click()");
+  if (!live) {
+    await js("document.getElementById('skipPreferences').click()");
+    await waitFor("document.getElementById('preferenceHint').textContent.includes('MAH unavailable')");
+    assert.equal(await js('document.body.dataset.view'), 'preferences', 'failed setup stays retryable without showing examples');
+    assert.equal(await js('skipPreferences.disabled'), false);
+    await js("document.querySelector('[data-role-id=designer]').click(); document.querySelector('[data-interest-id=services]').click()");
+    assert.equal(await js("savePreferences.getBoundingClientRect().bottom < innerHeight"), true, 'Start action fits the interest card');
+    result = { state: 'running', connected: true, managed: true, opportunities: [] };
+  }
+  await js(`document.getElementById('${live ? "skipPreferences" : "savePreferences"}').click()`);
   await waitFor("document.body.dataset.view === 'lead'");
   if (live) {
     await js('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))');
@@ -56,6 +69,13 @@ async function waitFor(expression) {
     if (await js('dailyScoutResult.opportunities.length === 0')) assert.equal(await js('document.getElementById("leadNotice").textContent'), 'Daily scout checked in.');
     console.log(`Live MAH artifact rendered: ${observed}`);
   } else {
+    assert.equal(await js('currentLead'), null, 'pending first search does not substitute an example');
+    assert.match(await js('document.getElementById("leadTitle").textContent'), /Searching/);
+    result = { state: 'ready', connected: true, managed: true, ...batch };
+    await js('refreshDailyScout()');
+    assert.equal(starts, 2, 'retry is an explicit Start action');
+    assert.equal(submittedPreferences.role, 'designer');
+    assert.deepEqual(submittedPreferences.interests, ['services']);
     assert.equal(await js('currentLead.id'), batch.opportunities[0].id);
     assert.equal(await js('showResult.hidden'), true, 'real requests have no illustrative sales preview');
     assert.equal(await js('document.querySelector("#leadTitle img") === null'), true, 'source text never becomes HTML');
