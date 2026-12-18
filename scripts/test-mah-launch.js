@@ -146,10 +146,17 @@ assert.deepEqual(compactHandoff(payload).scoutingPreferences, {
   await context.approveCurrentLead();
   assert.equal(attempts, 2);
   assert.equal(button.disabled, false);
-  assert.match(status.textContent, /task creation is not confirmed/);
+  assert.match(status.textContent, /requirement draft could not be verified/);
   assert.equal(motionChanges, 0, 'Handoff must not change the pet pose or play chase motion.');
   assert.equal(animationCancellations, 2);
   assert.equal(button.textContent, 'Make this happen →');
+  context.bridge.openMahOpportunity = async () => ({ opened: true, target: 'desktop', requirementPrepared: true });
+  await context.approveCurrentLead();
+  assert.match(status.textContent, /Edit it or click Submit Proposal/);
+  assert.match(status.textContent, /Nothing has been submitted/);
+  context.bridge.openMahOpportunity = async () => ({ opened: true, target: 'desktop', reason: 'draft_has_text' });
+  await context.approveCurrentLead();
+  assert.match(status.textContent, /It was kept/);
   // Leaving this lead while a launch is pending must not overwrite the new card.
   let finishOldLaunch;
   context.bridge.openMahOpportunity = () => new Promise((resolve) => { finishOldLaunch = resolve; });

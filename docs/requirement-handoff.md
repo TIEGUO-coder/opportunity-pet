@@ -1,0 +1,19 @@
+# Opportunity → editable MAH requirement
+
+Click **Make this happen** on an opportunity. In the MAH project already associated with the pet, **Propose a New Requirement** opens with the opportunity's desired outcome, context, original source/check time/budget evidence when available, risks and preferences filled in. Example ideas are explicitly identified as unverified ideas. The user can edit the same text area and choose **Submit Proposal**.
+
+The pet does not click Submit Proposal, submit an execution task or create a published requirement. Submitting the form starts MAH's normal research/proposal workflow; it is not the same as approving a finished requirement.
+
+## Runtime requirements
+
+- macOS with MAH installed, signed in and the associated project open.
+- macOS Accessibility permission for Opportunity Pet. Without it the card shows a retry instruction; no proposal is submitted.
+- Current MAH English desktop labels. The installed MAH URL parser has no public requirement-draft prefill endpoint; the bundled native adapter navigates visible controls rather than inventing a deep link or modifying MAH's internal storage.
+
+The adapter verifies the selected project and exact text by SHA-256 readback, and checks that Submit Proposal is available before reporting success. A successful app launch alone never means a draft is prepared. A form with different existing text is left intact. Reopening the exact same draft is safe, while edits made in MAH are preserved.
+
+## Verification on 2026-12-18
+
+The real application main process, renderer button and installed MAH were used with an isolated pet profile. Onboarding/search was mocked solely to display a clearly labelled built-in example; no new research was submitted. Clicking Make this happen filled the real MAH form. Computer Use readback showed the complete text, an editable field and an enabled Submit Proposal button. The button was not clicked. The native receipt confirmed the exact draft digest and `submitted: false`; see `verification/mah-requirement-draft-2026-12-18.json`.
+
+Unit checks cover sourced opportunity content, example labels, project isolation, exact-text acknowledgement, permission failures and the no-submission boundary. Existing pet/task navigation checks remain in place. This verification does not claim a new live opportunity was found: the current owner's separate MAH project showed pre-existing data repair and read-timeout notices, so its live search reader was unavailable during this check. Those records and pending deliveries were not repaired, approved or modified by this work.

@@ -5,9 +5,10 @@ const { discardPetGeneration, preparePetCodexHandoff, getPetCodexHandoffStatus, 
 const { createMahIntegration } = require('./mah-integration');
 const { nextWindowOrigin } = require('./window-layout');
 const { launchMahOpportunity, openMahApplication } = require('./mah-launch');
-const { findMahProjectRoot, saveMahOpportunity, submitMahOpportunityTask } = require('./mah-project');
+const { findMahProjectRoot, saveMahOpportunity } = require('./mah-project');
 const { createMahPetCreation } = require('./mah-pet-creation');
 const { openMahTask } = require('./mah-task-navigation');
+const { saveRequirementDraft, openMahRequirement } = require('./mah-requirement');
 const { createMahScoutSetup } = require('./mah-scout-setup');
 const { createMahScout, publicUrl } = require('./mah-scout');
 
@@ -377,8 +378,7 @@ async function handOffOpportunity(payload = {}) {
   const installedPath = installedMahPath();
   const cli = installedPath && path.join(installedPath, 'Contents', 'Resources', 'bin', 'mah');
   let projectRoot = mahProjectRoot;
-  let task;
-  let taskFailed = false;
+
   if (cli && fs.existsSync(cli)) {
     try {
       projectRoot = await prepareMahProject(userDataPath);
@@ -391,13 +391,6 @@ async function handOffOpportunity(payload = {}) {
     }
   }
   const saved = saveMahOpportunity(payload, { projectRoot, userDataPath });
-  if (cli && projectRoot && fs.existsSync(cli)) {
-    try {
-      task = await submitMahOpportunityTask(saved, { cli, projectRoot });
-    } catch {
-      taskFailed = true;
-    }
-  }
   const launch = await launchMahOpportunity(payload, {
     getApplicationInfoForProtocol: async (url) => {
       if (installedPath) return { path: installedPath };
@@ -406,7 +399,11 @@ async function handOffOpportunity(payload = {}) {
     openApplication: (applicationPath) => openMahApplication(applicationPath, shell.openPath),
     openExternal: (url) => shell.openExternal(url, { activate: true })
   }).catch(() => ({ opened: false }));
-  return { ...launch, task, taskFailed, projectSaved: saved.projectSaved };
+  if (launch.target !== 'desktop' || !installedPath || !projectRoot) return { ...launch, requirementPrepared: false, projectSaved: saved.projectSaved };
+  const draft = saveRequirementDraft(payload, { userDataPath, projectRoot });
+  const navigation = await openMahRequirement({ applicationPath: installedPath, projectRoot, ...draft,
+    packaged: app.isPackaged, resourcesPath: process.resourcesPath });
+  return { ...launch, ...navigation, projectSaved: saved.projectSaved };
 }
 
 ipcMain.handle('mah:open-opportunity', async (_event, payload) => {

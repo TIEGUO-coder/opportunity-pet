@@ -28,7 +28,7 @@ MAH runs the scheduled searches; Opportunity Pet brings back the results for you
 | Evidence you can inspect | Read the original request, check when it was reviewed and see the reported demand status, budget evidence and search limitations. |
 | A practical first step | Each sourced card explains why the request may fit, suggests a deliverable and highlights risks to check before proceeding. |
 | Review or keep scouting | Choose your role and interests, inspect a lead, or skip it and leave optional feedback. |
-| A next step in MAH | Choose **Make this happen** to open MAH. Supported macOS setups can submit a separate experiment task and reuse it when you retry. |
+| A next step in MAH | Choose **Make this happen** to open MAH. On macOS, open an editable requirement draft already filled with the opportunity. Review or edit it, then choose Submit Proposal in MAH. |
 | Ready-to-use desktop pet | Start with Iron, the included animated companion. No photos or pet creation are required to begin. |
 | Saved progress | Keep your selected opportunity, preferences and last valid scout results across restarts, with visible offline and cached-result states. |
 | Optional personal pet | Create your own companion inside MAH, then bring the completed pet back to your desktop. |
@@ -76,9 +76,9 @@ The MAH results integration is implemented: the pet reads completed search tasks
 
 ### 5. Review the results and choose your next step
 
-Open **Read original request** to inspect the source. In **Opportunity details**, review the suggested first deliverable, what still needs validation and the risks. Choose **Not this one. Keep scouting.** to move on, or **Make this happen** to continue in MAH.
+Open **Read original request** to inspect the source. In **Opportunity details**, review the suggested first deliverable, what still needs validation and the risks. Choose **Not this one. Keep scouting.** to move on, or **Make this happen** to open **Propose a New Requirement** in MAH with the opportunity already filled in. Review or edit the text, then choose **Submit Proposal** yourself.
 
-If MAH is missing, the button opens its download page. Install it, return to the pet and click again; your selection stays saved. With the supported macOS CLI and a selected MAH project, the pet submits a task with the opportunity and its context. Otherwise, opening MAH keeps the saved opportunity available for retry; an application launch alone does not confirm task creation.
+If MAH is missing, the button opens its download page. Install it, return to the pet and click again; your selection stays saved. With the project open in MAH on macOS, the pet navigates to the requirement form and fills its editable text with the selected opportunity, suggested outcome, source evidence and risks. It does not submit a requirement or start an execution task. Desktop prefill needs Accessibility access for Opportunity Pet in macOS System Settings → Privacy & Security → Accessibility. Existing draft text is preserved if it differs from this opportunity; finish or clear it before retrying. A success message appears only after the filled text has been read back and Submit Proposal is available. [Requirement handoff details →](docs/requirement-handoff.md)
 
 ## Optional: Create Your Own Pet in MAH
 
@@ -134,7 +134,7 @@ Output goes to `release/`. The [desktop build workflow](.github/workflows/build-
 
 Use Opportunity Pet as a starting point for the kinds of work you want to discover: digital products, small software tools, creator services or other opportunities backed by a concrete request. Role and interest selections are included in the actual research prompt. Change them in the pet to update what the daily scout looks for.
 
-The current opportunity flow is **review a card → choose Make this happen → continue in a MAH task**. Personal-pet creation runs in a separate task, so it does not replace the opportunity you selected.
+The current opportunity flow is **review a card → Make this happen → edit the prefilled requirement in MAH → Submit Proposal**. Personal-pet creation runs in a separate task, so it does not replace the opportunity you selected.
 
 For the current workflow and verification status, start with the [current plan](PLAN.md) and [pet-generation pipeline](docs/pet-generation-pipeline.md). Useful extensions include broader platform support, improvements to daily scouting and end-to-end validation of real personal-pet generation.
 
@@ -157,5 +157,5 @@ For code changes, run `npm run check` and include relevant verification results.
 Opportunity Pet is released under the [MIT License](LICENSE). The desktop app has no paid Opportunity Pet backend and requires no Opportunity Pet API key. MAH and its configured agent services have their own account requirements and usage limits.
 
 - **Local desktop state:** Preferences, saved opportunities, cached scout results and imported pet assets are stored locally.
-- **MAH research and tasks:** Starting scouting creates a daily research schedule and one immediate task in your MAH project, using your selected role and interests. Submitting an opportunity sends its context and relevant deliverables to a MAH task. Personal-pet photos are uploaded in MAH and processed by its configured agent and image-generation services.
+- **MAH research and tasks:** Starting scouting creates a daily research schedule and one immediate task in your MAH project, using your selected role and interests. Make this happen fills an editable requirement draft in MAH; the user controls Submit Proposal. Personal-pet photos are uploaded in MAH and processed by its configured agent and image-generation services.
 - **Your decisions:** Opportunity cards are starting points for investigation. The included handoff asks the agent to work within its task; it does not authorize publishing, contacting customers or charging money. Example outcomes are labelled and do not promise revenue.

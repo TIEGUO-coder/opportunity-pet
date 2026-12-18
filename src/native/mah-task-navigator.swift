@@ -1,7 +1,8 @@
 import AppKit
 import ApplicationServices
+import CryptoKit
 
-// Only navigates MAH's visible controls. Never sends messages or edits task state.
+// Navigates visible MAH controls. Requirement mode fills a draft only; never presses Submit.
 func finish(_ reason: String, _ id: String = "") -> Never {
     let result: [String: Any] = ["reason": reason, "taskOpened": !id.isEmpty, "verifiedTaskId": id]
     print(String(data: try! JSONSerialization.data(withJSONObject: result), encoding: .utf8)!)
@@ -50,7 +51,8 @@ func waitUntil(_ seconds: Double, _ condition: () -> Bool) -> Bool {
 }
 func waitUntil(_ condition: () -> Bool) -> Bool { waitUntil(4, condition) }
 let args = Array(CommandLine.arguments.dropFirst())
-guard args.count == 4, UUID(uuidString: args[2]) != nil, args[1].hasPrefix("/"), !args[3].isEmpty else {
+let requirementMode = args.count == 4 && args[2] == "--requirement-draft"
+guard args.count == 4, (requirementMode || UUID(uuidString: args[2]) != nil), args[1].hasPrefix("/"), !args[3].isEmpty else {
     finish("invalid_target")
 }
 guard AXIsProcessTrusted() else { finish("accessibility_required") }
@@ -75,6 +77,47 @@ guard let project = find(projects, { item in
 let projectRole = text(project, kAXRoleAttribute)
 guard let tab = projectRole == kAXRadioButtonRole || projectRole == "AXTab" ? project : children(project).first else { finish("project_tab_unavailable") }
 guard selected(tab) || press(tab) else { finish("navigation_unavailable") }
+if requirementMode {
+    func finishDraft(_ reason: String, _ digest: String = "") -> Never {
+        let result: [String: Any] = ["reason": reason, "requirementPrepared": !digest.isEmpty,
+            "verifiedDraftSHA256": digest, "submitted": false]
+        print(String(data: try! JSONSerialization.data(withJSONObject: result), encoding: .utf8)!)
+        exit(0)
+    }
+    guard args[3].hasPrefix("/"), let draft = try? String(contentsOfFile: args[3], encoding: .utf8),
+          !draft.isEmpty, draft.utf8.count <= 32768 else { finishDraft("invalid_draft") }
+    guard let evolution = find(root, { label($0).hasPrefix("Evolution") && text($0, kAXRoleAttribute) == kAXRadioButtonRole }),
+          selected(evolution) || press(evolution) else { finishDraft("navigation_unavailable") }
+    func form() -> AXUIElement? {
+        find(root, { label($0) == "Propose a New Requirement" && text($0, kAXRoleAttribute) == kAXGroupRole })
+    }
+    func field() -> AXUIElement? {
+        guard let container = form() else { return nil }
+        return find(container, { text($0, kAXRoleAttribute) == kAXTextAreaRole && label($0) == "Describe your need" })
+    }
+    if !waitUntil(3, { field() != nil }) {
+        guard let home = find(root, { label($0) == "Home" && text($0, kAXRoleAttribute) == kAXRadioButtonRole }),
+              selected(home) || press(home),
+              waitUntil({ find(root, { text($0, kAXRoleAttribute) == kAXButtonRole && label($0).hasPrefix("Propose a New Requirement") }) != nil }),
+              let start = find(root, { text($0, kAXRoleAttribute) == kAXButtonRole && label($0).hasPrefix("Propose a New Requirement") }),
+              press(start), waitUntil(15, { field() != nil }) else { finishDraft("requirement_form_unavailable") }
+    }
+    guard selected(tab), let input = field() else { finishDraft("requirement_form_unavailable") }
+    let existing = text(input, kAXValueAttribute)
+    // A retry may focus the same draft; never replace something the user has edited.
+    guard existing.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || existing == draft else { finishDraft("draft_has_text") }
+    guard AXUIElementSetAttributeValue(input, kAXFocusedAttribute as CFString, kCFBooleanTrue) == .success else { finishDraft("draft_not_editable") }
+    if existing != draft {
+        guard AXUIElementSetAttributeValue(input, kAXValueAttribute as CFString, draft as CFString) == .success else { finishDraft("draft_not_editable") }
+    }
+    guard waitUntil({
+        guard selected(tab), let input = field(), text(input, kAXValueAttribute) == draft,
+              let container = form(), let submit = find(container, { text($0, kAXRoleAttribute) == kAXButtonRole && label($0) == "Submit Proposal" }) else { return false }
+        return (attribute(submit, kAXEnabledAttribute) as? NSNumber)?.boolValue == true
+    }) else { finishDraft("draft_not_ready") }
+    let digest = SHA256.hash(data: Data(draft.utf8)).map { String(format: "%02x", $0) }.joined()
+    finishDraft("draft_ready", digest)
+}
 guard waitUntil({ find(root, { label($0).hasPrefix("Workbench") && text($0, kAXRoleAttribute) == kAXRadioButtonRole }) != nil }),
       let workbench = find(root, { label($0).hasPrefix("Workbench") && text($0, kAXRoleAttribute) == kAXRadioButtonRole }), selected(workbench) || press(workbench) else {
     finish("navigation_unavailable")

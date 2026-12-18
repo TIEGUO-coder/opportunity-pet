@@ -1,0 +1,20 @@
+{
+  "verifiedAt": "2026-12-18T06:26:17.734Z",
+  "realMainProcess": true,
+  "realMAH": true,
+  "researchSubmittedByHarness": false,
+  "opportunitySource": "built-in example for draft navigation QA",
+  "requirementSubmitted": false,
+  "result": {
+    "opened": true,
+    "target": "desktop",
+    "url": "mah://account",
+    "contextAttached": false,
+    "roadmapOpened": false,
+    "verifiedDraftSHA256": "c100c1c983e4670f9ee29cdefe0a48ba094df479498540ff9dc6b26dbfe86569",
+    "requirementPrepared": true,
+    "reason": "draft_ready",
+    "submitted": false,
+    "projectSaved": true
+  }
+}

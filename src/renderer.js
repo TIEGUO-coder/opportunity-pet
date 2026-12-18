@@ -78,6 +78,9 @@ const bridge = window.teiguoWindow || {
   advanceCodexHandoff: () => Promise.resolve({ ok: false, error: 'Codex handoff is unavailable.' }),
   openCodexHandoffFolder: () => Promise.resolve({ ok: false, error: 'Codex handoff is unavailable.' }),
   copyCodexInstruction: () => Promise.resolve({ ok: false, error: 'Codex handoff is unavailable.' }),
+  getMahScoutSetup: () => Promise.resolve(null),
+  startMahScout: () => Promise.resolve({ ok: false, message: 'Open the desktop app with MAH to start scouting.' }),
+  toggleMahScout: () => Promise.resolve({ ok: false }),
   getMahScoutResults: () => Promise.resolve({ state: 'unconfigured', connected: false, opportunities: [] }),
   openScoutSource: () => Promise.resolve({ ok: false }),
   getMahStatus: () => Promise.resolve({ connected: false, mode: 'preview', label: 'MAH preview adapter' }),
@@ -1360,7 +1363,7 @@ async function approveCurrentLead() {
   document.getElementById('leadDetails').open = false;
   approveLead.disabled = true;
   approveLead.textContent = 'Make this happen →';
-  document.getElementById('leadStatus').textContent = 'Preparing your next step...';
+  document.getElementById('leadStatus').textContent = 'Opening your requirement draft in MAH…';
   // Keep the current pose, frame, size, and anchor while the external handoff runs.
   clearTimeout(ambientTimer);
   clearTimeout(settleTimer);
@@ -1374,8 +1377,8 @@ async function approveCurrentLead() {
     const launch = await Promise.race([
       bridge.openMahOpportunity(payload),
       new Promise((_, reject) => {
-        // Allow the two bounded CLI calls, local compression, and application launch to finish.
-        handoffTimer = setTimeout(() => reject(new Error('Handoff timed out.')), 90000);
+        // Allow project selection, application launch and verified draft navigation to finish.
+        handoffTimer = setTimeout(() => reject(new Error('Handoff timed out.')), 120000);
       })
     ]);
     if (!isCurrentLead()) return;
@@ -1387,16 +1390,19 @@ async function approveCurrentLead() {
       return;
     }
     leadCard.dataset.approved = 'false';
-    if (launch.taskFailed) {
-      document.getElementById('leadStatus').textContent = 'MAH opened, but the task was not created. Your opportunity is saved; please try again.';
-    } else if (launch.task?.id) {
-      document.getElementById('leadStatus').textContent = 'MAH opened and the task was submitted. Continue it from Work Queue.';
+    if (launch.requirementPrepared) {
+      document.getElementById('leadStatus').textContent = 'Your requirement is filled in MAH. Edit it or click Submit Proposal when ready. Nothing has been submitted.';
+    } else if (launch.target === 'download') {
+      document.getElementById('leadStatus').textContent = 'Install MAH, open this project there, then click Make this happen again. Your opportunity is saved.';
     } else {
-      document.getElementById('leadStatus').textContent = {
-        desktop: 'MAH opened. Your opportunity is saved, but task creation is not confirmed.',
-        web: 'Your workspace is open. Review the opportunity there; task creation is not confirmed.',
-        download: 'Install MAH from the download page, then click “Make this happen” to continue. Your opportunity is saved.'
-      }[launch.target] || 'Your opportunity is saved.';
+      const reasons = {
+        accessibility_required: 'Allow Opportunity Pet in macOS System Settings → Privacy & Security → Accessibility, then retry. No task has been submitted.',
+        project_not_open: 'Open this OpportunityPet project in MAH, then retry. Your opportunity is saved.',
+        draft_has_text: 'MAH already has a draft with text. It was kept. Finish or clear that draft, then retry.',
+        draft_not_ready: 'The draft needs attention in MAH. Review it there before submitting.',
+        unsupported_platform: 'Automatic requirement prefill currently supports macOS.'
+      };
+      document.getElementById('leadStatus').textContent = reasons[launch.reason] || 'MAH opened, but the requirement draft could not be verified. Your opportunity is saved; please retry.';
     }
   } catch (error) {
     if (!isCurrentLead()) return;

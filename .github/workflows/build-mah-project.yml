@@ -63,6 +63,8 @@ jobs:
             3. In MAH choose **Open Project**, select that outer folder and click **Open Iron** in the project sidebar.
             4. Iron and the role/interest card appear on your desktop. Choose your interests and select **Start scouting**, or **Skip and start scouting**.
 
+            Choose **Make this happen** on an opportunity to open an editable, prefilled **Propose a New Requirement** form in MAH. Review or edit it, then choose **Submit Proposal** yourself. macOS Accessibility access is required for desktop prefill. The pet does not submit the proposal for you.
+
             The bundled Mac app supports Apple Silicon and Intel. No terminal, Node.js or npm installation is needed by the user. macOS may require approval to open this community build; it is ad-hoc signed, not notarized.
 
             The pet automatically configures daily searches for 9:00 AM in your local timezone and starts the first search immediately after Start. No manual schedule setup is needed. Research uses your signed-in MAH account and agent access. Pause daily searches from the card; a running search may still finish. Opening the project alone does not start research. Personal-pet creation is optional later through **Change pet → Create my pet in MAH**.
