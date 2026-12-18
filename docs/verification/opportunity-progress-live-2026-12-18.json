@@ -1,0 +1,25 @@
+{
+  "verifiedAt": "2026-12-18T09:30:57.496Z",
+  "realMAHReads": true,
+  "localDraftReceiptIsFixture": true,
+  "maHWrites": false,
+  "commands": [
+    "task list",
+    "evolve requirement list",
+    "evolve config show",
+    "evolve help-case list"
+  ],
+  "result": {
+    "tracked": true,
+    "opportunityId": "read-only-guidance-qa",
+    "projectName": "opportunity-pet-auto-scout-live",
+    "checkedAt": "2026-12-18T09:30:52.560Z",
+    "state": "submission_unconfirmed",
+    "title": "Your draft is ready; submission is not confirmed",
+    "instruction": "Review or submit it in MAH. If you already submitted or edited it, link the actual task or requirement below instead of submitting again.",
+    "where": "Requirements → Propose a New Requirement",
+    "planCount": 0,
+    "candidates": [],
+    "partialRead": false
+  }
+}

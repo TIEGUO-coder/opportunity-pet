@@ -21,3 +21,7 @@ Unit checks cover sourced opportunity content, example labels, project isolation
 ## Published package
 
 `mah-v0.1.6` was published from implementation commit `267be9174f18795aac2f18d60cd7fce6e96ca2d6`. Actions run `50240715728` completed all tests, both-architecture build, ZIP creation, extraction verification and publication successfully. GitHub latest-release readback confirms the named ZIP and checksum assets are uploaded. The ZIP is 533,373,100 bytes; SHA-256 `06bbe75ee175ab53f63e1d2965dfe1bb93f7c4089508bbbc8b4fdcb1c895ed21`.
+
+## Follow-up guidance
+
+After a successful prefill, the pet saves a local progress receipt and reads MAH status for that opportunity. It does not treat prefill as submission. See [opportunity progress](opportunity-progress.md) for identity matching, review/plan/automation conditions and the manual linking fallback after edits.

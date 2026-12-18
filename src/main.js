@@ -9,6 +9,7 @@ const { findMahProjectRoot, saveMahOpportunity } = require('./mah-project');
 const { createMahPetCreation } = require('./mah-pet-creation');
 const { openMahTask } = require('./mah-task-navigation');
 const { saveRequirementDraft, openMahRequirement } = require('./mah-requirement');
+const { createOpportunityProgress } = require('./mah-opportunity-progress');
 const { createMahScoutSetup } = require('./mah-scout-setup');
 const { createMahScout, publicUrl } = require('./mah-scout');
 
@@ -373,7 +374,28 @@ ipcMain.handle('mah:acknowledge-pet-creation', (_event, { jobId } = {}) => {
   return petCreation().acknowledge(jobId);
 });
 
+let opportunityProgressManager;
+function opportunityProgress() {
+  if (!opportunityProgressManager) opportunityProgressManager = createOpportunityProgress({ userDataPath: app.getPath('userData') });
+  return opportunityProgressManager;
+}
+ipcMain.handle('mah:get-opportunity-progress', async (_event, { opportunityId, force = false } = {}) => {
+  try { return await opportunityProgress().refresh({ cli: petCreationCli(), projectRoot: await scoutProject(), opportunityId, force }); }
+  catch { return { tracked: true, state: 'unavailable', title: 'MAH progress is unavailable', instruction: 'Open MAH to inspect the latest state, or refresh later.', where: 'MAH' }; }
+});
+ipcMain.handle('mah:link-opportunity-progress', async (_event, { opportunityId, kind, id } = {}) => {
+  try { return { ok: true, progress: await opportunityProgress().bind({ cli: petCreationCli(), projectRoot: await scoutProject(), opportunityId, kind, id }) }; }
+  catch (error) { return { ok: false, message: error.message }; }
+});
+ipcMain.handle('mah:open-progress', async () => {
+  const installed = installedMahPath();
+  if (!installed) { await shell.openExternal('https://mah.bot/download'); return { ok: false, reason: 'needs_install' }; }
+  try { await openMahApplication(installed, shell.openPath); return { ok: true }; }
+  catch { return { ok: false }; }
+});
+
 async function handOffOpportunity(payload = {}) {
+  const startedAt = Date.now();
   const userDataPath = app.getPath('userData');
   const installedPath = installedMahPath();
   const cli = installedPath && path.join(installedPath, 'Contents', 'Resources', 'bin', 'mah');
@@ -403,6 +425,7 @@ async function handOffOpportunity(payload = {}) {
   const draft = saveRequirementDraft(payload, { userDataPath, projectRoot });
   const navigation = await openMahRequirement({ applicationPath: installedPath, projectRoot, ...draft,
     packaged: app.isPackaged, resourcesPath: process.resourcesPath });
+  if (navigation.requirementPrepared) opportunityProgress().begin({ projectRoot, payload, startedAt });
   return { ...launch, ...navigation, projectSaved: saved.projectSaved };
 }
 

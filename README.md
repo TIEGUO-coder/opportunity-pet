@@ -30,6 +30,7 @@ MAH runs the scheduled searches; Opportunity Pet brings back the results for you
 | Review or keep scouting | Choose your role and interests, inspect a lead, or skip it and leave optional feedback. |
 | A next step in MAH | Choose **Make this happen** to open MAH. On macOS, open an editable requirement draft already filled with the opportunity. Review or edit it, then choose Submit Proposal in MAH. |
 | Ready-to-use desktop pet | Start with Iron, the included animated companion. No photos or pet creation are required to begin. |
+| Next-step guidance | Read real MAH status to know when to review a proposal, inspect plans, handle input or choose how to start work. Approval and Automatic Evolution stay under your control in MAH. |
 | Saved progress | Keep your selected opportunity, preferences and last valid scout results across restarts, with visible offline and cached-result states. |
 | Optional personal pet | Create your own companion inside MAH, then bring the completed pet back to your desktop. |
 
@@ -79,6 +80,8 @@ The MAH results integration is implemented: the pet reads completed search tasks
 Open **Read original request** to inspect the source. In **Opportunity details**, review the suggested first deliverable, what still needs validation and the risks. Choose **Not this one. Keep scouting.** to move on, or **Make this happen** to open **Propose a New Requirement** in MAH with the opportunity already filled in. Review or edit the text, then choose **Submit Proposal** yourself.
 
 If MAH is missing, the button opens its download page. Install it, return to the pet and click again; your selection stays saved. With the project open in MAH on macOS, the pet navigates to the requirement form and fills its editable text with the selected opportunity, suggested outcome, source evidence and risks. It does not submit a requirement or start an execution task. Desktop prefill needs Accessibility access for Opportunity Pet in macOS System Settings → Privacy & Security → Accessibility. Existing draft text is preserved if it differs from this opportunity; finish or clear it before retrying. A success message appears only after the filled text has been read back and Submit Proposal is available. [Requirement handoff details →](docs/requirement-handoff.md)
+
+After handoff, the card shows **Next in MAH**, based on actual task, requirement, plan-delivery and automation readback. It checks every 30 seconds while the card is open; **Refresh progress** checks immediately. A pending review points to Home → Needs Your Help only when that review item is confirmed; otherwise it points to Requirements. Plans and execution guidance appear only after the corresponding state is confirmed. **Open MAH** opens the app; it does not approve, submit or enable automation. If you edited the draft or automatic matching is uncertain, use **Link the MAH record** to choose the actual task or requirement. Daily search settings remain available on the guided card. [Guidance details →](docs/opportunity-progress.md)
 
 ## Optional: Create Your Own Pet in MAH
 

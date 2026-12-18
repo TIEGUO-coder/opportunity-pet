@@ -22,6 +22,7 @@ async function waitFor(expression) {
 
 async function main() {
   await app.whenReady();
+  ipcMain.handle('mah:get-opportunity-progress', () => ({ tracked: false, state: 'not_started' }));
   ipcMain.handle('mah:get-scout-setup', () => null);
   ipcMain.handle('mah:start-scout', () => ({ ok: true }));
   ipcMain.handle('mah:get-scout-results', () => ({ state: 'ready', connected: true, opportunities: require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname, '../src/opportunities.js'), 'utf8'), { window: {} }) }));

@@ -78,6 +78,9 @@ const bridge = window.teiguoWindow || {
   advanceCodexHandoff: () => Promise.resolve({ ok: false, error: 'Codex handoff is unavailable.' }),
   openCodexHandoffFolder: () => Promise.resolve({ ok: false, error: 'Codex handoff is unavailable.' }),
   copyCodexInstruction: () => Promise.resolve({ ok: false, error: 'Codex handoff is unavailable.' }),
+  getOpportunityProgress: () => Promise.resolve({ tracked: false, state: 'not_started' }),
+  linkOpportunityProgress: () => Promise.resolve({ ok: false }),
+  openMahProgress: () => Promise.resolve({ ok: false }),
   getMahScoutSetup: () => Promise.resolve(null),
   startMahScout: () => Promise.resolve({ ok: false, message: 'Open the desktop app with MAH to start scouting.' }),
   toggleMahScout: () => Promise.resolve({ ok: false }),
@@ -100,6 +103,8 @@ let sourceOpportunities = window.OPPORTUNITIES || [];
 let dailyScoutResult = null;
 let dailyScoutBusy = null;
 let dailyScoutRefreshedAt = 0;
+let opportunityProgressResult = null;
+const opportunityProgressRequests = new Map();
 const SCOUT_PREFERENCES_KEY = 'opportunityPet.scoutPreferences';
 const SCOUT_FEEDBACK_KEY = 'opportunityPet.scoutFeedback';
 const PENDING_MAH_KEY = 'opportunityPet.pendingMahOpportunity';
@@ -1018,6 +1023,7 @@ function dailyScoutMessage(result) {
 }
 
 function renderEmptyScout() {
+  resetOpportunityProgress();
   currentLead = null;
   currentLeadIndex = -1;
   leadCard.dataset.emptyScout = 'true';
@@ -1099,13 +1105,15 @@ function nextLead() {
     ? opportunities.findIndex((lead) => lead.id === pendingMahOpportunity()?.opportunity?.id) : -1;
   currentLeadIndex = pendingIndex >= 0 ? pendingIndex : (currentLeadIndex + 1) % opportunities.length;
   currentLead = opportunities[currentLeadIndex];
+  resetOpportunityProgress();
   setLeadText(currentLead);
+  refreshOpportunityProgress();
   reviewPlan.disabled = true;
   skipLead.disabled = false;
   approveLead.disabled = false;
   approveLead.textContent = 'Make this happen →';
   showResult.textContent = 'Preview target outcome';
-  document.getElementById('leadStatus').textContent = 'Waiting for owner approval';
+  document.getElementById('leadStatus').textContent = 'Ready to review';
 }
 
 function loadProjectIndex() {
@@ -1158,7 +1166,7 @@ async function showLeadCard() {
   const pending = currentLead && pendingMahOpportunity()?.opportunity?.id === currentLead.id;
   approveLead.textContent = 'Make this happen →';
   document.getElementById('leadStatus').textContent = pending
-    ? 'Your opportunity is saved. Ready when you are.' : 'Waiting for owner approval';
+    ? 'Your opportunity is saved. Ready when you are.' : 'Ready to review';
   // Finish curling down before the one-minute resting hold begins.
   playActionOnce('sleep', undefined, 'sleep', () => {
     if (document.body.dataset.view !== 'lead') return;
@@ -1355,6 +1363,100 @@ function startWorkflowPolling() {
   }, 2000);
 }
 
+function resetOpportunityProgress() {
+  opportunityProgressResult = null;
+  document.getElementById('opportunityProgress').hidden = true;
+  document.getElementById('progressLinkStatus').textContent = '';
+  document.getElementById('progressLinkDetails').open = false;
+  delete leadCard.dataset.guided;
+  delete leadCard.dataset.showScoutSettings;
+  document.getElementById('progressScoutSettings').textContent = 'Daily search settings';
+  approveLead.hidden = false;
+}
+
+function renderOpportunityProgress(result) {
+  opportunityProgressResult = result;
+  const panel = document.getElementById('opportunityProgress');
+  panel.hidden = !result?.tracked;
+  if (!result?.tracked) { delete leadCard.dataset.guided; approveLead.hidden = false; return; }
+  leadCard.dataset.guided = 'true';
+  approveLead.hidden = result.state !== 'preparation_unconfirmed';
+  document.getElementById('progressTitle').textContent = result.title || 'Checking MAH progress…';
+  document.getElementById('progressInstruction').textContent = result.instruction || '';
+  document.getElementById('progressWhere').textContent = result.where ? `Go to: ${result.where}` : '';
+  document.getElementById('progressContext').textContent = [result.projectName && `Project: ${result.projectName}`,
+    result.requirementTitle && `Requirement: ${result.requirementTitle}`, result.taskTitle && !result.requirementTitle && `Task: ${result.taskTitle}`,
+    result.helpTitle, result.partialRead && 'Some details are unavailable. Check MAH for additional requests.',
+    result.lastConfirmed && `Last confirmed${result.lastConfirmed.checkedAt ? ` ${new Date(result.lastConfirmed.checkedAt).toLocaleString()}` : ''}: ${result.lastConfirmed.title}`].filter(Boolean).join('\n');
+  document.getElementById('progressChecked').textContent = result.checkedAt ? `${result.state === 'unavailable' ? 'Attempted' : 'Checked'} ${new Date(result.checkedAt).toLocaleString()}` : '';
+  document.getElementById('leadStatus').textContent = result.state === 'unavailable' ? 'Latest MAH state not confirmed' : 'Next step in MAH';
+  const select = document.getElementById('progressTarget');
+  const previous = select.value;
+  select.replaceChildren();
+  const placeholder = document.createElement('option');
+  placeholder.value = ''; placeholder.textContent = result.candidates?.length ? 'Choose the record you submitted' : 'No records available; refresh to check again';
+  select.appendChild(placeholder);
+  for (const candidate of result.candidates || []) {
+    const option = document.createElement('option');
+    option.value = `${candidate.kind}:${candidate.id}`;
+    const label = candidate.kind === 'task' ? 'Task' : candidate.handle || 'Requirement';
+    option.textContent = `${label}: ${candidate.title}${candidate.createdAt ? ` · ${new Date(candidate.createdAt).toLocaleString()}` : ''}`;
+    select.appendChild(option);
+  }
+  if ([...select.options].some(option => option.value === previous)) select.value = previous;
+  document.getElementById('linkOpportunityProgress').disabled = !select.value;
+}
+
+async function refreshOpportunityProgress(force = false) {
+  const opportunityId = currentLead?.id;
+  if (!opportunityId || leadCard.dataset.petChoice === 'true') return;
+  if (opportunityProgressRequests.has(opportunityId)) return opportunityProgressRequests.get(opportunityId);
+  const token = workflowRestoreToken;
+  const button = document.getElementById('refreshOpportunityProgress');
+  button.disabled = true;
+  const request = (async () => {
+    let result;
+    try { result = await bridge.getOpportunityProgress({ opportunityId, force }); }
+    catch { result = { tracked: Boolean(opportunityProgressResult?.tracked), state: 'unavailable', title: 'MAH progress is unavailable', instruction: 'Open MAH to inspect the latest state, or refresh later.', where: 'MAH' }; }
+    if (currentLead?.id === opportunityId && workflowRestoreToken === token && leadCard.dataset.petChoice !== 'true') renderOpportunityProgress(result);
+  })();
+  opportunityProgressRequests.set(opportunityId, request);
+  try { await request; }
+  finally { opportunityProgressRequests.delete(opportunityId); if (currentLead?.id === opportunityId) button.disabled = false; }
+}
+
+document.getElementById('progressScoutSettings').addEventListener('click', () => {
+  const open = leadCard.dataset.showScoutSettings !== 'true';
+  leadCard.dataset.showScoutSettings = String(open);
+  document.getElementById('progressScoutSettings').textContent = open ? 'Hide daily search settings' : 'Daily search settings';
+  if (open) document.getElementById('dailyScout').scrollIntoView({ block: 'nearest' });
+});
+document.getElementById('refreshOpportunityProgress').addEventListener('click', () => refreshOpportunityProgress(true));
+document.getElementById('progressTarget').addEventListener('change', event => { document.getElementById('linkOpportunityProgress').disabled = !event.target.value; });
+document.getElementById('openProgressMah').addEventListener('click', async () => {
+  const result = await bridge.openMahProgress().catch(() => ({ ok: false }));
+  if (!result.ok) document.getElementById('progressLinkStatus').textContent = result.reason === 'needs_install' ? 'Install MAH, then return here.' : 'Could not open MAH. Please retry.';
+});
+document.getElementById('linkOpportunityProgress').addEventListener('click', async () => {
+  const opportunityId = currentLead?.id;
+  const token = workflowRestoreToken;
+  const [kind, id] = document.getElementById('progressTarget').value.split(':');
+  if (!opportunityId || !id) return;
+  const button = document.getElementById('linkOpportunityProgress'); button.disabled = true;
+  try {
+    const result = await bridge.linkOpportunityProgress({ opportunityId, kind, id });
+    if (currentLead?.id !== opportunityId || workflowRestoreToken !== token || leadCard.dataset.petChoice === 'true') return;
+    if (!result.ok) throw new Error(result.message || 'Could not link this record. Please refresh and retry.');
+    renderOpportunityProgress(result.progress);
+    document.getElementById('progressLinkStatus').textContent = 'Linked. This only reads status; approval and execution stay in MAH.';
+  } catch (error) { if (currentLead?.id === opportunityId && workflowRestoreToken === token) document.getElementById('progressLinkStatus').textContent = error.message; }
+  finally { button.disabled = false; }
+});
+setInterval(() => {
+  if (currentLead && leadCard.classList.contains('visible') && leadCard.dataset.petChoice !== 'true' &&
+      (opportunityProgressResult?.tracked || pendingMahOpportunity()?.opportunity?.id === currentLead.id)) refreshOpportunityProgress();
+}, 30000);
+
 async function approveCurrentLead() {
   if (!currentLead || approveLead.disabled) return;
   const lead = currentLead;
@@ -1392,6 +1494,10 @@ async function approveCurrentLead() {
     leadCard.dataset.approved = 'false';
     if (launch.requirementPrepared) {
       document.getElementById('leadStatus').textContent = 'Your requirement is filled in MAH. Edit it or click Submit Proposal when ready. Nothing has been submitted.';
+      if (typeof renderOpportunityProgress === 'function') {
+        renderOpportunityProgress({ tracked: true, state: 'submission_unconfirmed', title: 'Your draft is ready in MAH', instruction: 'Review or edit it, then choose Submit Proposal in MAH. If you already submitted, use Refresh progress or link the actual record.', where: 'Requirements → Propose a New Requirement' });
+        refreshOpportunityProgress(true);
+      }
     } else if (launch.target === 'download') {
       document.getElementById('leadStatus').textContent = 'Install MAH, open this project there, then click Make this happen again. Your opportunity is saved.';
     } else {
@@ -1507,6 +1613,7 @@ async function resetPetProfile() {
 async function closePetChoice() {
   petChoice.hidden = true;
   leadCard.dataset.petChoice = 'false';
+  refreshOpportunityProgress();
   document.body.classList.remove('pet-choice-open');
   closeCard.title = 'Hide opportunity';
   closeCard.setAttribute('aria-label', 'Hide opportunity');

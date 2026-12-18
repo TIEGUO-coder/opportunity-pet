@@ -16,6 +16,11 @@ let result = { state: 'ready', connected: true, ...batch };
 let opened;
 let reads = 0;
 let starts = 0;
+let progress = { tracked: false, state: 'not_started' };
+let linkedTarget;
+let progressOpened = 0;
+let deferProgress = false;
+let releaseProgress;
 let submittedPreferences;
 async function waitFor(expression) {
   const until = Date.now() + (live ? 60000 : 20000);
@@ -28,6 +33,9 @@ async function waitFor(expression) {
 (async () => {
   await app.whenReady();
   const reader = createMahScout({ userDataPath: app.getPath('userData') });
+  ipcMain.handle('mah:get-opportunity-progress', () => deferProgress ? new Promise(resolve => { releaseProgress = () => resolve(progress); }) : progress);
+  ipcMain.handle('mah:open-progress', () => { progressOpened++; return { ok: true }; });
+  ipcMain.handle('mah:link-opportunity-progress', (_event, target) => { linkedTarget = target; return { ok: true, progress: { ...progress, state: 'choose_execution', title: 'Review approved plans', instruction: 'Go to Plans, then choose manual execution or Automatic Evolution in MAH.', where: 'Plans → Home' } }; });
   ipcMain.handle('mah:get-scout-setup', () => null);
   ipcMain.handle('mah:start-scout', (_event, preferences) => { submittedPreferences = preferences; starts++; return !live && starts === 1 ? { ok: false, message: 'MAH unavailable. Please retry.' } : { ok: true }; });
   ipcMain.handle('mah:get-scout-results', async () => {
@@ -103,6 +111,36 @@ async function waitFor(expression) {
     assert.match(await js('document.getElementById("dailyScoutStatus").textContent'), /unavailable.*Saved results/);
     assert.equal(await js('currentLead.id'), batch.opportunities[0].id);
     assert.equal(reads > 4, true);
+    progress = { tracked: true, state: 'awaiting_review', title: 'Your proposal is ready to review', instruction: 'Open Home. Near the top, review it in Needs Your Help.', where: 'Home → Needs Your Help', candidates: [{ kind: 'requirement', id: scheduleId, title: '<script>source text</script>' }] };
+    await js('refreshOpportunityProgress(true)');
+    assert.equal(await js("leadCard.dataset.guided"), 'true');
+    assert.equal(await js('approveLead.hidden'), true, 'next-step mode cannot accidentally prefill another draft');
+    assert.equal(await js("getComputedStyle(document.getElementById('dailyScout')).display"), 'none');
+    await js("document.getElementById('progressScoutSettings').click()");
+    assert.equal(await js("getComputedStyle(document.getElementById('dailyScout')).display !== 'none'"), true, 'daily search controls remain accessible');
+    await js("document.getElementById('progressScoutSettings').click()");
+    assert.match(await js("document.getElementById('progressInstruction').textContent"), /Near the top/);
+    assert.equal(await js("document.querySelector('#opportunityProgress script') === null"), true);
+    await js("document.getElementById('openProgressMah').click()");
+    await waitFor('document.getElementById("progressLinkStatus").textContent === ""');
+    assert.equal(progressOpened, 1);
+    await js(`document.getElementById('progressTarget').value = 'requirement:${scheduleId}'; document.getElementById('progressTarget').dispatchEvent(new Event('change')); document.getElementById('linkOpportunityProgress').click()`);
+    await waitFor("document.getElementById('progressLinkStatus').textContent.startsWith('Linked.')");
+    assert.equal(linkedTarget.id, scheduleId);
+    assert.equal(linkedTarget.opportunityId, batch.opportunities[0].id);
+    assert.match(await js("document.getElementById('progressInstruction').textContent"), /choose manual execution/);
+    progress = { tracked: true, state: 'unavailable', title: 'MAH progress is unavailable', instruction: 'Open MAH to inspect the latest state.', lastConfirmed: { title: 'Your proposal was ready', checkedAt: now } };
+    await js('refreshOpportunityProgress(true)');
+    assert.doesNotMatch(await js("document.getElementById('progressInstruction').textContent"), /approve|turn on/);
+    deferProgress = true;
+    await js('void refreshOpportunityProgress(true)');
+    await waitFor('opportunityProgressRequests.size === 1');
+    await js('resetPetProfile()');
+    releaseProgress();
+    await js('Promise.all([...opportunityProgressRequests.values()])');
+    deferProgress = false;
+    assert.equal(await js("leadCard.dataset.petChoice"), 'true');
+    assert.equal(await js("getComputedStyle(document.getElementById('opportunityProgress')).display"), 'none');
     console.log('Scout Electron UI: real card fields, safe text/source action, provenance, open-card preservation, empty/blocked/partial/cache states and pet-choice preservation passed.');
   }
   win.destroy();

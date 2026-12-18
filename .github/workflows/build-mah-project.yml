@@ -63,7 +63,7 @@ jobs:
             3. In MAH choose **Open Project**, select that outer folder and click **Open Iron** in the project sidebar.
             4. Iron and the role/interest card appear on your desktop. Choose your interests and select **Start scouting**, or **Skip and start scouting**.
 
-            Choose **Make this happen** on an opportunity to open an editable, prefilled **Propose a New Requirement** form in MAH. Review or edit it, then choose **Submit Proposal** yourself. macOS Accessibility access is required for desktop prefill. The pet does not submit the proposal for you.
+            Choose **Make this happen** on an opportunity to open an editable, prefilled **Propose a New Requirement** form in MAH. Review or edit it, then choose **Submit Proposal** yourself. macOS Accessibility access is required for desktop prefill. The pet does not submit the proposal for you. Its **Next in MAH** card follows confirmed task, requirement and plan status and tells you where to review or continue. Approvals and Automatic Evolution settings stay in MAH; edited drafts can be linked explicitly from the card.
 
             The bundled Mac app supports Apple Silicon and Intel. No terminal, Node.js or npm installation is needed by the user. macOS may require approval to open this community build; it is ad-hoc signed, not notarized.
 

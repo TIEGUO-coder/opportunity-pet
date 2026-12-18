@@ -1894,3 +1894,17 @@ body:not(.brief-open) .lead-card:not([data-pet-choice="true"]) { max-height: cal
 .daily-scout { margin-top: 24px; }
 .daily-scout .review-action { width: auto; min-height: 22px; padding: 3px 7px; font-size: 9px; background: transparent; color: #506456; border: 1px solid #b7c1b4; }
 #leadSourceStatus:empty { display: none; }
+
+/* Keep the next action visible after an opportunity is handed to MAH. */
+.opportunity-progress { margin: 12px 0; padding: 12px; border: 1px solid #66796c; border-radius: 12px; background: rgba(102,121,108,.08); }
+.opportunity-progress h2 { margin: 5px 0; font-size: 15px; line-height: 1.3; }
+.opportunity-progress .summary { margin: 8px 0; font-size: 11px; }
+.opportunity-progress .lead-match { white-space: pre-line; overflow-wrap: anywhere; }
+.progress-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+#progressLinkDetails { margin-top: 10px; font-size: 10px; line-height: 1.4; }
+#progressLinkDetails p { margin: 8px 0; }
+#progressTarget { box-sizing: border-box; width: 100%; margin: 6px 0; padding: 6px; color: #343b35; background: #fffdf5; border: 1px solid #89958b; border-radius: 6px; }
+.lead-card[data-guided="true"]:not([data-show-scout-settings="true"]) #dailyScout,
+.lead-card[data-guided="true"] #leadMatch,
+.lead-card[data-guided="true"] #leadSummary { display: none; }
+.lead-card[data-pet-choice="true"] .opportunity-progress { display: none; }

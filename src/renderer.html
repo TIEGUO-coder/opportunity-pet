@@ -134,7 +134,28 @@
         <p id="leadSummary" class="summary"></p>
         <button type="button" id="leadSource" class="review-action" hidden>Read original request ↗</button>
         <p id="leadSourceStatus" class="lead-match" role="status"></p>
-        <div id="leadStatus" class="status-pill">Waiting for owner approval</div>
+        <div id="leadStatus" class="status-pill">Ready to review</div>
+        <section id="opportunityProgress" class="opportunity-progress" aria-label="Next step in MAH" hidden>
+          <p class="eyebrow">NEXT IN MAH</p>
+          <h2 id="progressTitle"></h2>
+          <p id="progressInstruction" class="summary" role="status"></p>
+          <p id="progressWhere" class="lead-match"></p>
+          <p id="progressContext" class="lead-match"></p>
+          <p id="progressChecked" class="lead-match"></p>
+          <div class="progress-actions">
+            <button type="button" id="openProgressMah" class="review-action">Open MAH</button>
+            <button type="button" id="refreshOpportunityProgress" class="secondary-action">Refresh progress</button>
+            <button type="button" id="progressScoutSettings" class="secondary-action">Daily search settings</button>
+          </div>
+          <details id="progressLinkDetails">
+            <summary>Already submitted or edited it? Link the MAH record</summary>
+            <p>Choose the actual preparation task or requirement for this opportunity. Linking only reads its status.</p>
+            <label for="progressTarget">MAH task or requirement</label>
+            <select id="progressTarget"><option value="">Refresh to find records</option></select>
+            <button type="button" id="linkOpportunityProgress" class="review-action" disabled>Link selected record</button>
+            <p id="progressLinkStatus" role="status"></p>
+          </details>
+        </section>
 
         <div class="lead-details-slot">
           <details id="leadDetails" class="lead-details">
