@@ -26,6 +26,14 @@ Automatic review blocked one direct retry after an unconfirmed submission. Read-
 
 MAH sign-in and working agent/search access remain prerequisites. This verification does not guarantee paid work, a nonempty search batch or execution at exactly 09:00 while the computer is asleep/offline. The Mac bundle is ad-hoc signed and is not notarized.
 
+## Local packaged artifact
+
+- Version: 0.1.5; source commit: `09398b8a40d89482f9bf2ac206d805b2ed03f4a6`.
+- `npm run dist:dir -- --mac --universal` and `npm run bundle:mah`: passed.
+- Local archive: `/tmp/OpportunityPet-v0.1.5.zip`; SHA-256: `5079e8778527adb0cef624e16fc10b5c7e00debda1ce88e0fda96c0235421569`.
+- Extracted under a path with spaces; `scripts/verify-mah-project.js` passed for both architectures, matching source/app, default Iron, auto-scout module, portable binding, local remote and empty paired coordination.
+- Official `mah project validate` passed, diagnostics empty and recovery none. MAH reports the expected data-format upgrade pending (14 → 15), performed by its current runtime when opening the project.
+
 ## GitHub publication
 
 - Main implementation commit: `09398b8a40d89482f9bf2ac206d805b2ed03f4a6`; tag `mah-v0.1.5`.
