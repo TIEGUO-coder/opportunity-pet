@@ -25,3 +25,12 @@ Automatic review blocked one direct retry after an unconfirmed submission. Read-
 ## Limits
 
 MAH sign-in and working agent/search access remain prerequisites. This verification does not guarantee paid work, a nonempty search batch or execution at exactly 09:00 while the computer is asleep/offline. The Mac bundle is ad-hoc signed and is not notarized.
+
+## GitHub publication
+
+- Main implementation commit: `09398b8a40d89482f9bf2ac206d805b2ed03f4a6`; tag `mah-v0.1.5`.
+- Actions run `50202463018`: package and publish jobs both succeeded, including all checks and extraction verification.
+- Latest release readback confirms `mah-v0.1.5`, with `OpportunityPet.zip` (533,337,296 bytes) and its checksum asset uploaded.
+- Published archive SHA-256: `6c12eba62dbe812141199d285b8938feb3ec7d7a065702e85d70ae6db8bd40ed`; the public checksum file matches the GitHub asset digest.
+- `https://github.com/TIEGUO-coder/opportunity-pet/releases/latest/download/OpportunityPet.zip` returned HTTP 200 after publication.
+- The real first-search task remained running at the final readback. Its daily schedule was confirmed paused in the isolated test project; this does not pause searches created by real users in their own projects.
