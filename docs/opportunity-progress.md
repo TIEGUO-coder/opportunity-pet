@@ -33,3 +33,12 @@ The reader calls only official read interfaces: task list/show, requirement list
 `test-opportunity-progress.js` checks identity, pending-review cases, absent plans, manual/automatic settings, actual execution states, blocked/delivered/no-plan paths, reuse, explicit linking, restart, offline readback and the read-only command boundary. Electron tests check the displayed next step, source-text safety, linking controls, search settings, unavailable-state wording and stale asynchronous responses during pet-choice navigation.
 
 A real read-only check against an isolated MAH project confirmed the response shapes for all four read interfaces and correctly reported submission unconfirmed for a local test draft receipt. That receipt was a fixture; no requirement, approval or implementation was created for the check. See `verification/opportunity-progress-live-2026-12-18.json`. The review/approval/plan transitions were verified with fixtures, not by making human decisions in a real project.
+
+## Package and publication verification — 2026-12-21
+
+- Implementation commit: `f493b5463fda862e632207a0f413855597617507`; release tag: `mah-v0.1.7`.
+- Actions run `50267876066` completed package and publish successfully, including all checks, the universal Mac build and extraction verification.
+- Local universal project ZIP and extracted app passed the portable-project verifier. The extracted app contains the guidance panel, IPC bridge and read-only progress reader. Local ZIP SHA-256: `03050f65a5ddccd52bd2c6a871018983727a8353163fe1cf32d6d04801f46a65`.
+- GitHub latest-release readback on 2026-12-21 confirmed `mah-v0.1.7`, with both ZIP/checksum assets uploaded. The public ZIP is 533,409,318 bytes; SHA-256: `37f27000b90aa6173ddcd64fe197d0820463f5c78b3a81f0bd5b54d8a814370f`. The public checksum file matches the asset digest.
+- The latest-download URL returned HTTP 200. This completes the final public-download check previously blocked by automatic approval review's usage limit; that earlier check had not executed.
+- `node scripts/test-opportunity-progress.js` passed again on 2026-12-21. Actual human approvals and execution were not performed for verification; lifecycle transitions remain fixture-tested and MAH reads were separately verified live as described above.
