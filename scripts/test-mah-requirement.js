@@ -18,17 +18,18 @@ const payload = { opportunity: { id: 'real-request', title: 'A public design req
     assert.notEqual(saveRequirementDraft(payload, { userDataPath: directory, projectRoot: '/other project' }).draftPath, draft.draftPath);
     assert.match(requirementDraft({ opportunity: { id: 'example', title: 'Example' } }), /example idea, not a verified public request/);
     const options = { applicationPath: '/Applications/MAH.app', projectRoot: '/project with spaces', ...draft, packaged: true, resourcesPath: '/app/Resources', platform: 'darwin' };
-    const result = await openMahRequirement(options, async (file, args) => {
-      assert.equal(file, '/app/Resources/MahTaskNavigator');
-      assert.deepEqual(args, [options.applicationPath, options.projectRoot, '--requirement-draft', draft.draftPath]);
-      return { stdout: JSON.stringify({ requirementPrepared: true, verifiedDraftSHA256: draft.digest, submitted: false }) };
-    });
+    const result = await openMahRequirement({ ...options, nativePrepare: async (applicationPath, projectRoot, actualContent) => {
+      assert.equal(applicationPath, options.applicationPath);
+      assert.equal(projectRoot, options.projectRoot);
+      assert.equal(actualContent, content);
+      return { requirementPrepared: true, verifiedDraftSHA256: draft.digest, submitted: false };
+    } });
     assert.equal(result.requirementPrepared, true);
     for (const output of [{ requirementPrepared: true, verifiedDraftSHA256: 'wrong', submitted: false }, { requirementPrepared: true, verifiedDraftSHA256: draft.digest, submitted: true }, { requirementPrepared: false, reason: 'draft_has_text' }, { requirementPrepared: false, reason: 'accessibility_required' }]) {
-      assert.equal((await openMahRequirement(options, async () => ({ stdout: JSON.stringify(output) }))).requirementPrepared, false);
+      assert.equal((await openMahRequirement({ ...options, nativePrepare: async () => output })).requirementPrepared, false);
     }
-    assert.equal((await openMahRequirement({ ...options, platform: 'win32' }, () => assert.fail('must not run'))).reason, 'unsupported_platform');
-    assert.equal((await openMahRequirement({ ...options, draftPath: 'relative' }, () => assert.fail('must not run'))).reason, 'invalid_target');
+    assert.equal((await openMahRequirement({ ...options, platform: 'win32', nativePrepare: () => assert.fail('must not run') })).reason, 'unsupported_platform');
+    assert.equal((await openMahRequirement({ ...options, draftPath: 'relative', nativePrepare: () => assert.fail('must not run') })).reason, 'invalid_target');
     const main = fs.readFileSync(path.join(__dirname, '../src/main.js'), 'utf8');
     const handler = main.split('async function handOffOpportunity')[1].split("ipcMain.handle('mah:open-opportunity'")[0];
     assert.doesNotMatch(handler, /submitMahOpportunityTask|task.*submit|requirement.*publish/);

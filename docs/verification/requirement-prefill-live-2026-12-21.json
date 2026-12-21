@@ -1,0 +1,16 @@
+{
+  "verifiedAt": "2026-12-21T06:14:01.338001+00:00",
+  "method": "CUA click in actual packaged Opportunity Pet, followed by MAH accessibility readback and screenshot",
+  "opportunity": "Remote Code Review and Evaluation",
+  "bridge": "in-process Node-API",
+  "observed": {
+    "englishDraftVisible": true,
+    "editable": true,
+    "submitProposalEnabled": true,
+    "activeRequirements": 0,
+    "cardTitle": "Your draft is ready in MAH"
+  },
+  "submitted": false,
+  "approvalPerformed": false,
+  "automaticEvolutionChanged": false
+}

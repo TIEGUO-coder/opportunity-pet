@@ -73,6 +73,10 @@
         {
           "from": "work/native/${arch}/MahTaskNavigator",
           "to": "MahTaskNavigator"
+        },
+        {
+          "from": "work/native/${arch}/MahRequirementBridge.node",
+          "to": "MahRequirementBridge.node"
         }
       ],
       "category": "public.app-category.productivity",

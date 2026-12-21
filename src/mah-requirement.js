@@ -1,8 +1,6 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const { promisify } = require('node:util');
-const execFile = promisify(require('node:child_process').execFile);
 const { compactHandoff } = require('./mah-launch');
 const { SCOUT_PREFERENCES } = require('./scout-preferences');
 
@@ -39,15 +37,20 @@ function saveRequirementDraft(payload, { userDataPath, projectRoot }) {
 }
 
 async function openMahRequirement({ applicationPath, projectRoot, draftPath, digest,
-  packaged = false, resourcesPath, platform = process.platform }, run = execFile) {
+  packaged = false, resourcesPath, platform = process.platform, nativePrepare }) {
   if (![applicationPath, projectRoot, draftPath].every(value => typeof value === 'string' && path.isAbsolute(value)) || !/^[a-f0-9]{64}$/.test(digest || '')) {
     return { requirementPrepared: false, reason: 'invalid_target' };
   }
   if (platform !== 'darwin') return { requirementPrepared: false, reason: 'unsupported_platform' };
   try {
-    const helper = packaged ? path.join(resourcesPath, 'MahTaskNavigator') : await require('../scripts/build-mah-task-navigator').build();
-    const { stdout } = await run(helper, [applicationPath, projectRoot, '--requirement-draft', draftPath], { timeout: 90000, maxBuffer: 4096 });
-    const result = JSON.parse(stdout);
+    if (!nativePrepare) {
+      const bridgePath = packaged ? path.join(resourcesPath, 'MahRequirementBridge.node')
+        : await require('../scripts/build-mah-task-navigator').buildBridge();
+      if (!bridgePath || !fs.existsSync(bridgePath)) return { requirementPrepared: false, reason: 'native_bridge_unavailable' };
+      nativePrepare = require(bridgePath).prepare;
+    }
+    const content = fs.readFileSync(draftPath, 'utf8');
+    const result = await nativePrepare(applicationPath, projectRoot, content);
     if (result.requirementPrepared === true && result.verifiedDraftSHA256 === digest && result.submitted === false) return result;
     return { requirementPrepared: false, reason: result.requirementPrepared ? 'draft_mismatch' : result.reason || 'navigation_unavailable' };
   } catch { return { requirementPrepared: false, reason: 'navigation_unavailable' }; }

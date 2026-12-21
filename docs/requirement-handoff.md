@@ -8,7 +8,7 @@ The pet does not click Submit Proposal, submit an execution task or create a pub
 
 - macOS with MAH installed, signed in and the associated project open.
 - macOS Accessibility permission for Opportunity Pet. Without it the card shows a retry instruction; no proposal is submitted.
-- Current MAH English desktop labels. The installed MAH URL parser has no public requirement-draft prefill endpoint; the bundled native adapter navigates visible controls rather than inventing a deep link or modifying MAH's internal storage.
+- Current MAH English desktop labels. The installed MAH URL parser has no public requirement-draft prefill endpoint; the bundled Node-API adapter runs inside the authorized Opportunity Pet process and navigates visible controls rather than inventing a deep link or modifying MAH's internal storage.
 
 The adapter verifies the selected project and exact text by SHA-256 readback, and checks that Submit Proposal is available before reporting success. A successful app launch alone never means a draft is prepared. A form with different existing text is left intact. Reopening the exact same draft is safe, while edits made in MAH are preserved.
 
@@ -25,3 +25,11 @@ Unit checks cover sourced opportunity content, example labels, project isolation
 ## Follow-up guidance
 
 After a successful prefill, the pet saves a local progress receipt and reads MAH status for that opportunity. It does not treat prefill as submission. See [opportunity progress](opportunity-progress.md) for identity matching, review/plan/automation conditions and the manual linking fallback after edits.
+
+## Live prefill verification — December 21, 2026
+
+The earlier separate helper reported missing Accessibility permission even with Opportunity Pet enabled in macOS settings. Requirement prefill now uses a native Node-API bridge inside Opportunity Pet, so it uses the app’s existing authorization. Retries do not reopen authorization prompts. The task navigator remains separate.
+
+In the running desktop app, clicking **Make this happen** for **Remote Code Review and Evaluation** populated the selected MAH project's editable requirement field in English. Readback confirmed the opportunity, desired outcome, original source, budget translation, risks and English output instructions. **Submit Proposal** was enabled and the Requirements list still showed **Active 0**. Submit was not clicked; no approval or Automatic Evolution setting was changed.
+
+The bridge verifies the selected project, preserves a different existing draft, and checks exact text and the enabled submit button again after a render delay before acknowledging success. Build hooks compile and package the native module for each Mac architecture.

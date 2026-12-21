@@ -14,9 +14,25 @@ async function build(arch = process.arch) {
   }
   return target;
 }
+async function buildBridge(arch = process.arch) {
+  if (process.platform !== 'darwin') return null;
+  if (!['arm64', 'x64'].includes(arch)) throw new Error('Unsupported Mac architecture');
+  const source = path.join(__dirname, '../src/native/mah-requirement-bridge.mm');
+  const target = path.join(__dirname, '../work/native', arch, 'MahRequirementBridge.node');
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  await execFile('/usr/bin/clang++', ['-std=c++17', '-fobjc-arc', '-O1', '-bundle', '-undefined', 'dynamic_lookup',
+    '-target', `${arch === 'x64' ? 'x86_64' : arch}-apple-macos11.0`, '-framework', 'Cocoa', '-framework', 'ApplicationServices',
+    '-I', path.join(__dirname, '../src/native/node-api'), source, '-o', target], { timeout: 180000 });
+  return target;
+}
 // electron-builder hook: compile for the package's architecture, not the build host.
 module.exports = async context => {
-  if (context.electronPlatformName === 'darwin') await build(require('builder-util').Arch[context.arch]);
+  if (context.electronPlatformName === 'darwin') {
+    const arch = require('builder-util').Arch[context.arch];
+    await build(arch);
+    await buildBridge(arch);
+  }
 };
 module.exports.build = build;
+module.exports.buildBridge = buildBridge;
 if (require.main === module) build().then(file => console.log(file || 'Mac navigation helper skipped.')).catch(error => { console.error(error.message); process.exitCode = 1; });
