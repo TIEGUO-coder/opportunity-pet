@@ -8,7 +8,7 @@ An open-source desktop pet for discovering opportunities: find public requests t
 
 [Download MAH](https://mah.bot/download) · [Download OpportunityPet.zip](https://github.com/TIEGUO-coder/opportunity-pet/releases/latest/download/OpportunityPet.zip) · [Get Started](#get-started) · [Features](#features) · [Customize & Extend](#customize--extend) · [Contributing](#contributing) · [License & Privacy](#license--privacy)
 
-> **MAH is required for the full opportunity-scouting workflow.** [Download and install MAH](https://mah.bot/download) before using live research, agent tasks or personal-pet creation. Open the ready-to-use project in MAH, launch Iron and choose your interests. The pet configures daily scouting and starts your first search automatically. The pet can display local examples without MAH, but those examples are not live searches. [Get started →](#get-started)
+> **MAH is required for the full opportunity-scouting workflow.** [Download and install MAH](https://mah.bot/download) before using live research, agent tasks or personal-pet creation. Open the ready-to-use project in MAH, launch Iron and choose your interests. The pet configures daily scouting and starts your first search automatically. The pet can pick from the included opportunity library without waiting for MAH research; library picks retain their collection dates. [Get started →](#get-started)
 
 > **Open the ready-to-use MAH project.** Install MAH, download and extract **OpportunityPet.zip**, choose **Open Project** in MAH and select the outer **OpportunityPet** folder. Click **Open Iron** in the project sidebar to see Iron and the interest card. The Mac project pack includes the desktop runtime for Apple Silicon and Intel; no terminal, Node.js or npm installation is needed. The automatic GitHub source ZIP and old `v0.1.2` installers are different downloads.
 
@@ -42,7 +42,7 @@ Choose your role and interests, then select **Start scouting**. The pet starts o
 
 [Download MAH](https://mah.bot/download), install it and complete its account setup. Use MAH for scheduled opportunity research, personal-pet creation and agent tasks.
 
-MAH is the required runtime for live research and agent work. Install it, complete its account setup and configure the agent access needed by your tasks. The pet alone can display local example ideas; it cannot perform new research without MAH and its agent access. You do not need to create a search schedule yourself.
+MAH is the required runtime for live research and agent work. Install it, complete its account setup and configure the agent access needed by your tasks. The pet alone can display the included opportunity library; it cannot perform new research without MAH and its agent access. You do not need to create a search schedule yourself.
 
 ### 2. Download the MAH project pack
 
@@ -60,7 +60,7 @@ On first launch, start with Iron. Choose your role and interests, or select **Sk
 
 Select **Start scouting** after choosing your role and interests, or **Skip and start scouting** for open exploration. Opportunity Pet automatically creates your MAH daily scout, starts the first search immediately and searches again at **9:00 AM in your local timezone**. No manual prompt, schedule or project connection is needed in the ready-to-use project pack. MAH must be signed in with working research agent access; searches use that access.
 
-The first search takes time. Iron shows search progress, then turns completed MAH results into cards. **Refresh results** reads progress and existing results without starting another search. While searching, the pet checks progress every 15 seconds; otherwise it checks every five minutes. **Pause daily searches** stops future scheduled searches, while an already-running search may still finish. Changing interests and selecting Start updates the same daily scout and searches for the new interests. Retrying the current selection reuses its first search instead of creating duplicates. [Search details →](docs/daily-scout.md)
+Iron first picks a sourced opportunity from the bundled opportunity library, using your interests, and brings it back with a scout animation. You do not wait for a new web search. Daily MAH research updates the library in the background. Collection dates remain visible; check whether an older request is still available. **Refresh results** reads progress and existing results without starting another search. While searching, the pet checks progress every 15 seconds; otherwise it checks every five minutes. **Pause daily searches** stops future scheduled searches, while an already-running search may still finish. Changing interests and selecting Start updates the same daily scout and searches for the new interests. Retrying the current selection reuses its first search instead of creating duplicates. [Search details →](docs/daily-scout.md)
 
 ### What appears on your desktop?
 
@@ -68,12 +68,12 @@ Downloading only saves files. After you open the project in MAH and click **Open
 
 | Connection state | Card contents |
 | --- | --- |
-| First search running | Search progress while MAH checks public requests matching your role and interests. No invented opportunity or built-in example is substituted. |
+| First search running | A matching opportunity from the daily-collected library, with its original collection date. New research runs in the background. |
 | Connected, with qualifying results | A public request returned by your MAH task, with its title, fit rationale, source link, check time, status, suggested deliverable, budget evidence and risks. |
 | Connected, with no qualifying results | **No new leads to review**, plus the run's coverage and limitations. |
 | Search blocked or results unavailable | Search notes or an unavailable state; any retained results are identified as saved/cached data. |
 
-The MAH results integration is implemented: the pet reads completed search tasks and turns their opportunities into sourced cards. Your own MAH project, historical results and per-user cache are not bundled with the download. Selecting Start creates the user’s own schedule and first search through the official MAH CLI. Opening the downloaded project alone does not start research.
+The MAH results integration is implemented: the pet reads completed search tasks and turns their opportunities into sourced cards. The download includes a curated library of public requests collected by earlier daily searches. Private MAH projects and per-user caches are not bundled. Selecting Start creates the user’s own schedule and first search through the official MAH CLI. Opening the downloaded project alone does not start research.
 
 ### 5. Review the results and choose your next step
 

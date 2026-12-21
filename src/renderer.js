@@ -679,11 +679,11 @@ function animateWhileCursorMoves() {
 function setLeadText(lead) {
   const petName = petProfile?.name || 'Your pet';
   leadCard.dataset.emptyScout = 'false';
-  document.getElementById('leadNotice').textContent = lead.provenance ? 'I found a public request to review.' : 'An example idea to explore.';
+  document.getElementById('leadNotice').textContent = lead.provenance ? 'I picked an opportunity for you.' : 'An example idea to explore.';
   document.getElementById('leadSource').hidden = !lead.provenance;
   document.getElementById('leadSourceStatus').textContent = '';
   showResult.hidden = Boolean(lead.provenance);
-  document.getElementById('cardEyebrow').textContent = lead.provenance ? 'VERIFIED PUBLIC DEMAND' : `${petName.toUpperCase()} · EXAMPLE IDEA`;
+  document.getElementById('cardEyebrow').textContent = lead.provenance ? 'FROM YOUR OPPORTUNITY LIBRARY' : `${petName.toUpperCase()} · EXAMPLE IDEA`;
   document.getElementById('leadTitle').textContent = lead.title;
   document.getElementById('leadMatch').textContent = lead.provenance
     ? `Checked ${new Date(lead.provenance.checkedAt).toLocaleString()} · ${lead.provenance.status}`
@@ -933,6 +933,28 @@ async function finishPreferenceSetup(preferences) {
   startAnimation('walk', undefined, true);
   document.getElementById('preferenceHint').textContent = 'Setting up your first search and daily scouting in MAH…';
   try {
+    const library = await bridge.getMahScoutResults({ libraryOnly: true });
+    if (library?.fromLibrary && library.opportunities?.length) {
+      scoutSetupReady = true;
+      scoutPreferences = preferences;
+      localStorage.setItem(SCOUT_PREFERENCES_KEY, JSON.stringify(preferences));
+      dailyScoutResult = library;
+      sourceOpportunities = library.opportunities;
+      opportunities = preferenceApi.rankOpportunities(sourceOpportunities, preferences, scoutFeedback);
+      currentLead = null;
+      currentLeadIndex = -1;
+      dailyScoutRefreshedAt = Date.now();
+      document.getElementById('dailyScoutStatus').textContent = dailyScoutMessage(library);
+      hidePreferencePanel();
+      void bridge.startMahScout(preferences).then(result => {
+        if (!result?.ok) throw new Error(result?.message || 'Please retry daily scouting in MAH.');
+        return refreshDailyScout();
+      }).catch(error => {
+        document.getElementById('dailyScoutStatus').textContent = `Your opportunity library is ready. Background scouting needs attention: ${error.message}`;
+      });
+      await scoutForLead();
+      return;
+    }
     const result = await bridge.startMahScout(preferences);
     if (!result?.ok) throw new Error(result?.message || 'MAH could not start scouting. Please retry.');
     scoutSetupReady = true;
@@ -1009,6 +1031,7 @@ function applyPetProfile(resumeGeneration = false) {
 function dailyScoutMessage(result) {
   if (!result) return 'Checking daily scout…';
   const labels = {
+    library: 'Picked from the opportunity library. Daily scouting keeps it updated.',
     unconfigured: 'Connect your MAH project to read daily scout results.',
     'no-schedule': 'No daily scout schedule found in this project.',
     ambiguous: 'More than one daily scout schedule found. Connect daily scout to choose one.',
@@ -1016,7 +1039,7 @@ function dailyScoutMessage(result) {
     unavailable: 'Daily scout unavailable. Refresh to try again.',
     'invalid-result': 'The latest scout result could not be read. Refresh to try again.',
     waiting: 'Your first search is being prepared in MAH.',
-    running: 'Daily scout is running. Results will update when it finishes.',
+    running: 'Daily scouting is updating the library in the background.',
     failed: 'The latest daily scout run did not complete.'
   };
   const checked = result.checkedAt ? new Date(result.checkedAt).toLocaleString() : '';
@@ -1046,14 +1069,14 @@ function renderEmptyScout() {
   hideSkipFeedback();
 }
 
-async function refreshDailyScout(connect = false, force = true) {
+async function refreshDailyScout(connect = false, force = true, libraryOnly = false) {
   if (dailyScoutBusy) return dailyScoutBusy;
   if (!force && Date.now() - dailyScoutRefreshedAt < 5 * 60 * 1000) return;
   const button = document.getElementById('refreshDailyScout');
   button.disabled = true;
   dailyScoutBusy = (async () => {
     try {
-      dailyScoutResult = await bridge.getMahScoutResults({ connect });
+      dailyScoutResult = await bridge.getMahScoutResults({ connect, libraryOnly });
     } catch {
       dailyScoutResult = { ...(dailyScoutResult || {}), state: 'unavailable', cached: true };
     }
@@ -1202,7 +1225,8 @@ async function scoutForLead() {
     setPetMotion('pacing');
     startAnimation('walk', undefined, true);
     await bridge.setMode('scout');
-    await refreshDailyScout(false, false);
+    if (!sourceOpportunities.length) await refreshDailyScout(false, true, true);
+    else void refreshDailyScout(false, false);
     // Walking is a loop, so this is an intentional scouting dwell—not a guessed action duration.
     await wait(2500);
     if (runToken !== scoutingRunToken || !canBeginScouting()) return false;
@@ -2285,7 +2309,7 @@ bridge.getMahScoutSetup().catch(() => null).then(setup => {
   applyPetProfile();
 });
 checkMahPetCreation();
-refreshDailyScout();
+refreshDailyScout(false, true, true).then(() => refreshDailyScout());
 setInterval(() => {
   if (['running', 'waiting'].includes(dailyScoutResult?.state)) refreshDailyScout();
   else refreshDailyScout(false, false);

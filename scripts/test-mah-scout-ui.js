@@ -144,6 +144,19 @@ async function waitFor(expression) {
     deferProgress = false;
     assert.equal(await js("leadCard.dataset.petChoice"), 'true');
     assert.equal(await js("getComputedStyle(document.getElementById('opportunityProgress')).display"), 'none');
+    await js('closePetChoice()');
+    result = { state: 'library', connected: true, fromLibrary: true, opportunities: batch.opportunities };
+    await js('refreshDailyScout()');
+    await js('showPreferenceSetup()');
+    await js("document.querySelector('[data-role-id=designer]').click(); document.querySelector('[data-interest-id=services]').click()");
+    const startCount = starts;
+    ipcMain.removeHandler('mah:start-scout');
+    ipcMain.handle('mah:start-scout', () => { starts++; return new Promise(() => {}); });
+    await js('void finishPreferenceSetup({role:"designer", interests:["services"]})');
+    await waitFor("document.body.dataset.view === 'lead'");
+    assert.equal(starts, startCount + 1);
+    assert.equal(await js('currentLead.id'), batch.opportunities[0].id, 'library card appears even while MAH setup has not returned');
+    assert.match(await js('document.getElementById("cardEyebrow").textContent'), /LIBRARY/);
     console.log('Scout Electron UI: real card fields, safe text/source action, provenance, open-card preservation, empty/blocked/partial/cache states and pet-choice preservation passed.');
   }
   win.destroy();

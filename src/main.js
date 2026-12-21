@@ -282,8 +282,8 @@ ipcMain.handle('mah:toggle-scout', async (_event, paused) => {
   } catch (error) { return { ok: false, message: error.message }; }
 });
 let dailyScout;
-ipcMain.handle('mah:get-scout-results', async (_event, { connect = false } = {}) => {
-  if (!dailyScout) dailyScout = createMahScout({ userDataPath: app.getPath('userData') });
+ipcMain.handle('mah:get-scout-results', async (_event, { connect = false, libraryOnly = false } = {}) => {
+  if (!dailyScout) dailyScout = createMahScout({ userDataPath: app.getPath('userData'), libraryPath: path.join(__dirname, '../assets/opportunity-library.json') });
   let projectRoot = '';
   try {
     projectRoot = await chooseMahProject(app.getPath('userData'));
@@ -301,10 +301,18 @@ ipcMain.handle('mah:get-scout-results', async (_event, { connect = false } = {})
     });
     return schedules[response]?.scheduled_task_id || '';
   } : undefined;
+  const library = dailyScout.library(projectRoot);
+  if (libraryOnly) return library;
   const setup = scoutSetup().current(projectRoot);
   const result = await dailyScout.refresh({ cli: petCreationCli(), projectRoot, selectSchedule,
     ...(!connect && setup ? { scheduleId: setup.scheduleId, initialTaskId: setup.initialTaskId, initialTaskSince: setup.initialTaskSince } : {}) });
-  return { ...result, managed: Boolean(setup?.configured) };
+  const collected = dailyScout.library(projectRoot);
+  const leads = new Map();
+  for (const lead of [...(result.opportunities || []), ...collected.opportunities]) {
+    if (!leads.has(lead.id)) leads.set(lead.id, lead);
+  }
+  return { ...result, connected: result.connected || leads.size > 0, opportunities: [...leads.values()],
+    fromLibrary: collected.opportunities.length > 0, managed: Boolean(setup?.configured) };
 });
 ipcMain.handle('mah:open-scout-source', async (_event, url) => {
   try { await shell.openExternal(publicUrl(url)); return { ok: true }; }

@@ -35,6 +35,15 @@ const run = async (_cli, args) => {
     assert.equal(batch.opportunities.length, 1, 'V2EX mirrors and fragments deduplicate');
     assert.equal(batch.cached, false);
     const lead = batch.opportunities[0];
+    const libraryPath = path.join(root, 'library.json');
+    fs.writeFileSync(libraryPath, JSON.stringify({ version: 1, batches: [{ taskId, scheduleId, document }] }));
+    const libraryReader = createMahScout({ userDataPath: root, libraryPath, now: () => now,
+      run: async () => { throw new Error('MAH unavailable'); } });
+    const library = libraryReader.library('/new-user/project');
+    assert.equal(library.fromLibrary, true);
+    assert.equal(library.opportunities.length, 1, 'bundled daily results are available before any live search');
+    assert.equal(library.opportunities[0].provenance.checkedAt, candidate.checked_at, 'library retains collection time');
+    assert.equal(library.opportunities[0].id, lead.id, 'library deduplicates source mirrors');
     const handoff = compactHandoff({ opportunity: { ...lead, smallestExperiment: lead.v1 } });
     assert.equal(handoff.opportunity.provenance.sourceUrl, 'https://www.v2ex.com/t/123');
     assert.match(handoff.opportunity.provenance.budgetEvidence, /\$100/);

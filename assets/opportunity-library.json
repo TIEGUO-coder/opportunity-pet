@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "language": "en",
+  "batches": [
+    {
+      "taskId": "77949718-a2d7-4874-bd23-6b249e34d2ed",
+      "scheduleId": "42554f5c-bd45-467d-b0b3-39a24acc5e78",
+      "document": {
+        "checked_at": "2026-12-15T02:02:42Z",
+        "search_status": "partial",
+        "sources_checked": [],
+        "limitations": [
+          "Historical daily-search results. Public source access and coverage were limited; recheck current availability, scope and payment before proceeding."
+        ],
+        "opportunities": [
+          {
+            "source_url": "https://www.v2ex.com/t/1261128",
+            "title": "Corporate Website Design",
+            "published_at": "unknown",
+            "checked_at": "2026-12-15T02:02:42Z",
+            "status": "open",
+            "budget_evidence": "English translation: Payment follows final client approval. The budget is limited; no amount is disclosed.",
+            "fit_rationale": "The page count and existing draft give an independent designer a clear starting scope for estimating pages, components and effort.",
+            "suggested_deliverable": "Editable high-fidelity designs for seven pages, shared components and a style guide. Confirm mobile layouts and frontend implementation as separate scopes.",
+            "risks": [
+              "Payment depends on final client approval; review timelines and revision rounds are not disclosed.",
+              "Separate mobile designs or frontend development would increase the scope."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "taskId": "3ac81cbd-84be-4529-9be1-b87ec9ef3090",
+      "scheduleId": "42554f5c-bd45-467d-b0b3-39a24acc5e78",
+      "document": {
+        "checked_at": "2026-12-13T01:19:30Z",
+        "search_status": "partial",
+        "sources_checked": [],
+        "limitations": [
+          "Historical daily-search results. Public source access and coverage were limited; recheck current availability, scope and payment before proceeding."
+        ],
+        "opportunities": [
+          {
+            "source_url": "https://www.v2ex.com/t/1262177",
+            "title": "Remote Code Review and Evaluation",
+            "published_at": "2026-12-04T07:05:21Z",
+            "checked_at": "2026-12-13T01:18:59Z",
+            "status": "open",
+            "budget_evidence": "English translation: 300–1,000 per question, settled weekly. The source does not specify the currency.",
+            "fit_rationale": "A single evaluation has a defined comparison and written output, making it suitable for an independent developer. Confirm task size and freedom to choose assignments.",
+            "suggested_deliverable": "An evaluation report comparing three implementations, with evidence, missed requirements and reasons for the ranking.",
+            "risks": [
+              "A public recruitment post does not confirm that assignments are currently available.",
+              "Confirm acceptance criteria, revision rules, paid trial terms and permitted use of submitted materials."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "taskId": "760ae455-8a36-4e8f-83df-7564c9edd680",
+      "scheduleId": "42554f5c-bd45-467d-b0b3-39a24acc5e78",
+      "document": {
+        "checked_at": "2026-12-12T01:54:13Z",
+        "search_status": "success",
+        "sources_checked": [],
+        "limitations": [
+          "Historical daily-search results. Public source access and coverage were limited; recheck current availability, scope and payment before proceeding."
+        ],
+        "opportunities": [
+          {
+            "source_url": "https://news.ycombinator.com/item?id=50791313",
+            "title": "Paid Web and API Product Testing",
+            "published_at": "2026-12-07T05:01:41Z",
+            "checked_at": "2026-12-12T01:47:28Z",
+            "status": "open",
+            "budget_evidence": "Paid per completed task. The exact amount was not verified in the latest check.",
+            "fit_rationale": "Individual testing assignments have a small scope and suit someone familiar with lightweight web applications and APIs.",
+            "suggested_deliverable": "A short test report covering signup, API experience, observed issues and improvement suggestions.",
+            "risks": [
+              "Tasks are posted on demand; frequency and available volume are not disclosed.",
+              "Confirm the amount and payment schedule."
+            ]
+          },
+          {
+            "source_url": "https://www.v2ex.com/t/1263713",
+            "title": "Prepare English Project Documentation",
+            "published_at": "2026-12-10T18:23:48+08:00",
+            "checked_at": "2026-12-12T01:46:51Z",
+            "status": "open",
+            "budget_evidence": "English translation: CNY 250–2,000 per project, plus CNY 100–300 for English-only materials. The headline mentions up to CNY 3,000 without explaining the calculation.",
+            "fit_rationale": "If you already own English project materials that you can legally share, the work can be limited to one project package and a short explanation.",
+            "suggested_deliverable": "An authorized, redacted English project documentation package with a short explanation of key decisions.",
+            "risks": [
+              "Real project materials may contain client information, trade secrets or employer-owned content.",
+              "The headline and detailed payment ranges differ. Confirm pricing tiers and acceptance criteria."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "taskId": "533ef1d4-b60e-46f0-ab06-23ea4de9c356",
+      "scheduleId": "42554f5c-bd45-467d-b0b3-39a24acc5e78",
+      "document": {
+        "checked_at": "2026-12-09T01:05:07Z",
+        "search_status": "success",
+        "sources_checked": [],
+        "limitations": [
+          "Historical daily-search results. Public source access and coverage were limited; recheck current availability, scope and payment before proceeding."
+        ],
+        "opportunities": [
+          {
+            "source_url": "https://www.v2ex.com/t/1263184",
+            "title": "Build Agent Training Environments",
+            "published_at": "2026-12-08T14:14:06Z",
+            "checked_at": "2026-12-09T01:03:38Z",
+            "status": "open",
+            "budget_evidence": "English translation: No price is disclosed. Suppliers are asked to provide categories, available volume, weekly capacity, unit pricing, task language and a runnable sample.",
+            "fit_rationale": "A single data-cleaning scenario can form a small automation deliverable. Required sample volume, difficulty and ongoing capacity affect the effort.",
+            "suggested_deliverable": "A resettable data-cleaning task using synthetic data, with instructions, a validator, a reference solution and container configuration.",
+            "risks": [
+              "The post does not say whether samples are paid, so preparation costs may not be recoverable.",
+              "The buyer requests original, unpublished material. Confirm ownership and licensing before delivery."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "taskId": "0284c0bc-1188-404f-a3f9-6187c9bd43a8",
+      "scheduleId": "42554f5c-bd45-467d-b0b3-39a24acc5e78",
+      "document": {
+        "checked_at": "2026-12-08T01:04:03Z",
+        "search_status": "partial",
+        "sources_checked": [],
+        "limitations": [
+          "Historical daily-search results. Public source access and coverage were limited; recheck current availability, scope and payment before proceeding."
+        ],
+        "opportunities": [
+          {
+            "source_url": "https://github.com/OrcaSlicer/OrcaSlicer/issues/17866",
+            "title": "OrcaSlicer Travel Settings — $300 Bounty",
+            "published_at": "2026-11-24T23:48:52Z",
+            "checked_at": "2026-12-08T01:04:03Z",
+            "status": "open",
+            "budget_evidence": "The poster offers a USD 300 bounty conditional on an upstream merged pull request. Escrow and payment timing were not verified.",
+            "fit_rationale": "A scoped open-source improvement for someone familiar with C++ desktop software and 3D printing. Building and validating slicer behavior requires specialist knowledge.",
+            "suggested_deliverable": "An upstream pull request for the configuration change, with regression evidence for preset persistence, imported 3MF files and GUI/CLI slicing.",
+            "risks": [
+              "Multiple related pull requests already exist; duplicate work may not be accepted.",
+              "Payment depends on upstream merge, with no disclosed payment deadline.",
+              "Validation effort depends on slicing paths, configuration combinations and device requirements."
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

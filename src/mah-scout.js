@@ -3,7 +3,8 @@ const path = require('node:path');
 const { createHash } = require('node:crypto');
 const { runMahCli } = require('./mah-project');
 
-const SCOUT_TITLE = '机会宠物：每日真实需求侦察';
+const SCOUT_TITLE = 'Opportunity Pet: Daily Opportunity Scout';
+const LEGACY_SCOUT_TITLE = '机会宠物：每日真实需求侦察';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const text = value => typeof value === 'string' ? value.trim().slice(0, 6000) : '';
 function publicUrl(value) {
@@ -85,7 +86,7 @@ function validCachedBatch(batch, scheduleId, now) {
   } catch { return false; }
 }
 
-function createMahScout({ userDataPath, run = runMahCli, now = Date.now }) {
+function createMahScout({ userDataPath, run = runMahCli, now = Date.now, libraryPath = '' }) {
   let pending;
   let pendingKey;
   const root = path.join(userDataPath, 'mah-scout');
@@ -94,6 +95,27 @@ function createMahScout({ userDataPath, run = runMahCli, now = Date.now }) {
     fs.mkdirSync(root, { recursive: true });
     fs.writeFileSync(`${file}.tmp`, JSON.stringify(value), { mode: 0o600 });
     fs.renameSync(`${file}.tmp`, file);
+  }
+  function library(projectRoot) {
+    const batches = [];
+    try {
+      const catalog = read(libraryPath);
+      if (catalog?.version === 1) for (const entry of catalog.batches || []) {
+        try { batches.push(normalizeBatch(entry.document, { ...entry, now: now() })); } catch { /* Ignore invalid imports. */ }
+      }
+    } catch { /* The library is optional. */ }
+    const file = path.join(root, `${createHash('sha256').update(path.resolve(projectRoot || '.')).digest('hex')}.library.json`);
+    const saved = read(file);
+    for (const batch of saved?.batches || []) if (validCachedBatch(batch, batch.scheduleId, now())) batches.push(batch);
+    const bySource = new Map();
+    for (const batch of batches.sort((a, b) => Date.parse(b.checkedAt) - Date.parse(a.checkedAt))) {
+      for (const lead of batch.opportunities) {
+        const key = sourceKey(lead.provenance.sourceUrl);
+        if (!bySource.has(key)) bySource.set(key, lead);
+      }
+    }
+    return { state: 'library', connected: true, fromLibrary: true, opportunities: [...bySource.values()].slice(0, 100),
+      limitations: ['Collected by daily scouting. Recheck source availability before proceeding.'] };
   }
   async function refresh({ cli, projectRoot, scheduleId: explicitId, initialTaskId, initialTaskSince, selectSchedule } = {}) {
     if (!projectRoot) return { state: 'unconfigured', connected: false, opportunities: [] };
@@ -114,7 +136,7 @@ function createMahScout({ userDataPath, run = runMahCli, now = Date.now }) {
         if (scheduleId !== stored?.scheduleId) cached = null;
       }
       if (!scheduleId) {
-        const matches = list.schedules.filter(item => item.title === SCOUT_TITLE);
+        const matches = list.schedules.filter(item => [SCOUT_TITLE, LEGACY_SCOUT_TITLE].includes(item.title));
         if (!selectSchedule && matches.length === 1) scheduleId = matches[0].scheduled_task_id;
         if (!scheduleId) return { state: matches.length ? 'ambiguous' : 'no-schedule', connected: false, opportunities: [] };
       }
@@ -153,6 +175,11 @@ function createMahScout({ userDataPath, run = runMahCli, now = Date.now }) {
         try { batch = normalizeBatch(JSON.parse(result.content), { taskId, scheduleId, now: now() }); }
         catch { return { ...fallback('invalid-result'), connected: true }; }
         save(file, { scheduleId, batch });
+        if (libraryPath) {
+          const archive = file.replace(/\.json$/, '.library.json');
+          const prior = read(archive)?.batches || [];
+          save(archive, { batches: [batch, ...prior.filter(item => item.taskId !== batch.taskId)].slice(0, 30) });
+        }
       }
       return { state, connected: true, ...batch, cached: state !== 'ready',
         stale: now() - Date.parse(batch.checkedAt) > 36 * 3600000,
@@ -162,6 +189,7 @@ function createMahScout({ userDataPath, run = runMahCli, now = Date.now }) {
     }
   }
   return {
+    library,
     refresh(options = {}) {
       const key = `${options.projectRoot}\n${options.scheduleId || ''}\n${options.initialTaskId || ''}`;
       if (pending && pendingKey === key) return pending;
@@ -174,4 +202,4 @@ function createMahScout({ userDataPath, run = runMahCli, now = Date.now }) {
   };
 }
 
-module.exports = { createMahScout, normalizeBatch, publicUrl, sourceKey, SCOUT_TITLE };
+module.exports = { createMahScout, normalizeBatch, publicUrl, sourceKey, SCOUT_TITLE, LEGACY_SCOUT_TITLE };
