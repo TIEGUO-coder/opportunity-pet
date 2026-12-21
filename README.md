@@ -1,28 +1,34 @@
+<div align="center">
+
+<img src="./assets/iron.png" alt="Iron, the Opportunity Pet scout" width="96" />
+
 # Opportunity Pet
 
 **Let your pet scout for your next opportunity.**
 
-An open-source desktop pet for discovering opportunities: find public requests through MAH's scheduled research, review the evidence on your desktop, and choose what to pursue.
+An open-source desktop companion and opportunity-scouting project for MAH.
 
-**Start with Iron, the preset pet, and explore opportunities first.** No photo upload or personal-pet creation is required. If you later want your own companion, choose **Change pet → Create my pet in MAH**. MAH's background research task and its optional personal-pet creation task serve different purposes.
+[Download MAH](https://mah.bot/download) · [Download Opportunity Pet (.zip)](https://github.com/TIEGUO-coder/opportunity-pet/releases/latest/download/OpportunityPet.zip) · [Get Started](#get-started) · [Features](#features) · [Customize & Extend](#customize--extend) · [Contributing](#contributing) · [License & Privacy](#license--privacy) · [Issues](https://github.com/TIEGUO-coder/opportunity-pet/issues) · [MIT](./LICENSE)
 
-[Download MAH](https://mah.bot/download) · [Download OpportunityPet.zip](https://github.com/TIEGUO-coder/opportunity-pet/releases/latest/download/OpportunityPet.zip) · [Get Started](#get-started) · [Features](#features) · [Customize & Extend](#customize--extend) · [Contributing](#contributing) · [License & Privacy](#license--privacy)
+<br />
 
-> **MAH is required for the full opportunity-scouting workflow.** [Download and install MAH](https://mah.bot/download) before using live research, agent tasks or personal-pet creation. Open the ready-to-use project in MAH, launch Iron and choose your interests. The pet configures daily scouting and starts your first search automatically. The pet can pick from the included opportunity library without waiting for MAH research; library picks retain their collection dates. [Get started →](#get-started)
+[![Step 1: Download MAH](https://img.shields.io/badge/1._Download_MAH-mah.bot-0A66E6?style=for-the-badge)](https://mah.bot/download)
+&nbsp;
+[![Step 2: Download Opportunity Pet](https://img.shields.io/badge/2._Download_Opportunity_Pet-Ready--to--Open_ZIP-111827?style=for-the-badge)](https://github.com/TIEGUO-coder/opportunity-pet/releases/latest/download/OpportunityPet.zip)
 
-> **Open the ready-to-use MAH project.** Install MAH, download and extract **OpportunityPet.zip**, choose **Open Project** in MAH and select the outer **OpportunityPet** folder. Click **Open Iron** in the project sidebar to see Iron and the interest card. The Mac project pack includes the desktop runtime for Apple Silicon and Intel; no terminal, Node.js or npm installation is needed. The automatic GitHub source ZIP and old `v0.1.2` installers are different downloads.
+**MAH is required to use Opportunity Pet.**
 
-Looking for your next project, service to offer or problem worth solving? Opportunity Pet brings public demand to your desktop as compact opportunity cards. Your pet returns with a lead, why it may be worth exploring, a suggested first deliverable and the risks to check. Open the original request, assess the evidence and decide whether to pursue it or keep scouting.
+<sub>Download and install <a href="https://mah.bot/download">MAH from mah.bot</a>, complete account setup, unzip <code>OpportunityPet.zip</code>, then choose <strong>Open Project</strong> in MAH and click <strong>Open Iron</strong>. The Mac project pack includes the desktop runtime — no terminal, Node.js or npm installation is needed.</sub>
 
-MAH runs the scheduled searches; Opportunity Pet brings back the results for you to review. When an opportunity interests you, choose **Make this happen** to continue in MAH with its context. The pet is your everyday entry point for discovering work, reviewing leads and choosing your next step.
+</div>
+
+Looking for your next project, service to offer or problem worth solving? **Opportunity Pet** brings public requests to your desktop as compact opportunity cards, with source evidence, a practical first deliverable and risks to check. Choose your interests, review a lead and decide what to pursue.
+
+Start with **Iron**, the included animated companion; no photos or personal-pet creation are required. MAH runs daily research in the background. When a lead interests you, choose **Make this happen** to carry it into an editable MAH requirement draft, review the proposal and move the direction forward. You can create your own pet later in MAH.
 
 ## Video
 
-<a href="https://tieguo-coder.github.io/opportunity-pet/video.html">
-  <img src="website/assets/motion-v1-poster.jpg" width="800" alt="Watch the Opportunity Pet product demo">
-</a>
-
-[▶ Watch the 24-second demo](https://tieguo-coder.github.io/opportunity-pet/video.html) · [Download MP4](https://raw.githubusercontent.com/TIEGUO-coder/opportunity-pet/main/website/assets/motion-v1.mp4)
+https://github.com/user-attachments/assets/ddb2ec7e-aa8b-492b-a4a0-2f354054a282
 
 ## Features
 
