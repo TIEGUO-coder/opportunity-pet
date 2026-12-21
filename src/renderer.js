@@ -927,6 +927,10 @@ async function finishPreferenceSetup(preferences) {
   startingScout = true;
   savePreferences.disabled = true;
   skipPreferences.disabled = true;
+  savePreferences.textContent = 'Starting…';
+  hidePreferenceButterfly();
+  setPetMotion('pacing');
+  startAnimation('walk', undefined, true);
   document.getElementById('preferenceHint').textContent = 'Setting up your first search and daily scouting in MAH…';
   try {
     const result = await bridge.startMahScout(preferences);
@@ -943,9 +947,12 @@ async function finishPreferenceSetup(preferences) {
     hidePreferencePanel();
     await scoutForLead();
   } catch (error) {
+    setPetMotion('');
+    stopAnimationOnFirstFrame('idle');
     document.getElementById('preferenceHint').textContent = `${error.message || 'Could not reach MAH.'} Your choices are kept; retry Start scouting.`;
   } finally {
     startingScout = false;
+    savePreferences.textContent = 'Start scouting';
     skipPreferences.disabled = false;
     savePreferences.disabled = !(pendingRole && pendingInterests.size);
   }
@@ -1062,11 +1069,11 @@ async function refreshDailyScout(connect = false, force = true) {
       opportunities = preferenceApi.rankOpportunities(sourceOpportunities, scoutPreferences || {}, scoutFeedback);
       // Pending owner decisions remain reviewable even if today's batch is empty.
       const saved = pendingMahOpportunity()?.opportunity;
-      if (saved?.id && !opportunities.some(lead => lead.id === saved.id)) {
+      if (saved?.id && saved.provenance?.sourceUrl && !opportunities.some(lead => lead.id === saved.id)) {
         opportunities.unshift({ ...saved, v1: saved.smallestExperiment, routemapChecks: saved.checks });
       }
       currentLeadIndex = currentLead ? opportunities.findIndex(lead => lead.id === currentLead.id) : -1;
-      if (leadCard.dataset.emptyScout === 'true' && leadCard.dataset.petChoice !== 'true') {
+      if ((leadCard.dataset.emptyScout === 'true' || (currentLead && !currentLead.provenance)) && leadCard.dataset.petChoice !== 'true') {
         if (opportunities.length) nextLead();
         else renderEmptyScout();
       }

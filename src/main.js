@@ -23,7 +23,7 @@ const windowSizes = {
   pet: { width: 132, height: 150 },
   scout: { width: 200, height: 140 },
   setup: { width: 280, height: 450 },
-  preferences: { width: 300, height: 450 },
+  preferences: { width: 300, height: 500 },
   lead: { width: 280, height: 500 },
   result: { width: 320, height: 520 }
 };

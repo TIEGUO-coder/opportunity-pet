@@ -9,7 +9,7 @@ let launchResult = { opened: true, target: 'download' };
 let launches = 0;
 let creationStatus = { state: 'none' };
 let acknowledged;
-const sizes = { pet: [132, 150], preferences: [300, 450], scout: [200, 140], lead: [280, 500] };
+const sizes = { pet: [132, 150], preferences: [300, 500], scout: [200, 140], lead: [280, 500] };
 
 async function waitFor(expression) {
   const deadline = Date.now() + 10000;
@@ -33,7 +33,7 @@ async function main() {
   ipcMain.handle('mah:get-pet-creation-status', () => creationStatus);
   ipcMain.handle('mah:acknowledge-pet-creation', (_event, { jobId }) => { acknowledged = jobId; return { ok: true }; });
   ipcMain.handle('mah:open-pet-creator', () => { launches++; if (!launchResult) throw new Error('Unavailable'); return launchResult; });
-  win = new BrowserWindow({ width: 300, height: 450, frame: false, show: false,
+  win = new BrowserWindow({ width: 300, height: 500, frame: false, show: false,
     backgroundColor: '#24272d', webPreferences: { preload: path.join(__dirname, '../src/preload.js'), contextIsolation: true } });
   await win.loadFile(path.join(__dirname, '../src/renderer.html'));
   const js = source => win.webContents.executeJavaScript(source);

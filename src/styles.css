@@ -470,7 +470,8 @@ body[data-view="setup"] .pet-wrap {
   border-radius: 16px;
   background: rgba(242, 238, 229, 0.98);
   box-shadow: 0 16px 32px rgba(45, 35, 20, 0.16);
-  overflow: visible;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .result-back-button {
@@ -488,18 +489,7 @@ body[data-view="setup"] .pet-wrap {
   cursor: pointer;
 }
 
-.preference-card::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -9px;
-  width: 18px;
-  height: 18px;
-  border-right: 1px solid rgba(78, 70, 56, 0.18);
-  border-bottom: 1px solid rgba(78, 70, 56, 0.18);
-  background: rgba(242, 238, 229, 0.98);
-  transform: translateX(-50%) rotate(45deg);
-}
+.preference-card::after { display: none; }
 
 .preference-card .eyebrow {
   margin-bottom: 6px;

@@ -79,5 +79,22 @@ const run = async (_cli, args) => {
   assert.throws(() => normalizePreferences({ role: 'injected', interests: ['services'] }));
   assert.match(researchBrief(normalizePreferences({ skipped: true })), /Open exploration/);
   assert.match(researchBrief(preferences), /artifacts\/opportunities.json/);
+  offline = false;
+  let registered = false, automation = false, registrations = 0, registrationRoot;
+  const recoveryRun = async (cli, args) => {
+    if (args[0] === 'evolve') return { automation_enabled: automation };
+    if (args[0] === 'project') { registrations++; registered = true; return { ok: true, project_root: registrationRoot }; }
+    if (args[1] === 'submit' && !args.includes('--schedule-json') && !registered) return { error: { code: 'task_submit_failed', message: 'project_not_registered: open it first' } };
+    return run(cli, args);
+  };
+  const recovery = createMahScoutSetup({ userDataPath: root, run: recoveryRun });
+  const recovered = await recovery.start({ ...options, projectRoot: '/fixture/unregistered' });
+  assert.equal(recovered.started, true);
+  assert.equal(registrations, 1, 'missing registration is recovered once');
+  registered = false; automation = true;
+  await assert.rejects(recovery.start({ ...options, projectRoot: '/fixture/automation-on' }), /automation settings/);
+  assert.equal(registrations, 1, 'never register/resume an automation-enabled project silently');
+  registered = false; automation = false; registrationRoot = '/fixture/old-copy';
+  await assert.rejects(recovery.start({ ...options, projectRoot: '/fixture/new-copy' }), /Another copy/);
   console.log('Auto scout: daily schedule, interest prompt, first search, lost-receipt/restart recovery, concurrency, pause, read-only Refresh and empty results passed.');
 })().finally(() => fs.rmSync(root, { recursive: true, force: true })).catch(error => { console.error(error); process.exitCode = 1; });

@@ -33,9 +33,9 @@ function saveMahOpportunity(payload, { projectRoot = '', userDataPath }) {
   return { projectSaved: Boolean(projectRoot), recordPath, handoff };
 }
 
-async function runMahCli(cli, args) {
+async function runMahCli(cli, args, { timeout = 25000 } = {}) {
   try {
-    const { stdout } = await promisify(execFile)(cli, args, { timeout: 25000, maxBuffer: 2 * 1024 * 1024 });
+    const { stdout } = await promisify(execFile)(cli, args, { timeout: Math.min(90000, Math.max(1000, timeout)), maxBuffer: 2 * 1024 * 1024 });
     return JSON.parse(stdout);
   } catch (error) {
     if (error.stdout) {

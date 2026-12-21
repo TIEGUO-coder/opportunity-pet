@@ -100,7 +100,22 @@ function createMahScoutSetup({ userDataPath, run = runMahCli, timezone = () => I
     const task = await run(cli, ['task', 'show', initialTaskId, ...scope]);
     if (!(task.ok && task.task?.task_id === initialTaskId)) {
       if (task.error?.code !== 'task_not_found') throw new Error('MAH could not check the first search. Please retry.');
-      const submitted = await run(cli, ['task', 'submit', '--task-id', initialTaskId, '--title', 'Opportunity Pet: first opportunity search', '--description', description, '--no-write', ...scope]);
+      const args = ['task', 'submit', '--task-id', initialTaskId, '--title', 'Opportunity Pet: first opportunity search', '--description', description, '--no-write', ...scope];
+      let submitted = await run(cli, args, { timeout: 90000 });
+      if (submitted.error?.message?.includes('project_not_registered')) {
+        const config = await run(cli, ['evolve', 'config', 'show', ...scope]);
+        // Registering a project with existing automatic work can resume that work.
+        // Only recover automatically when Evolution is explicitly off.
+        if (config.automation_enabled !== false) throw new Error('Open this project in MAH before starting scouting. Its existing automation settings need your attention.');
+        const registered = await run(cli, ['project', 'runtime', 'register', projectRoot, '--format', 'json'], { timeout: 45000 });
+        if (registered.ok !== true) throw new Error('MAH could not register this project. Open the complete OpportunityPet folder in MAH and retry.');
+        const canonical = value => { try { return fs.realpathSync(value); } catch { return path.resolve(value); } };
+        if (registered.project_root && canonical(registered.project_root) !== canonical(projectRoot)) throw new Error('Another copy of this project is already open in MAH. Close the old copy in MAH, then open this complete OpportunityPet folder and retry.');
+        const confirmed = await run(cli, ['task', 'show', initialTaskId, ...scope]);
+        if (confirmed.ok && confirmed.task?.task_id === initialTaskId) submitted = { task_id: initialTaskId };
+        else if (confirmed.error?.code === 'task_not_found') submitted = await run(cli, args, { timeout: 90000 });
+        else throw new Error('MAH could not verify the first search after connecting the project. Retry to check the same search.');
+      }
       if (submitted.task_id !== initialTaskId) throw submissionError(submitted, 'MAH did not confirm the first search. Check MAH sign-in and agent access, then retry.');
     }
     record.started = true;

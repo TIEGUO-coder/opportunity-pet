@@ -42,13 +42,13 @@ async function waitFor(expression) {
     reads++;
     return live ? reader.refresh({ cli: '/Applications/MAH.app/Contents/Resources/bin/mah', projectRoot: liveProjectRoot }) : result;
   });
-  ipcMain.handle('window:set-mode', (_event, mode) => { win.setSize(mode === 'preferences' ? 300 : 280, mode === 'preferences' ? 450 : 500); });
+  ipcMain.handle('window:set-mode', (_event, mode) => { win.setSize(mode === 'preferences' ? 300 : 280, mode === 'preferences' ? 500 : 500); });
   ipcMain.handle('cursor:get-position', () => null);
   ipcMain.handle('mah:get-status', () => ({ connected: false }));
   ipcMain.handle('mah:register-project-entry', () => ({}));
   ipcMain.handle('mah:get-pet-creation-status', () => ({ state: 'none' }));
   ipcMain.handle('mah:open-scout-source', (_event, url) => { opened = url; return { ok: true }; });
-  win = new BrowserWindow({ width: 300, height: 450, show: false, frame: false,
+  win = new BrowserWindow({ width: 300, height: 500, show: false, frame: false,
     webPreferences: { preload: path.join(__dirname, '../src/preload.js'), contextIsolation: true } });
   await win.loadFile(path.join(__dirname, '../src/renderer.html'));
   const js = code => win.webContents.executeJavaScript(code);
@@ -58,9 +58,12 @@ async function waitFor(expression) {
     await waitFor("document.getElementById('preferenceHint').textContent.includes('MAH unavailable')");
     assert.equal(await js('document.body.dataset.view'), 'preferences', 'failed setup stays retryable without showing examples');
     assert.equal(await js('skipPreferences.disabled'), false);
+    assert.equal(await js("getComputedStyle(preferenceSetup, '::after').display"), 'none', 'decoration cannot cover buttons');
+    assert.equal(await js("skipPreferences.getBoundingClientRect().bottom <= preferenceSetup.getBoundingClientRect().bottom - 6"), true, 'actions stay inside card after an error');
     await js("document.querySelector('[data-role-id=designer]').click(); document.querySelector('[data-interest-id=services]').click()");
     assert.equal(await js("savePreferences.getBoundingClientRect().bottom < innerHeight"), true, 'Start action fits the interest card');
     result = { state: 'running', connected: true, managed: true, opportunities: [] };
+    await js(`localStorage.setItem(PENDING_MAH_KEY, JSON.stringify({ opportunity: { id: 'old-example', title: 'Old example' } }))`);
   }
   await js(`document.getElementById('${live ? "skipPreferences" : "savePreferences"}').click()`);
   await waitFor("document.body.dataset.view === 'lead'");
