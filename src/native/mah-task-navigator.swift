@@ -55,7 +55,9 @@ let requirementMode = args.count == 4 && args[2] == "--requirement-draft"
 guard args.count == 4, (requirementMode || UUID(uuidString: args[2]) != nil), args[1].hasPrefix("/"), !args[3].isEmpty else {
     finish("invalid_target")
 }
-guard AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary) else { finish("accessibility_required") }
+// Permission is granted through the explicit settings action. A retry must
+// never reopen the system authorization dialog or steal focus repeatedly.
+guard AXIsProcessTrusted() else { finish("accessibility_required") }
 let appPath = URL(fileURLWithPath: args[0]).standardizedFileURL
 guard let application = NSWorkspace.shared.runningApplications.first(where: {
     $0.bundleIdentifier == "bot.mah.desktop" && $0.bundleURL?.standardizedFileURL == appPath
