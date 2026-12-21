@@ -151,14 +151,6 @@ The current opportunity flow is **review a card → Make this happen → edit th
 
 For the current workflow and verification status, start with the [current plan](PLAN.md) and [pet-generation pipeline](docs/pet-generation-pipeline.md). Useful extensions include broader platform support, improvements to daily scouting and end-to-end validation of real personal-pet generation.
 
-## Screenshots
-
-<p align="center">
-  <img src="docs/screenshots/pet-choice.png" width="360" alt="Current personal-pet card: create your pet in MAH or keep exploring with Iron">
-</p>
-
-<p align="center"><em>Keep exploring with Iron, or create your own companion in a separate MAH task.</em></p>
-
 ## Contributing
 
 Bug reports, feature ideas and pull requests are welcome through [GitHub Issues](https://github.com/TIEGUO-coder/opportunity-pet/issues). Useful contributions include clearer onboarding, pet animation improvements, MAH integration, platform support and documentation.
