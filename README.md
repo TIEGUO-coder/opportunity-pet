@@ -18,7 +18,11 @@ MAH runs the scheduled searches; Opportunity Pet brings back the results for you
 
 ## Video
 
-<!-- Add a new video of the current product here. -->
+<a href="https://tieguo-coder.github.io/opportunity-pet/video.html">
+  <img src="website/assets/motion-v1-poster.jpg" width="800" alt="Watch the Opportunity Pet product demo">
+</a>
+
+[▶ Watch the 24-second demo](https://tieguo-coder.github.io/opportunity-pet/video.html) · [Download MP4](https://raw.githubusercontent.com/TIEGUO-coder/opportunity-pet/main/website/assets/motion-v1.mp4)
 
 ## Features
 
