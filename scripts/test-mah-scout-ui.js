@@ -157,6 +157,13 @@ async function waitFor(expression) {
     assert.equal(starts, startCount + 1);
     assert.equal(await js('currentLead.id'), batch.opportunities[0].id, 'library card appears even while MAH setup has not returned');
     assert.match(await js('document.getElementById("cardEyebrow").textContent'), /LIBRARY/);
+    ipcMain.handle('mah:open-opportunity', () => ({ opened: true, target: 'desktop', reason: 'accessibility_required', requirementPrepared: false }));
+    await js('approveCurrentLead()');
+    assert.equal(await js('document.getElementById("progressTitle").textContent'), 'Allow requirement prefill');
+    assert.equal(await js('document.getElementById("openProgressMah").textContent'), 'Open Accessibility Settings');
+    await js('renderOpportunityProgress({tracked:true,state:"preparation_unconfirmed",title:"Old saved opportunity"})');
+    assert.equal(await js('document.getElementById("progressTitle").textContent'), 'Allow requirement prefill', 'polling cannot hide the actual prefill failure');
+    assert.equal(await js('approveLead.hidden'), false, 'permission failures leave an explicit retry');
     console.log('Scout Electron UI: real card fields, safe text/source action, provenance, open-card preservation, empty/blocked/partial/cache states and pet-choice preservation passed.');
   }
   win.destroy();

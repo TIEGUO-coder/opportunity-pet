@@ -22,6 +22,7 @@ contextBridge.exposeInMainWorld('teiguoWindow', {
   linkOpportunityProgress: (options) => ipcRenderer.invoke('mah:link-opportunity-progress', options),
   openMahProgress: () => ipcRenderer.invoke('mah:open-progress'),
   openMahOpportunity: (payload) => ipcRenderer.invoke('mah:open-opportunity', payload),
+  openAccessibilitySettings: () => ipcRenderer.invoke('mah:open-accessibility-settings'),
   openMahPetCreator: () => ipcRenderer.invoke('mah:open-pet-creator'),
   getMahPetCreationStatus: () => ipcRenderer.invoke('mah:get-pet-creation-status'),
   acknowledgeMahPetCreation: (jobId) => ipcRenderer.invoke('mah:acknowledge-pet-creation', { jobId }),

@@ -105,6 +105,7 @@ let dailyScoutBusy = null;
 let dailyScoutRefreshedAt = 0;
 let opportunityProgressResult = null;
 const opportunityProgressRequests = new Map();
+const requirementHandoffFailures = new Map();
 const SCOUT_PREFERENCES_KEY = 'opportunityPet.scoutPreferences';
 const SCOUT_FEEDBACK_KEY = 'opportunityPet.scoutFeedback';
 const PENDING_MAH_KEY = 'opportunityPet.pendingMahOpportunity';
@@ -1406,7 +1407,10 @@ function resetOpportunityProgress() {
 }
 
 function renderOpportunityProgress(result) {
+  const failure = requirementHandoffFailures.get(currentLead?.id);
+  if (failure && (!result?.tracked || ['preparation_unconfirmed', 'submission_unconfirmed'].includes(result.state))) result = failure;
   opportunityProgressResult = result;
+  document.getElementById('openProgressMah').textContent = result?.reason === 'accessibility_required' ? 'Open Accessibility Settings' : 'Open MAH';
   const panel = document.getElementById('opportunityProgress');
   panel.hidden = !result?.tracked;
   if (!result?.tracked) { delete leadCard.dataset.guided; approveLead.hidden = false; return; }
@@ -1420,7 +1424,7 @@ function renderOpportunityProgress(result) {
     result.helpTitle, result.partialRead && 'Some details are unavailable. Check MAH for additional requests.',
     result.lastConfirmed && `Last confirmed${result.lastConfirmed.checkedAt ? ` ${new Date(result.lastConfirmed.checkedAt).toLocaleString()}` : ''}: ${result.lastConfirmed.title}`].filter(Boolean).join('\n');
   document.getElementById('progressChecked').textContent = result.checkedAt ? `${result.state === 'unavailable' ? 'Attempted' : 'Checked'} ${new Date(result.checkedAt).toLocaleString()}` : '';
-  document.getElementById('leadStatus').textContent = result.state === 'unavailable' ? 'Latest MAH state not confirmed' : 'Next step in MAH';
+  document.getElementById('leadStatus').textContent = result.reason === 'accessibility_required' ? 'Requirement prefill needs permission' : result.state === 'unavailable' ? 'Latest MAH state not confirmed' : 'Next step in MAH';
   const select = document.getElementById('progressTarget');
   const previous = select.value;
   select.replaceChildren();
@@ -1465,6 +1469,10 @@ document.getElementById('progressScoutSettings').addEventListener('click', () =>
 document.getElementById('refreshOpportunityProgress').addEventListener('click', () => refreshOpportunityProgress(true));
 document.getElementById('progressTarget').addEventListener('change', event => { document.getElementById('linkOpportunityProgress').disabled = !event.target.value; });
 document.getElementById('openProgressMah').addEventListener('click', async () => {
+  if (opportunityProgressResult?.reason === 'accessibility_required') {
+    await bridge.openAccessibilitySettings().catch(() => null);
+    return;
+  }
   const result = await bridge.openMahProgress().catch(() => ({ ok: false }));
   if (!result.ok) document.getElementById('progressLinkStatus').textContent = result.reason === 'needs_install' ? 'Install MAH, then return here.' : 'Could not open MAH. Please retry.';
 });
@@ -1490,6 +1498,7 @@ setInterval(() => {
 
 async function approveCurrentLead() {
   if (!currentLead || approveLead.disabled) return;
+  requirementHandoffFailures.delete(currentLead.id);
   const lead = currentLead;
   const leadToken = workflowRestoreToken;
   const isCurrentLead = () => currentLead === lead && workflowRestoreToken === leadToken;
@@ -1540,6 +1549,14 @@ async function approveCurrentLead() {
         unsupported_platform: 'Automatic requirement prefill currently supports macOS.'
       };
       document.getElementById('leadStatus').textContent = reasons[launch.reason] || 'MAH opened, but the requirement draft could not be verified. Your opportunity is saved; please retry.';
+      if (launch.reason === 'accessibility_required') {
+        const failure = { tracked: true, state: 'preparation_unconfirmed', reason: launch.reason,
+          title: 'Allow requirement prefill',
+          instruction: 'In macOS Accessibility settings, enable Opportunity Pet (or MahTaskNavigator if listed). Return here and retry Make this happen. Your MAH requirement is still empty; nothing has been submitted.',
+          where: 'System Settings → Privacy & Security → Accessibility' };
+        requirementHandoffFailures.set(lead.id, failure);
+        renderOpportunityProgress(failure);
+      }
     }
   } catch (error) {
     if (!isCurrentLead()) return;

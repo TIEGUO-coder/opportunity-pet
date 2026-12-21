@@ -282,6 +282,11 @@ ipcMain.handle('mah:toggle-scout', async (_event, paused) => {
   } catch (error) { return { ok: false, message: error.message }; }
 });
 let dailyScout;
+ipcMain.handle('mah:open-accessibility-settings', async () => {
+  if (process.platform !== 'darwin') return { ok: false };
+  await shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility');
+  return { ok: true };
+});
 ipcMain.handle('mah:get-scout-results', async (_event, { connect = false, libraryOnly = false } = {}) => {
   if (!dailyScout) dailyScout = createMahScout({ userDataPath: app.getPath('userData'), libraryPath: path.join(__dirname, '../assets/opportunity-library.json') });
   let projectRoot = '';
