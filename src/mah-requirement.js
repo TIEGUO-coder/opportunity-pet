@@ -36,6 +36,13 @@ function saveRequirementDraft(payload, { userDataPath, projectRoot }) {
   return { draftPath, digest };
 }
 
+function copyRequirementDraft({ draftPath, digest }, writeText) {
+  const content = fs.readFileSync(draftPath, 'utf8');
+  if (createHash('sha256').update(content).digest('hex') !== digest) throw new Error('The saved requirement draft changed. Retry Make this happen.');
+  writeText(content);
+  return { draftCopied: true, requirementPrepared: false, submitted: false };
+}
+
 async function openMahRequirement({ applicationPath, projectRoot, draftPath, digest,
   packaged = false, resourcesPath, platform = process.platform, nativePrepare }) {
   if (![applicationPath, projectRoot, draftPath].every(value => typeof value === 'string' && path.isAbsolute(value)) || !/^[a-f0-9]{64}$/.test(digest || '')) {
@@ -56,4 +63,4 @@ async function openMahRequirement({ applicationPath, projectRoot, draftPath, dig
   } catch { return { requirementPrepared: false, reason: 'navigation_unavailable' }; }
 }
 
-module.exports = { requirementDraft, saveRequirementDraft, openMahRequirement };
+module.exports = { requirementDraft, saveRequirementDraft, copyRequirementDraft, openMahRequirement };

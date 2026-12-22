@@ -1,15 +1,21 @@
-const path = require('path');
-const { spawn } = require('child_process');
+const fs = require('node:fs');
+const path = require('node:path');
+const { spawn: spawnProcess } = require('node:child_process');
 const { findMahProjectRoot } = require('../src/mah-project');
-
-const appRoot = path.resolve(__dirname, '..');
-const projectRoot = findMahProjectRoot(appRoot);
-if (!projectRoot) throw new Error('Launch this entry from the Opportunity Pet component inside a MAH project.');
-const env = { ...process.env, OPPORTUNITY_PET_MAH_PROJECT_ROOT: projectRoot };
-// MAH itself uses Electron as Node; its runtime mode must not leak into the pet.
-delete env.ELECTRON_RUN_AS_NODE;
-const child = spawn(require('electron'), [appRoot, '--from-mah'], {
-  cwd: appRoot, env, detached: true, stdio: 'ignore'
-});
-child.on('error', (error) => { console.error(error.message); process.exitCode = 1; });
-child.unref();
+async function launchFromMah({ appRoot = path.resolve(__dirname, '..'), projectRoot = findMahProjectRoot(appRoot),
+  launchPath = process.env.PATH || '', nodePath = process.execPath, spawn = spawnProcess } = {}) {
+  if (!projectRoot || findMahProjectRoot(appRoot) !== projectRoot) throw new Error('Open Iron must be launched from its initialized Opportunity Pet MAH project.');
+  const env = { ...process.env, PATH: [path.dirname(nodePath), launchPath, process.env.PATH || ''].filter(Boolean).join(path.delimiter),
+    OPPORTUNITY_PET_MAH_PROJECT_ROOT: projectRoot, OPPORTUNITY_PET_SOURCE_SETUP: '1' };
+  delete env.ELECTRON_RUN_AS_NODE;
+  const directory = path.join(projectRoot, '.mah/opportunity-pet-source');
+  fs.mkdirSync(directory, { recursive: true });
+  const log = fs.openSync(path.join(directory, 'launch.log'), 'a', 0o600);
+  try {
+    const child = spawn(require(path.join(appRoot, 'node_modules/electron')), [appRoot, '--from-mah'], { cwd: appRoot, env, detached: true, stdio: ['ignore', log, log] });
+    await new Promise((resolve, reject) => { child.once('spawn', resolve); child.once('error', reject); });
+    child.unref(); return { pid: child.pid };
+  } finally { fs.closeSync(log); }
+}
+module.exports = { launchFromMah };
+if (require.main === module) launchFromMah().catch(error => { console.error(error.message); process.exitCode = 1; });

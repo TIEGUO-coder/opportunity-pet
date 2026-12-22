@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { requirementDraft, saveRequirementDraft, openMahRequirement } = require('../src/mah-requirement');
+const { requirementDraft, saveRequirementDraft, copyRequirementDraft, openMahRequirement } = require('../src/mah-requirement');
 const payload = { opportunity: { id: 'real-request', title: 'A public design request', summary: 'The owner needs a landing page.', smallestExperiment: 'A scoped first-page prototype', risk: 'Confirm payment and usage rights.', provenance: { sourceUrl: 'https://example.com/original', checkedAt: '2026-12-18T01:00:00Z', status: 'Needs verification', budgetEvidence: '$100 advertised' } }, scoutingPreferences: { role: 'designer', interests: ['services'] } };
 (async () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'pet-requirement-test-'));
@@ -14,6 +14,10 @@ const payload = { opportunity: { id: 'real-request', title: 'A public design req
     assert.match(content, /\$100 advertised/);
     assert.match(content, /Confirm payment and usage rights/);
     assert.match(content, /prepare a requirement proposal for me to review/);
+    let copied = '';
+    assert.equal(copyRequirementDraft(draft, value => { copied = value; }).draftCopied, true);
+    assert.equal(copied, content, 'manual fallback copies the complete English draft');
+    assert.throws(() => copyRequirementDraft({ ...draft, digest: 'incorrect' }, () => assert.fail('must not copy a changed draft')));
     assert.equal(saveRequirementDraft(payload, { userDataPath: directory, projectRoot: '/project with spaces' }).draftPath, draft.draftPath);
     assert.notEqual(saveRequirementDraft(payload, { userDataPath: directory, projectRoot: '/other project' }).draftPath, draft.draftPath);
     assert.match(requirementDraft({ opportunity: { id: 'example', title: 'Example' } }), /example idea, not a verified public request/);

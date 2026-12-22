@@ -31,6 +31,13 @@ const run = async (_cli, args) => {
   let reader = createOpportunityProgress({ userDataPath: root, run, now: () => now });
   assert.equal((await reader.refresh(options)).tracked, false);
   assert.equal(calls.length, 0, 'no queries until this opportunity is handed off');
+  const manualPayload = { opportunity: { id: 'manual-paste', title: 'Manual paste request' } };
+  reader.begin({ projectRoot, payload: manualPayload, startedAt: now, manualPaste: true });
+  const manualOptions = { ...options, opportunityId: 'manual-paste' };
+  assert.equal((await reader.refresh(manualOptions)).state, 'manual_paste', 'copied text is not described as prefilled');
+  offline = true;
+  assert.equal((await reader.refresh(manualOptions)).state, 'manual_paste', 'read failures retain paste instructions');
+  offline = false;
   reader.begin({ projectRoot, payload, startedAt: now });
   assert.equal((await reader.refresh(options)).state, 'submission_unconfirmed', 'prefill is never submission');
   tasks = [{ task_id: taskId, title: 'Requirement: A verified request', created_at: new Date(now + 100).toISOString(), description: 'User need:\n' + requirementDraft(payload) + '\nRequirement contract:', status: 'running' }];

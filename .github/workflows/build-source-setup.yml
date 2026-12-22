@@ -1,0 +1,71 @@
+name: Verify and publish source setup
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'source-v*'
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - name: Create source-only download
+        run: |
+          mkdir -p release
+          git archive --format=zip --prefix=OpportunityPet-source/ --output=release/OpportunityPet-source.zip HEAD
+          shasum -a 256 release/OpportunityPet-source.zip > release/OpportunityPet-source.zip.sha256
+          cp docs/source-setup.md release/SOURCE_SETUP.md
+          unzip -l release/OpportunityPet-source.zip > release/source-files.txt
+          node - <<'NODE'
+          const fs=require('fs'),assert=require('assert/strict');
+          const files=fs.readFileSync('release/source-files.txt','utf8');
+          assert(files.includes('scripts/setup-source.js'));
+          assert(files.includes('scripts/launch-from-mah.js'));
+          assert(!/node_modules\/|\.app\/Contents\/|\/work\/native\/|MahTaskNavigator$|MahRequirementBridge\.node/m.test(files));
+          console.log('Source-only archive verified: initializer and launcher included; no bundled app, node_modules or compiled native helpers.');
+          NODE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpportunityPet-Source-Setup
+          compression-level: 0
+          path: |
+            release/OpportunityPet-source.zip
+            release/OpportunityPet-source.zip.sha256
+            release/SOURCE_SETUP.md
+          if-no-files-found: error
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/source-v')
+    needs: source
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: OpportunityPet-Source-Setup
+          path: release
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Opportunity Pet — Source Setup (Node.js + MAH required)
+          prerelease: true
+          make_latest: false
+          body_path: docs/source-setup.md
+          fail_on_unmatched_files: true
+          files: |
+            release/OpportunityPet-source.zip
+            release/OpportunityPet-source.zip.sha256
+            release/SOURCE_SETUP.md

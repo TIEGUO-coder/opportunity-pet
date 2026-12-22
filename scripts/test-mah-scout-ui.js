@@ -164,6 +164,13 @@ async function waitFor(expression) {
     await js('renderOpportunityProgress({tracked:true,state:"preparation_unconfirmed",title:"Old saved opportunity"})');
     assert.equal(await js('document.getElementById("progressTitle").textContent'), 'Allow requirement prefill', 'polling cannot hide the actual prefill failure');
     assert.equal(await js('approveLead.hidden'), false, 'permission failures leave an explicit retry');
+    progress = { tracked: true, state: 'manual_paste', title: 'Your English draft is ready to paste', instruction: 'Paste into Describe your need. Nothing has been submitted.', where: 'Home → Propose a New Requirement' };
+    ipcMain.removeHandler('mah:open-opportunity');
+    ipcMain.handle('mah:open-opportunity', () => ({ opened: true, target: 'desktop', draftCopied: true, requirementPrepared: false }));
+    await js('approveCurrentLead()');
+    await waitFor('document.getElementById("progressTitle").textContent === "Your English draft is ready to paste"');
+    assert.equal(await js('approveLead.hidden'), false, 'manual paste keeps a re-copy/retry action');
+    assert.equal(await js('document.getElementById("openProgressMah").textContent'), 'Open MAH');
     console.log('Scout Electron UI: real card fields, safe text/source action, provenance, open-card preservation, empty/blocked/partial/cache states and pet-choice preservation passed.');
   }
   win.destroy();

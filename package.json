@@ -1,6 +1,6 @@
 {
   "name": "opportunity-pet",
-  "version": "0.1.9-beta.2",
+  "version": "0.2.0",
   "description": "A desktop scout pet that brings product opportunities back for review.",
   "main": "src/main.js",
   "scripts": {
@@ -14,7 +14,7 @@
     "check:entry": "electron scripts/test-single-card-entry.js",
     "check:playback": "electron scripts/test-pet-playback.js",
     "mah:autostart": "node scripts/mah-autostart.js",
-    "check": "node scripts/verify-assets.js && node scripts/test-pet-generation.js && node scripts/test-pet-animation-timing.js && node scripts/test-window-layout.js && node scripts/test-result-close-safety.js && node scripts/test-scout-preferences.js && node scripts/test-creator-store-blueprint.js && node scripts/test-creator-store-product.js && node scripts/test-mah-integration.js && node scripts/test-mah-scout-setup.js && node scripts/test-mah-scout.js && node scripts/test-opportunity-progress.js && node scripts/test-mah-requirement.js && node scripts/test-mah-launch.js && node scripts/test-mah-task-navigation.js && node scripts/test-mah-pet-creation.js && node scripts/test-mac-release.js",
+    "check": "node scripts/verify-assets.js && node scripts/test-pet-generation.js && node scripts/test-pet-animation-timing.js && node scripts/test-window-layout.js && node scripts/test-result-close-safety.js && node scripts/test-scout-preferences.js && node scripts/test-creator-store-blueprint.js && node scripts/test-creator-store-product.js && node scripts/test-mah-integration.js && node scripts/test-mah-scout-setup.js && node scripts/test-mah-scout.js && node scripts/test-opportunity-progress.js && node scripts/test-mah-requirement.js && node scripts/test-mah-launch.js && node scripts/test-mah-task-navigation.js && node scripts/test-mah-pet-creation.js && node scripts/test-mac-release.js && node scripts/test-source-setup.js && node scripts/test-source-launch.js",
     "check:local-fallback": "electron scripts/test-local-cartoon-fallback.js",
     "capture:demo": "electron scripts/capture-demo-screenshots.js",
     "capture:gif": "electron scripts/create-readme-demo-gif.js",
@@ -25,7 +25,9 @@
     "dist:dir:signed": "node scripts/check-mac-release-prereqs.js && electron-builder --config electron-builder.signed.cjs --dir --publish never",
     "dist:signed": "node scripts/check-mac-release-prereqs.js && electron-builder --config electron-builder.signed.cjs --publish never",
     "dist:dir:beta": "electron-builder --config electron-builder.beta.cjs --dir --publish never",
-    "bundle:mah:beta": "node scripts/build-mah-project.js --beta --out release/OpportunityPet-beta.zip"
+    "bundle:mah:beta": "node scripts/build-mah-project.js --beta --out release/OpportunityPet-beta.zip",
+    "setup": "node scripts/setup-source.js",
+    "check:source": "node scripts/test-source-setup.js && node scripts/test-source-launch.js"
   },
   "keywords": [
     "desktop-pet",
@@ -107,5 +109,8 @@
         "AppImage"
       ]
     }
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

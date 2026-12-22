@@ -11,3 +11,7 @@ work/
 :memory:.ses
 __pycache__/
 *.pyc
+
+# Local build products and source-setup journals
+work/
+.source-setup/

@@ -8,6 +8,7 @@ const hash = value => createHash('sha256').update(value).digest('hex');
 const canonical = root => { try { return fs.realpathSync(root); } catch { return path.resolve(root); } };
 const projectLabel = root => { try { return JSON.parse(fs.readFileSync(path.join(root, '.mah-project/project.json'), 'utf8')).display_name || path.basename(root); } catch { return path.basename(root); } };
 const message = (state, title, instruction, where = '') => ({ state, title, instruction, where });
+const pasteMessage = () => message('manual_paste', 'Your English draft is ready to paste', 'In MAH open Home → Propose a New Requirement. Paste into Describe your need, edit it, then choose Submit Proposal yourself. Nothing has been submitted. Use Make this happen again if you need to copy the draft again.', 'Home → Propose a New Requirement');
 
 function progressState({ task, requirement: req, config, cases = [] }) {
   const planIds = Array.isArray(req?.planning?.plan_ids) ? req.planning.plan_ids : [];
@@ -67,12 +68,13 @@ function createOpportunityProgress({ userDataPath, run = runMahCli, now = Date.n
     fs.writeFileSync(`${target}.tmp`, JSON.stringify(record), { mode: 0o600 });
     fs.renameSync(`${target}.tmp`, target);
   }
-  function begin({ projectRoot, payload, startedAt = now() }) {
+  function begin({ projectRoot, payload, startedAt = now(), manualPaste = false }) {
     const draft = requirementDraft(payload);
     const opportunityId = payload.opportunity.id;
     const prior = current(projectRoot, opportunityId);
     const record = prior?.draft === draft ? prior : { projectRoot: canonical(projectRoot), opportunityId, draft, startedAt };
-    record.preparedAt = now();
+    if (manualPaste) record.manualPaste = true;
+    else { record.preparedAt = now(); delete record.manualPaste; }
     save(record);
     cache.delete(key(projectRoot, opportunityId));
     return record;
@@ -104,7 +106,7 @@ function createOpportunityProgress({ userDataPath, run = runMahCli, now = Date.n
     if (!record) return { tracked: false, state: 'not_started' };
     const base = { tracked: true, opportunityId, projectName: projectLabel(projectRoot),
       taskId: record.taskId, requirementId: record.requirementId, checkedAt: new Date(now()).toISOString() };
-    const unavailable = () => ({ ...base, ...message('unavailable', 'MAH progress is unavailable', 'Open MAH to inspect the latest state, or refresh later. No approval or automation setting was changed.', 'MAH'),
+    const unavailable = () => ({ ...base, ...(record.manualPaste && !record.taskId && !record.requirementId ? pasteMessage() : message('unavailable', 'MAH progress is unavailable', 'Open MAH to inspect the latest state, or refresh later. No approval or automation setting was changed.', 'MAH')),
       lastConfirmed: record.lastConfirmed && { title: record.lastConfirmed.title, checkedAt: record.lastConfirmed.checkedAt } });
     if (!cli) return unavailable();
     const results = await Promise.allSettled([
@@ -141,7 +143,10 @@ function createOpportunityProgress({ userDataPath, run = runMahCli, now = Date.n
     else if (record.taskId && !task && !requirement) return { ...unavailable(), candidates };
     else if (!record.taskId && !record.requirementId && !taskList) return unavailable();
     else state = progressState({ task, requirement, config, cases: Array.isArray(help) ? help : [] });
-    if (!record.preparedAt && !task && !requirement && !record.taskId && !record.requirementId) state = message('preparation_unconfirmed', 'A saved opportunity needs confirmation', 'If you submitted it in MAH, link the actual task or requirement below. Otherwise use Make this happen to prepare its draft.', 'MAH');
+    if (!task && !requirement && !record.taskId && !record.requirementId) {
+      if (record.manualPaste) state = pasteMessage();
+      else if (!record.preparedAt) state = message('preparation_unconfirmed', 'A saved opportunity needs confirmation', 'If you submitted it in MAH, link the actual task or requirement below. Otherwise use Make this happen to prepare its draft.', 'MAH');
+    }
     const result = { ...base, ...state, taskId: record.taskId, requirementId: record.requirementId,
       taskTitle: task?.title, requirementTitle: requirement?.content?.title,
       planCount: requirement?.planning?.plan_ids?.length || 0, candidates,

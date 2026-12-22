@@ -1415,7 +1415,7 @@ function renderOpportunityProgress(result) {
   panel.hidden = !result?.tracked;
   if (!result?.tracked) { delete leadCard.dataset.guided; approveLead.hidden = false; return; }
   leadCard.dataset.guided = 'true';
-  approveLead.hidden = result.state !== 'preparation_unconfirmed';
+  approveLead.hidden = !['preparation_unconfirmed', 'manual_paste'].includes(result.state);
   document.getElementById('progressTitle').textContent = result.title || 'Checking MAH progress…';
   document.getElementById('progressInstruction').textContent = result.instruction || '';
   document.getElementById('progressWhere').textContent = result.where ? `Go to: ${result.where}` : '';
@@ -1538,6 +1538,11 @@ async function approveCurrentLead() {
         renderOpportunityProgress({ tracked: true, state: 'submission_unconfirmed', title: 'Your draft is ready in MAH', instruction: 'Review or edit it, then choose Submit Proposal in MAH. If you already submitted, use Refresh progress or link the actual record.', where: 'Requirements → Propose a New Requirement' });
         refreshOpportunityProgress(true);
       }
+    } else if (launch.draftCopied) {
+      renderOpportunityProgress({ tracked: true, state: 'manual_paste', title: 'Your English draft is ready to paste',
+        instruction: 'In MAH open Home → Propose a New Requirement. Paste into Describe your need, edit it, then choose Submit Proposal yourself. Nothing has been submitted. Use Make this happen again if you need to copy the draft again.',
+        where: 'Home → Propose a New Requirement' });
+      refreshOpportunityProgress(true);
     } else if (launch.target === 'download') {
       document.getElementById('leadStatus').textContent = 'Install MAH, open this project there, then click Make this happen again. Your opportunity is saved.';
     } else {

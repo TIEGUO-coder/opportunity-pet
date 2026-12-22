@@ -1,4 +1,4 @@
-const { app, BrowserWindow, clipboard, dialog, ipcMain, screen, shell } = require('electron');
+const { app, BrowserWindow, clipboard, dialog, ipcMain, screen, shell, systemPreferences } = require('electron');
 const fs = require('node:fs');
 const path = require('path');
 const { discardPetGeneration, preparePetCodexHandoff, getPetCodexHandoffStatus, advancePetCodexHandoff } = require('./pet-generation');
@@ -8,7 +8,7 @@ const { launchMahOpportunity, openMahApplication } = require('./mah-launch');
 const { findMahProjectRoot, saveMahOpportunity } = require('./mah-project');
 const { createMahPetCreation } = require('./mah-pet-creation');
 const { openMahTask } = require('./mah-task-navigation');
-const { saveRequirementDraft, openMahRequirement } = require('./mah-requirement');
+const { saveRequirementDraft, copyRequirementDraft, openMahRequirement } = require('./mah-requirement');
 const { createOpportunityProgress } = require('./mah-opportunity-progress');
 const { createMahScoutSetup } = require('./mah-scout-setup');
 const { createMahScout, publicUrl } = require('./mah-scout');
@@ -436,9 +436,16 @@ async function handOffOpportunity(payload = {}) {
   }).catch(() => ({ opened: false }));
   if (launch.target !== 'desktop' || !installedPath || !projectRoot) return { ...launch, requirementPrepared: false, projectSaved: saved.projectSaved };
   const draft = saveRequirementDraft(payload, { userDataPath, projectRoot });
-  const navigation = await openMahRequirement({ applicationPath: installedPath, projectRoot, ...draft,
-    packaged: app.isPackaged, resourcesPath: process.resourcesPath });
+  const navigation = !app.isPackaged && process.platform === 'darwin' && !systemPreferences.isTrustedAccessibilityClient(false)
+    ? { requirementPrepared: false, reason: 'accessibility_required' }
+    : await openMahRequirement({ applicationPath: installedPath, projectRoot, ...draft,
+      packaged: app.isPackaged, resourcesPath: process.resourcesPath });
   if (navigation.requirementPrepared) opportunityProgress().begin({ projectRoot, payload, startedAt });
+  else if (!app.isPackaged) {
+    const copied = copyRequirementDraft(draft, content => clipboard.writeText(content));
+    opportunityProgress().begin({ projectRoot, payload, startedAt, manualPaste: true });
+    return { ...launch, ...navigation, ...copied, projectSaved: saved.projectSaved };
+  }
   return { ...launch, ...navigation, projectSaved: saved.projectSaved };
 }
 

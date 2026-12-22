@@ -19,10 +19,17 @@ async function buildBridge(arch = process.arch) {
   if (!['arm64', 'x64'].includes(arch)) throw new Error('Unsupported Mac architecture');
   const source = path.join(__dirname, '../src/native/mah-requirement-bridge.mm');
   const target = path.join(__dirname, '../work/native', arch, 'MahRequirementBridge.node');
+  const include = path.join(__dirname, '../src/native/node-api');
+  const inputs = [source, ...fs.readdirSync(include).map(name => path.join(include, name))];
+  if (fs.existsSync(target) && inputs.every(file => fs.statSync(file).mtimeMs <= fs.statSync(target).mtimeMs)) return target;
+  let developerRoot = '';
+  try { developerRoot = require('node:child_process').execFileSync('/usr/bin/xcode-select', ['--print-path'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(); } catch { /* Compilation is optional in source mode. */ }
+  const compiler = [path.join(developerRoot, 'usr/bin/clang++'), path.join(developerRoot, 'Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++')].find(file => developerRoot && fs.existsSync(file));
+  if (!compiler) throw new Error('Automatic prefill needs Xcode Command Line Tools. The source app can copy the draft instead.');
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  await execFile('/usr/bin/clang++', ['-std=c++17', '-fobjc-arc', '-O1', '-bundle', '-undefined', 'dynamic_lookup',
+  await execFile(compiler, ['-std=c++17', '-fobjc-arc', '-O1', '-bundle', '-undefined', 'dynamic_lookup',
     '-target', `${arch === 'x64' ? 'x86_64' : arch}-apple-macos11.0`, '-framework', 'Cocoa', '-framework', 'ApplicationServices',
-    '-I', path.join(__dirname, '../src/native/node-api'), source, '-o', target], { timeout: 180000 });
+    '-I', include, source, '-o', target], { timeout: 180000 });
   return target;
 }
 // electron-builder hook: compile for the package's architecture, not the build host.
