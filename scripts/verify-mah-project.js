@@ -11,6 +11,15 @@ const json = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8' }).trim();
 const manifest = json('bundle-manifest.json');
 const descriptor = json('.mah-project/project.json');
+if (process.env.OPPORTUNITY_PET_BETA === '1') {
+  assert.equal(manifest.distribution?.channel, 'beta');
+  assert.equal(manifest.distribution.notarized, false);
+  const guide = fs.readFileSync(path.join(root, 'runtime/FIRST_OPEN.md'), 'utf8');
+  assert.match(guide, /not Developer ID signed or notarized by Apple/);
+  assert.match(guide, /Privacy & Security/);
+  assert.match(guide, /Open Anyway/);
+}
+
 const entries = json('.mah-project/project-entries.json').entries;
 const entry = entries.find(e => e.id === 'opportunity-pet');
 assert.equal(entry.kind, 'file');
@@ -37,6 +46,10 @@ const architectures = execFileSync('/usr/bin/lipo', ['-archs', path.join(app, 'C
 assert.match(architectures, /arm64/);
 assert.match(architectures, /x86_64/);
 if (process.env.REQUIRE_NOTARIZED_RELEASE === '1') require('./verify-mac-release').verifyMacRelease(app);
+for (const binary of ['MahTaskNavigator', 'MahRequirementBridge.node']) {
+  const archs = execFileSync('/usr/bin/lipo', ['-archs', path.join(app, 'Contents/Resources', binary)], { encoding: 'utf8' });
+  assert.match(archs, /arm64/); assert.match(archs, /x86_64/);
+}
 const archive = path.join(app, 'Contents/Resources/app.asar');
 assert.equal(JSON.parse(extractFile(archive, 'package.json').toString()).version, manifest.version);
 assert.equal(createHash('sha256').update(extractFile(archive, 'src/main.js')).digest('hex'), manifest.source_main_sha256);

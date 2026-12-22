@@ -1,6 +1,6 @@
 {
   "name": "opportunity-pet",
-  "version": "0.1.8",
+  "version": "0.1.9-beta.1",
   "description": "A desktop scout pet that brings product opportunities back for review.",
   "main": "src/main.js",
   "scripts": {
@@ -23,7 +23,9 @@
     "dist:dir": "electron-builder --dir",
     "bundle:mah": "node scripts/build-mah-project.js",
     "dist:dir:signed": "node scripts/check-mac-release-prereqs.js && electron-builder --config electron-builder.signed.cjs --dir --publish never",
-    "dist:signed": "node scripts/check-mac-release-prereqs.js && electron-builder --config electron-builder.signed.cjs --publish never"
+    "dist:signed": "node scripts/check-mac-release-prereqs.js && electron-builder --config electron-builder.signed.cjs --publish never",
+    "dist:dir:beta": "electron-builder --config electron-builder.beta.cjs --dir --publish never",
+    "bundle:mah:beta": "node scripts/build-mah-project.js --beta --out release/OpportunityPet-beta.zip"
   },
   "keywords": [
     "desktop-pet",

@@ -8,17 +8,17 @@
 
 An open-source desktop companion and opportunity-scouting project for MAH.
 
-[Download MAH](https://mah.bot/download) · [Download Opportunity Pet (.zip)](https://github.com/TIEGUO-coder/opportunity-pet/releases/latest/download/OpportunityPet.zip) · [Get Started](#get-started) · [Features](#features) · [Customize & Extend](#customize--extend) · [Contributing](#contributing) · [License & Privacy](#license--privacy) · [Issues](https://github.com/TIEGUO-coder/opportunity-pet/issues) · [MIT](./LICENSE)
+[Download MAH](https://mah.bot/download) · [Download Opportunity Pet (.zip)](https://github.com/TIEGUO-coder/opportunity-pet/releases/download/mah-beta-v0.1.9-beta.1/OpportunityPet-beta.zip) · [Get Started](#get-started) · [Features](#features) · [Customize & Extend](#customize--extend) · [Contributing](#contributing) · [License & Privacy](#license--privacy) · [Issues](https://github.com/TIEGUO-coder/opportunity-pet/issues) · [MIT](./LICENSE)
 
 <br />
 
 [![Step 1: Download MAH](https://img.shields.io/badge/1._Download_MAH-mah.bot-0A66E6?style=for-the-badge)](https://mah.bot/download)
 &nbsp;
-[![Step 2: Download Opportunity Pet](https://img.shields.io/badge/2._Download_Opportunity_Pet-Ready--to--Open_ZIP-111827?style=for-the-badge)](https://github.com/TIEGUO-coder/opportunity-pet/releases/latest/download/OpportunityPet.zip)
+[![Step 2: Download Opportunity Pet](https://img.shields.io/badge/2._Download_Opportunity_Pet-Ready--to--Open_ZIP-111827?style=for-the-badge)](https://github.com/TIEGUO-coder/opportunity-pet/releases/download/mah-beta-v0.1.9-beta.1/OpportunityPet-beta.zip)
 
 **MAH is required to use Opportunity Pet.**
 
-<sub>Download and install <a href="https://mah.bot/download">MAH from mah.bot</a>, complete account setup, unzip <code>OpportunityPet.zip</code>, then choose <strong>Open Project</strong> in MAH and click <strong>Open Iron</strong>. The Mac project pack includes the desktop runtime — no terminal, Node.js or npm installation is needed.</sub>
+<sub>Download and install <a href="https://mah.bot/download">MAH from mah.bot</a>, complete account setup, unzip <code>OpportunityPet-beta.zip</code>, then choose <strong>Open Project</strong> in MAH and click <strong>Open Iron</strong>. The Mac project pack includes the desktop runtime — no terminal, Node.js or npm installation is needed.</sub>
 
 </div>
 
@@ -46,6 +46,21 @@ https://github.com/user-attachments/assets/ddb2ec7e-aa8b-492b-a4a0-2f354054a282
 
 Choose your role and interests, then select **Start scouting**. The pet starts one search immediately and configures daily searches for 9:00 AM in your local timezone. Cards show real results, search progress or an honest empty/blocked state. You can pause daily searches from the card.
 
+## Unnotarized Beta: First Open on macOS
+
+The current download is **0.1.9-beta.1**, an **unnotarized beta for trusted testers**. It is not Developer ID signed or notarized by Apple, so macOS may block the first launch.
+
+1. Install [MAH](https://mah.bot/download), extract **OpportunityPet-beta.zip**, and keep the whole **OpportunityPet** folder together.
+2. In MAH, open that outer folder and click **Open Iron**. If macOS says Apple cannot verify **Opportunity Pet.app**, choose **Done**.
+3. Open **System Settings → Privacy & Security**, scroll to the message about Opportunity Pet, and click **Open Anyway**. Authenticate if asked, then confirm **Open**.
+4. Return to MAH and click **Open Iron** again if needed. Choose your role and interests when Iron appears.
+
+Only continue if you trust this repository and the downloaded app. These are [Apple's app-specific first-open steps](https://support.apple.com/en-us/102445); no Terminal commands or system-wide security changes are required. If macOS says the app **will damage your computer** or **is damaged**, stop and report the message. Managed Macs may require administrator approval.
+
+For requirement prefill, separately allow this copy of **Opportunity Pet** in **Privacy & Security → Accessibility**. The beta does not submit proposals, approve requirements or enable Automatic Evolution for you.
+
+[Download the beta](https://github.com/TIEGUO-coder/opportunity-pet/releases/tag/mah-beta-v0.1.9-beta.1) · [Complete English download guide](docs/beta-first-open.md). The same guide is included as **runtime/FIRST_OPEN.md** and as a release attachment. The formal Developer ID signing/notarization release process remains separate.
+
 ## Get Started
 
 ### 1. Install MAH
@@ -56,13 +71,13 @@ MAH is the required runtime for live research and agent work. Install it, comple
 
 ### 2. Download the MAH project pack
 
-Download [OpportunityPet.zip](https://github.com/TIEGUO-coder/opportunity-pet/releases/latest/download/OpportunityPet.zip) from the release assets and extract it. Keep the whole **OpportunityPet** folder together, including hidden project files and the `runtime` folder. Choose this named release asset rather than **Code → Download ZIP** or the automatic source archives.
+Download [OpportunityPet-beta.zip](https://github.com/TIEGUO-coder/opportunity-pet/releases/download/mah-beta-v0.1.9-beta.1/OpportunityPet-beta.zip) from the release assets and extract it. Keep the whole **OpportunityPet** folder together, including hidden project files and the `runtime` folder. Choose this named release asset rather than **Code → Download ZIP** or the automatic source archives.
 
 The ready-to-open project pack currently supports macOS on Apple Silicon and Intel. The MAH CLI connection and automatic task navigation use the macOS installation. The separate `v0.1.2` app installers are older demos. Developers can still [run the current source](#for-developers-run-from-source).
 
 ### 3. Open it in MAH
 
-In MAH, choose **Open Project**, select the outer **OpportunityPet** folder and click **Open Iron** in the project sidebar. That entry opens the bundled desktop program. Downloading or opening the folder in Finder alone does not launch Iron. The community app is ad-hoc signed rather than notarized; macOS may require first-open approval.
+In MAH, choose **Open Project**, select the outer **OpportunityPet** folder and click **Open Iron** in the project sidebar. That entry opens the bundled desktop program. Downloading or opening the folder in Finder alone does not launch Iron. This beta is not notarized by Apple; follow the first-open steps above if macOS blocks it.
 
 On first launch, start with Iron. Choose your role and interests, or select **Skip and start scouting**. Your companion appears on the desktop; you do not need to create a personal pet first.
 

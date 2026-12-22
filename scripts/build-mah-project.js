@@ -13,7 +13,7 @@ function git(cwd, args) {
   }, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
 
-function buildProject({ sourceRoot, appPath, output, templateRoot = path.join(__dirname, '../distribution/mah-project') }) {
+function buildProject({ sourceRoot, appPath, output, beta = false, templateRoot = path.join(__dirname, '../distribution/mah-project') }) {
   sourceRoot = fs.realpathSync(sourceRoot);
   appPath = fs.realpathSync(appPath);
   if (!fs.existsSync(path.join(appPath, 'Contents/MacOS/Opportunity Pet'))) throw new Error('A built macOS Opportunity Pet.app is required.');
@@ -36,10 +36,12 @@ function buildProject({ sourceRoot, appPath, output, templateRoot = path.join(__
     fs.mkdirSync(path.join(root, 'runtime'), { recursive: true });
     const packagedApp = path.join(root, 'runtime/Opportunity Pet.app');
     const signedRelease = process.env.REQUIRE_NOTARIZED_RELEASE === '1';
+    if (beta && signedRelease) throw new Error('An unnotarized beta cannot be labelled as a notarized release.');
     if (signedRelease) require('./verify-mac-release').verifyMacRelease(appPath);
     // Preserve the original Developer ID signature and stapled ticket. Never re-sign a copied app.
     execFileSync('/usr/bin/ditto', ['--rsrc', '--extattr', appPath, packagedApp], { stdio: 'pipe' });
     if (signedRelease) require('./verify-mac-release').verifyMacRelease(packagedApp);
+    if (beta) fs.copyFileSync(path.join(sourceRoot, 'docs/beta-first-open.md'), path.join(root, 'runtime/FIRST_OPEN.md'));
     const { extractFile } = require('@electron/asar');
     const archive = path.join(appPath, 'Contents/Resources/app.asar');
     const builtPackage = JSON.parse(extractFile(archive, 'package.json').toString());
@@ -48,6 +50,7 @@ function buildProject({ sourceRoot, appPath, output, templateRoot = path.join(__
     const sourceMainHash = createHash('sha256').update(fs.readFileSync(path.join(component, 'src/main.js'))).digest('hex');
     if (createHash('sha256').update(extractFile(archive, 'src/main.js')).digest('hex') !== sourceMainHash) throw new Error('Built app and source entry differ.');
     fs.writeFileSync(path.join(root, 'bundle-manifest.json'), JSON.stringify({ schema_version: 1,
+      distribution: { channel: beta ? 'beta' : signedRelease ? 'stable' : 'development', notarized: signedRelease },
       version: builtPackage.version, source_commit: sourceCommit, platform: 'darwin', arch: 'universal',
       app_path: 'runtime/Opportunity Pet.app', source_main_sha256: sourceMainHash }, null, 2) + '\n');
     git(root, ['init', '--quiet', '--initial-branch=main']);
@@ -82,6 +85,7 @@ if (require.main === module) {
     const sourceRoot = option('--source', path.resolve(__dirname, '..'));
     console.log(JSON.stringify(buildProject({ sourceRoot,
       appPath: option('--app', path.join(sourceRoot, 'release/mac-universal/Opportunity Pet.app')),
+      beta: args.includes('--beta'),
       output: option('--out', path.join(sourceRoot, 'release/OpportunityPet.zip')) }), null, 2));
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
