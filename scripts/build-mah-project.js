@@ -41,6 +41,14 @@ function buildProject({ sourceRoot, appPath, output, beta = false, templateRoot 
     // Preserve the original Developer ID signature and stapled ticket. Never re-sign a copied app.
     execFileSync('/usr/bin/ditto', ['--rsrc', '--extattr', appPath, packagedApp], { stdio: 'pipe' });
     if (signedRelease) require('./verify-mac-release').verifyMacRelease(packagedApp);
+    if (beta) {
+      // A beta uses only ad-hoc integrity signatures, not a Developer ID identity.
+      for (const binary of ['MahTaskNavigator', 'MahRequirementBridge.node']) {
+        execFileSync('/usr/bin/codesign', ['--force', '--sign', '-', path.join(packagedApp, 'Contents/Resources', binary)], { stdio: 'pipe' });
+      }
+      execFileSync('/usr/bin/codesign', ['--force', '--deep', '--sign', '-', '--identifier', 'com.tieguocoder.opportunitypet', packagedApp], { stdio: 'pipe' });
+      execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', packagedApp], { stdio: 'pipe' });
+    }
     if (beta) fs.copyFileSync(path.join(sourceRoot, 'docs/beta-first-open.md'), path.join(root, 'runtime/FIRST_OPEN.md'));
     const { extractFile } = require('@electron/asar');
     const archive = path.join(appPath, 'Contents/Resources/app.asar');

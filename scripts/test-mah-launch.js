@@ -121,7 +121,7 @@ assert.deepEqual(compactHandoff(payload).scoutingPreferences, {
   let animationCancellations = 0;
   const context = vm.createContext({
     currentLead: payload.opportunity, approveLead: button, leadCard: card,
-    workflowRestoreToken: 0,
+    workflowRestoreToken: 0, requirementHandoffFailures: new Map(),
     PENDING_MAH_KEY: 'pending',
     localStorage: { getItem: (key) => store.get(key), setItem: (key, value) => store.set(key, value) },
     document: { getElementById: () => status },

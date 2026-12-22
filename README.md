@@ -8,13 +8,13 @@
 
 An open-source desktop companion and opportunity-scouting project for MAH.
 
-[Download MAH](https://mah.bot/download) · [Download Opportunity Pet (.zip)](https://github.com/TIEGUO-coder/opportunity-pet/releases/download/mah-beta-v0.1.9-beta.1/OpportunityPet-beta.zip) · [Get Started](#get-started) · [Features](#features) · [Customize & Extend](#customize--extend) · [Contributing](#contributing) · [License & Privacy](#license--privacy) · [Issues](https://github.com/TIEGUO-coder/opportunity-pet/issues) · [MIT](./LICENSE)
+[Download MAH](https://mah.bot/download) · [Download Opportunity Pet (.zip)](https://github.com/TIEGUO-coder/opportunity-pet/releases/download/mah-beta-v0.1.9-beta.2/OpportunityPet-beta.zip) · [Get Started](#get-started) · [Features](#features) · [Customize & Extend](#customize--extend) · [Contributing](#contributing) · [License & Privacy](#license--privacy) · [Issues](https://github.com/TIEGUO-coder/opportunity-pet/issues) · [MIT](./LICENSE)
 
 <br />
 
 [![Step 1: Download MAH](https://img.shields.io/badge/1._Download_MAH-mah.bot-0A66E6?style=for-the-badge)](https://mah.bot/download)
 &nbsp;
-[![Step 2: Download Opportunity Pet](https://img.shields.io/badge/2._Download_Opportunity_Pet-Ready--to--Open_ZIP-111827?style=for-the-badge)](https://github.com/TIEGUO-coder/opportunity-pet/releases/download/mah-beta-v0.1.9-beta.1/OpportunityPet-beta.zip)
+[![Step 2: Download Opportunity Pet](https://img.shields.io/badge/2._Download_Opportunity_Pet-Ready--to--Open_ZIP-111827?style=for-the-badge)](https://github.com/TIEGUO-coder/opportunity-pet/releases/download/mah-beta-v0.1.9-beta.2/OpportunityPet-beta.zip)
 
 **MAH is required to use Opportunity Pet.**
 
@@ -48,7 +48,7 @@ Choose your role and interests, then select **Start scouting**. The pet starts o
 
 ## Unnotarized Beta: First Open on macOS
 
-The current download is **0.1.9-beta.1**, an **unnotarized beta for trusted testers**. It is not Developer ID signed or notarized by Apple, so macOS may block the first launch.
+The current download is **0.1.9-beta.2**, an **unnotarized beta for trusted testers**. It is not Developer ID signed or notarized by Apple, so macOS may block the first launch.
 
 1. Install [MAH](https://mah.bot/download), extract **OpportunityPet-beta.zip**, and keep the whole **OpportunityPet** folder together.
 2. In MAH, open that outer folder and click **Open Iron**. If macOS says Apple cannot verify **Opportunity Pet.app**, choose **Done**.
@@ -59,7 +59,7 @@ Only continue if you trust this repository and the downloaded app. These are [Ap
 
 For requirement prefill, separately allow this copy of **Opportunity Pet** in **Privacy & Security → Accessibility**. The beta does not submit proposals, approve requirements or enable Automatic Evolution for you.
 
-[Download the beta](https://github.com/TIEGUO-coder/opportunity-pet/releases/tag/mah-beta-v0.1.9-beta.1) · [Complete English download guide](docs/beta-first-open.md). The same guide is included as **runtime/FIRST_OPEN.md** and as a release attachment. The formal Developer ID signing/notarization release process remains separate.
+[Download the beta](https://github.com/TIEGUO-coder/opportunity-pet/releases/tag/mah-beta-v0.1.9-beta.2) · [Complete English download guide](docs/beta-first-open.md). The same guide is included as **runtime/FIRST_OPEN.md** and as a release attachment. The formal Developer ID signing/notarization release process remains separate.
 
 ## Get Started
 
@@ -71,7 +71,7 @@ MAH is the required runtime for live research and agent work. Install it, comple
 
 ### 2. Download the MAH project pack
 
-Download [OpportunityPet-beta.zip](https://github.com/TIEGUO-coder/opportunity-pet/releases/download/mah-beta-v0.1.9-beta.1/OpportunityPet-beta.zip) from the release assets and extract it. Keep the whole **OpportunityPet** folder together, including hidden project files and the `runtime` folder. Choose this named release asset rather than **Code → Download ZIP** or the automatic source archives.
+Download [OpportunityPet-beta.zip](https://github.com/TIEGUO-coder/opportunity-pet/releases/download/mah-beta-v0.1.9-beta.2/OpportunityPet-beta.zip) from the release assets and extract it. Keep the whole **OpportunityPet** folder together, including hidden project files and the `runtime` folder. Choose this named release asset rather than **Code → Download ZIP** or the automatic source archives.
 
 The ready-to-open project pack currently supports macOS on Apple Silicon and Intel. The MAH CLI connection and automatic task navigation use the macOS installation. The separate `v0.1.2` app installers are older demos. Developers can still [run the current source](#for-developers-run-from-source).
 

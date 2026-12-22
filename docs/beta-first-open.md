@@ -1,6 +1,6 @@
-# Opportunity Pet 0.1.9-beta.1 — Unnotarized Beta
+# Opportunity Pet 0.1.9-beta.2 — Unnotarized Beta
 
-This prerelease is for small-group testing. It is **not Developer ID signed or notarized by Apple**. macOS may block the first launch. Continue only if you trust this repository and the downloaded package. The beta does not require an Apple Developer membership for testers.
+This prerelease is for small-group testing. It is **not Developer ID signed or notarized by Apple**. The app has an ad-hoc integrity signature only; this is not an Apple-verified developer identity. macOS may block the first launch. Continue only if you trust this repository and the downloaded package. The beta does not require an Apple Developer membership for testers.
 
 ## Download
 

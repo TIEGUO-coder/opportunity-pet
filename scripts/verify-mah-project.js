@@ -41,6 +41,7 @@ assert.match(git(root, 'show', '-s', '--format=%B', coordination), new RegExp(`M
 assert.equal(fs.existsSync(path.join(root, '.mah')), false, 'No personal runtime or task history is bundled.');
 assert.equal(fs.existsSync(path.join(component, '.git/objects/info/alternates')), false);
 const app = path.join(root, manifest.app_path);
+if (process.env.OPPORTUNITY_PET_BETA === '1') execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', app], { stdio: 'pipe' });
 assert.equal(findMahProjectRoot(path.join(app, 'Contents/Resources/app.asar')), root, 'Bundled app binds to the extracted project without a machine-specific path.');
 const architectures = execFileSync('/usr/bin/lipo', ['-archs', path.join(app, 'Contents/MacOS/Opportunity Pet')], { encoding: 'utf8' });
 assert.match(architectures, /arm64/);
