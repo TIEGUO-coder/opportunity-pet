@@ -34,8 +34,12 @@ function buildProject({ sourceRoot, appPath, output, templateRoot = path.join(__
     fs.rmSync(path.join(component, '.git/logs'), { recursive: true, force: true });
     if (fs.existsSync(path.join(component, '.git/objects/info/alternates'))) throw new Error('Component must not depend on the build machine object store.');
     fs.mkdirSync(path.join(root, 'runtime'), { recursive: true });
-    fs.cpSync(appPath, path.join(root, 'runtime/Opportunity Pet.app'), { recursive: true, verbatimSymlinks: true });
-    execFileSync('/usr/bin/codesign', ['--force', '--deep', '--sign', '-', '--preserve-metadata=entitlements,requirements,flags', path.join(root, 'runtime/Opportunity Pet.app')], { stdio: 'pipe' });
+    const packagedApp = path.join(root, 'runtime/Opportunity Pet.app');
+    const signedRelease = process.env.REQUIRE_NOTARIZED_RELEASE === '1';
+    if (signedRelease) require('./verify-mac-release').verifyMacRelease(appPath);
+    // Preserve the original Developer ID signature and stapled ticket. Never re-sign a copied app.
+    execFileSync('/usr/bin/ditto', ['--rsrc', '--extattr', appPath, packagedApp], { stdio: 'pipe' });
+    if (signedRelease) require('./verify-mac-release').verifyMacRelease(packagedApp);
     const { extractFile } = require('@electron/asar');
     const archive = path.join(appPath, 'Contents/Resources/app.asar');
     const builtPackage = JSON.parse(extractFile(archive, 'package.json').toString());

@@ -14,14 +14,16 @@
     "check:entry": "electron scripts/test-single-card-entry.js",
     "check:playback": "electron scripts/test-pet-playback.js",
     "mah:autostart": "node scripts/mah-autostart.js",
-    "check": "node scripts/verify-assets.js && node scripts/test-pet-generation.js && node scripts/test-pet-animation-timing.js && node scripts/test-window-layout.js && node scripts/test-result-close-safety.js && node scripts/test-scout-preferences.js && node scripts/test-creator-store-blueprint.js && node scripts/test-creator-store-product.js && node scripts/test-mah-integration.js && node scripts/test-mah-scout-setup.js && node scripts/test-mah-scout.js && node scripts/test-opportunity-progress.js && node scripts/test-mah-requirement.js && node scripts/test-mah-launch.js && node scripts/test-mah-task-navigation.js && node scripts/test-mah-pet-creation.js",
+    "check": "node scripts/verify-assets.js && node scripts/test-pet-generation.js && node scripts/test-pet-animation-timing.js && node scripts/test-window-layout.js && node scripts/test-result-close-safety.js && node scripts/test-scout-preferences.js && node scripts/test-creator-store-blueprint.js && node scripts/test-creator-store-product.js && node scripts/test-mah-integration.js && node scripts/test-mah-scout-setup.js && node scripts/test-mah-scout.js && node scripts/test-opportunity-progress.js && node scripts/test-mah-requirement.js && node scripts/test-mah-launch.js && node scripts/test-mah-task-navigation.js && node scripts/test-mah-pet-creation.js && node scripts/test-mac-release.js",
     "check:local-fallback": "electron scripts/test-local-cartoon-fallback.js",
     "capture:demo": "electron scripts/capture-demo-screenshots.js",
     "capture:gif": "electron scripts/create-readme-demo-gif.js",
     "capture:scout": "electron scripts/capture-real-scout-gif.js",
     "dist": "electron-builder --publish never",
     "dist:dir": "electron-builder --dir",
-    "bundle:mah": "node scripts/build-mah-project.js"
+    "bundle:mah": "node scripts/build-mah-project.js",
+    "dist:dir:signed": "node scripts/check-mac-release-prereqs.js && electron-builder --config electron-builder.signed.cjs --dir --publish never",
+    "dist:signed": "node scripts/check-mac-release-prereqs.js && electron-builder --config electron-builder.signed.cjs --publish never"
   },
   "keywords": [
     "desktop-pet",

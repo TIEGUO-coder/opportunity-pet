@@ -33,13 +33,37 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Require signing credentials for Mac downloads
+        if: runner.os == 'macOS'
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: node scripts/check-mac-release-prereqs.js
+
       - name: Install dependencies
         run: npm ci
 
       - name: Verify pet assets and generation handoff
         run: npm run check
 
-      - name: Build desktop package
+      - name: Build signed and notarized Mac downloads
+        if: runner.os == 'macOS'
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          npm run dist:signed -- ${{ matrix.build-args }}
+          node scripts/verify-mac-release.js "release/mac-arm64/Opportunity Pet.app"
+          node scripts/verify-mac-release.js "release/mac/Opportunity Pet.app"
+
+      - name: Build other desktop packages
+        if: runner.os != 'macOS'
         run: npm run dist -- ${{ matrix.build-args }}
 
       - name: Upload build artifact

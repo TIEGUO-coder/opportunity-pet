@@ -36,6 +36,7 @@ assert.equal(findMahProjectRoot(path.join(app, 'Contents/Resources/app.asar')), 
 const architectures = execFileSync('/usr/bin/lipo', ['-archs', path.join(app, 'Contents/MacOS/Opportunity Pet')], { encoding: 'utf8' });
 assert.match(architectures, /arm64/);
 assert.match(architectures, /x86_64/);
+if (process.env.REQUIRE_NOTARIZED_RELEASE === '1') require('./verify-mac-release').verifyMacRelease(app);
 const archive = path.join(app, 'Contents/Resources/app.asar');
 assert.equal(JSON.parse(extractFile(archive, 'package.json').toString()).version, manifest.version);
 assert.equal(createHash('sha256').update(extractFile(archive, 'src/main.js')).digest('hex'), manifest.source_main_sha256);
