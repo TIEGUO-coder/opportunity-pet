@@ -25,7 +25,7 @@ jobs:
         run: |
           mkdir -p release
           git archive --format=zip --prefix=OpportunityPet-source/ --output=release/OpportunityPet-source.zip HEAD
-          shasum -a 256 release/OpportunityPet-source.zip > release/OpportunityPet-source.zip.sha256
+          (cd release && shasum -a 256 OpportunityPet-source.zip > OpportunityPet-source.zip.sha256)
           cp docs/source-setup.md release/SOURCE_SETUP.md
           unzip -l release/OpportunityPet-source.zip > release/source-files.txt
           node - <<'NODE'
