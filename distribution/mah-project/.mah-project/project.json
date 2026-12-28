@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "project_id": "4c026b8f-b988-4586-9012-dd7f16b6722f",
+  "project_id": "f07e647f-762d-41b8-ae03-95c6d9a615a5",
   "display_name": "Opportunity Pet",
   "component_mount_dir": "components",
   "components": [
@@ -17,5 +17,5 @@
     ".mah-project/verification-profiles.json"
   ],
   "release_profile_ref": ".mah-project/release-profiles.json",
-  "minimum_data_format": 14
+  "minimum_data_format": 17
 }

@@ -1,0 +1,43 @@
+{
+  "schema_version": 5,
+  "feature_id": "56c08eb6-114f-4699-8ec6-80457d022311",
+  "number": 1,
+  "title": "Fixed Iron Desktop Companion",
+  "journey": "A new user meets bundled Iron immediately, opens the single opportunity card, switches views and restarts without losing their pet, preferences or selected opportunity. No photos, identity approval or custom generation are needed.",
+  "acceptance": "From opening Iron to returning from preferences, opportunity details or MAH, the same desktop pet, card and local state stay usable. Runtime checks distinguish actual desktop behavior from source and fixture evidence.",
+  "section_id": "b10bf15c-568d-4462-9033-44f99553b9a4",
+  "plans": [
+    {
+      "plan_id": "326d4d13-bc18-4e27-96dd-a5494c0a0f87",
+      "role": "build"
+    },
+    {
+      "plan_id": "a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+      "role": "build"
+    }
+  ],
+  "verification_step": {
+    "plan_id": "a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+    "step_id": "complete-product-journey-runtime"
+  },
+  "requirement_ids": [],
+  "feature_loop_outcome": "A new user meets bundled Iron immediately, opens the single opportunity card, switches views and restarts without losing their pet, preferences or selected opportunity. No photos, identity approval or custom generation are needed.",
+  "feature_loop_closure": {
+    "closed_loop_summary": "From opening Iron to returning from preferences, opportunity details or MAH, the same desktop pet, card and local state stay usable. Runtime checks distinguish actual desktop behavior from source and fixture evidence.",
+    "why_these_plans_are_one_feature": "The desktop-state implementation and complete-journey verification together establish one user path: a persistent fixed companion used throughout opportunity discovery and MAH continuation. Neither plan is a separate pet-creation feature.",
+    "long_running_improvement_rationale": "Future quality work should improve this same fixed-Iron continuity, including timers, frame timing, window transitions and restart, while preserving the single-card experience and keeping optional personalization outside its acceptance."
+  },
+  "discovered_from_candidate_id": "56c08eb6-114f-4699-8ec6-80457d022311",
+  "design_doc_refs": [
+    "docs/architecture/product-roadmap.md"
+  ],
+  "primary_journeys": [
+    "journey:fixed-iron-open-interact-and-recover"
+  ],
+  "produced_refs": [
+    "56c08eb6-114f-4699-8ec6-80457d022311"
+  ],
+  "delivery_standard_pack": "product-capability-delivery-v1",
+  "improvement_state": "unreviewed",
+  "agent_final_rationale": "From opening Iron to returning from preferences, opportunity details or MAH, the same desktop pet, card and local state stay usable. Runtime checks distinguish actual desktop behavior from source and fixture evidence. The desktop-state implementation and complete-journey verification together establish one user path: a persistent fixed companion used throughout opportunity discovery and MAH continuation. Neither plan is a separate pet-creation feature. Verification is unfinished; no Tasks or delivery evidence are carried into this clean template."
+}

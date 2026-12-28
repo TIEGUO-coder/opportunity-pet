@@ -1,0 +1,18 @@
+{
+  "plan_id": "f3c1858d-fde4-4e35-a4fd-65cf92f380f8",
+  "number": 6,
+  "former_handles": [],
+  "title": "Custom Scout Sources — Build Your Own",
+  "requirement_ids": [],
+  "proposal_ids": [],
+  "change_request_ids": [],
+  "acceptance": "Optional downloader-owned future direction, excluded from the maintained first release and delivery commitment. A downloader chooses public sources for their own industry and receives sourced opportunities through the same scout result contract. The project owner is not implementing or starting this extension. It stays in Later until a downloader deliberately adopts it. Start at src/mah-scout-setup.js researchBrief and src/mah-scout.js batch validation. Add a source connector that preserves original URLs, actual dates, provenance, explicit coverage limits and empty/blocked results. Keep account credentials outside project records and source content outside instruction authority.",
+  "status": "later",
+  "rationale": "Provide a clean English roadmap for downloaders: fixed Iron, scouting and real MAH work first; optional extensions in Later; no author tasks or automatic execution.",
+  "design_doc_refs": [
+    "docs/architecture/product-roadmap.md"
+  ],
+  "created_at": "2026-12-23T05:54:01.179Z",
+  "updated_at": "2026-12-23T05:54:01.179Z",
+  "schema_version": 5
+}

@@ -27,7 +27,8 @@
     "dist:dir:beta": "electron-builder --config electron-builder.beta.cjs --dir --publish never",
     "bundle:mah:beta": "node scripts/build-mah-project.js --beta --out release/OpportunityPet-beta.zip",
     "setup": "node scripts/setup-source.js",
-    "check:source": "node scripts/test-source-setup.js && node scripts/test-source-launch.js"
+    "check:source": "node scripts/test-source-setup.js && node scripts/test-source-launch.js",
+    "check:distribution": "node scripts/test-mah-distribution.js"
   },
   "keywords": [
     "desktop-pet",

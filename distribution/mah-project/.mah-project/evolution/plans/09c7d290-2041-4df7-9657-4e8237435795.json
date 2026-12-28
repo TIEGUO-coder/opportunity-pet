@@ -1,0 +1,18 @@
+{
+  "plan_id": "09c7d290-2041-4df7-9657-4e8237435795",
+  "number": 7,
+  "former_handles": [],
+  "title": "Personal Workflows — Build Your Own",
+  "requirement_ids": [],
+  "proposal_ids": [],
+  "change_request_ids": [],
+  "acceptance": "Optional downloader-owned future direction, excluded from the maintained first release and delivery commitment. A downloader continues a selected opportunity through their own research, software, design or content workflow and retrieves an identifiable usable result. The project owner is not implementing or starting this extension. It stays in Later until a downloader deliberately adopts it. Start at src/mah-project.js opportunity submission and src/mah-requirement.js requirement handoff. Extend the supported MAH task boundary with a clear first deliverable and recoverable receipt; preserve evidence, deduplication, retry and publication/payment approvals.",
+  "status": "later",
+  "rationale": "Provide a clean English roadmap for downloaders: fixed Iron, scouting and real MAH work first; optional extensions in Later; no author tasks or automatic execution.",
+  "design_doc_refs": [
+    "docs/architecture/product-roadmap.md"
+  ],
+  "created_at": "2026-12-23T05:54:04.779Z",
+  "updated_at": "2026-12-23T05:54:04.779Z",
+  "schema_version": 5
+}

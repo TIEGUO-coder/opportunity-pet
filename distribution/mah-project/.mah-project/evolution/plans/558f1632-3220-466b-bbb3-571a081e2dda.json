@@ -1,0 +1,18 @@
+{
+  "plan_id": "558f1632-3220-466b-bbb3-571a081e2dda",
+  "number": 5,
+  "former_handles": [],
+  "title": "Personalized Pet — Build Your Own",
+  "requirement_ids": [],
+  "proposal_ids": [],
+  "change_request_ids": [],
+  "acceptance": "Optional future direction for downloaders, outside the maintained first-release commitment. A downloader may use their own photos to create the same animal, approve its identity, build a complete action pack and verify interruption and restart recovery. This plan stays in Later until its new owner deliberately chooses to implement it. It is not a prerequisite for fixed Iron, opportunity scouting, MAH execution or first-release acceptance.",
+  "status": "later",
+  "rationale": "Provide a clean English roadmap for downloaders: fixed Iron, scouting and real MAH work first; optional extensions in Later; no author tasks or automatic execution.",
+  "design_doc_refs": [
+    "docs/architecture/product-roadmap.md"
+  ],
+  "created_at": "2026-12-23T05:53:57.063Z",
+  "updated_at": "2026-12-23T05:53:57.063Z",
+  "schema_version": 5
+}

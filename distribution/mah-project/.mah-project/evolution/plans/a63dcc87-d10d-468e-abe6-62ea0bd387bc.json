@@ -1,0 +1,18 @@
+{
+  "plan_id": "a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+  "number": 4,
+  "former_handles": [],
+  "title": "Download and Experience Iron → Scout → MAH",
+  "requirement_ids": [],
+  "proposal_ids": [],
+  "change_request_ids": [],
+  "acceptance": "Verify one clean download from opening its MAH project to fixed Iron, explicit scouting, source review, selected opportunity, real MAH work and an openable useful result. Cover setup, retry, restart and duplicate prevention on one identified build. No photos or personalized-pet generation is required. Tasks are initially empty; the project supplies English plans and features, with optional downloader extensions in Later. Opening the project alone starts no task or research.",
+  "status": "ready",
+  "rationale": "Provide a clean English roadmap for downloaders: fixed Iron, scouting and real MAH work first; optional extensions in Later; no author tasks or automatic execution.",
+  "design_doc_refs": [
+    "docs/architecture/product-roadmap.md"
+  ],
+  "created_at": "2026-12-23T05:53:53.795Z",
+  "updated_at": "2026-12-23T05:53:53.795Z",
+  "schema_version": 5
+}

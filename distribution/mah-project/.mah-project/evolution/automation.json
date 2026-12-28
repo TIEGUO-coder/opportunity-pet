@@ -1,5 +1,79 @@
 {
   "schema_version": 4,
   "automation_enabled": false,
-  "auto_release_between_rounds": false
+  "auto_release_between_rounds": false,
+  "workflows": {
+    "implementation": {
+      "enabled": true,
+      "max_plans_per_round": 1
+    },
+    "discovery": {
+      "enabled": true,
+      "every_n_rounds": 5,
+      "web_research_enabled": false,
+      "signal_budget": {
+        "plan_state": {
+          "max_items": 4,
+          "max_content_chars": 700
+        },
+        "ceg_traces": {
+          "max_items": 4,
+          "max_content_chars": 700
+        },
+        "metrics_observations": {
+          "max_items": 12,
+          "max_content_chars": 700
+        },
+        "capability_health": {
+          "max_items": 4,
+          "max_content_chars": 700
+        },
+        "human_need": {
+          "max_items": 4,
+          "max_content_chars": 700
+        },
+        "incident_escalations": {
+          "max_items": 4,
+          "max_content_chars": 700
+        },
+        "help_case": {
+          "max_items": 4,
+          "max_content_chars": 700
+        },
+        "historical_reference": {
+          "max_items": 4,
+          "max_content_chars": 700
+        },
+        "knowledge_writeback": {
+          "max_items": 4,
+          "max_content_chars": 700
+        },
+        "cross_project_observations": {
+          "max_items": 10,
+          "max_content_chars": 700
+        },
+        "bug_state": {
+          "max_items": 4,
+          "max_content_chars": 700
+        }
+      },
+      "max_proposals_per_activation": 1
+    },
+    "review": {
+      "enabled": true,
+      "max_features_per_round": 1
+    },
+    "bug_fixing": {
+      "enabled": true,
+      "max_bugs_per_round": 1
+    },
+    "improvement": {
+      "enabled": true,
+      "max_features_per_round": 1
+    },
+    "maintenance": {
+      "enabled": true,
+      "max_evidence_groups_per_activation": 1
+    }
+  }
 }

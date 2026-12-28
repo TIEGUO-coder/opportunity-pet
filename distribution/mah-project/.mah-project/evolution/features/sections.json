@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "sections": [
+    {
+      "section_id": "b10bf15c-568d-4462-9033-44f99553b9a4",
+      "label": "Core Experience",
+      "order": 1
+    },
+    {
+      "section_id": "3067fa39-44a6-4320-af30-c45acc5d0161",
+      "label": "Future Directions — Build Your Own",
+      "order": 2
+    }
+  ]
+}

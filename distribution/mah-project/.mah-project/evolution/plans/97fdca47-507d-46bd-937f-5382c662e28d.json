@@ -1,0 +1,18 @@
+{
+  "plan_id": "97fdca47-507d-46bd-937f-5382c662e28d",
+  "number": 9,
+  "former_handles": [],
+  "title": "Additional Platforms and Integrations — Build Your Own",
+  "requirement_ids": [],
+  "proposal_ids": [],
+  "change_request_ids": [],
+  "acceptance": "Optional downloader-owned future direction, excluded from the maintained first release and delivery commitment. A downloader ports the complete Iron-to-opportunity-to-MAH journey to a chosen additional platform or connects a chosen external tool. The project owner is not implementing or starting this extension. It stays in Later until a downloader deliberately adopts it. Start at package.json platform builds, scripts/build-mah-project.js distribution and src/mah-task-navigation.js platform boundary. Choose one target, preserve supported task receipts and local state, and declare unsupported navigation honestly. Do not advertise a platform until its actual packaged journey is verified.",
+  "status": "later",
+  "rationale": "Provide a clean English roadmap for downloaders: fixed Iron, scouting and real MAH work first; optional extensions in Later; no author tasks or automatic execution.",
+  "design_doc_refs": [
+    "docs/architecture/product-roadmap.md"
+  ],
+  "created_at": "2026-12-23T05:54:11.368Z",
+  "updated_at": "2026-12-23T05:54:11.368Z",
+  "schema_version": 5
+}

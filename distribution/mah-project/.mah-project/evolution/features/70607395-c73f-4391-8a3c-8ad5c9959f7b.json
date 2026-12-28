@@ -1,0 +1,43 @@
+{
+  "schema_version": 5,
+  "feature_id": "70607395-c73f-4391-8a3c-8ad5c9959f7b",
+  "number": 2,
+  "title": "Daily Opportunity Scout",
+  "journey": "With Iron already available, a user chooses or explicitly skips role and interests, starts scouting, inspects original demand evidence and risks, and saves or skips an opportunity. Empty, partial, blocked and cached results remain honest and state survives restart.",
+  "acceptance": "Explicit scouting starts with the user choice and ends with an understandable sourced opportunity or a truthful no-result state. Preferences, feedback, freshness and the current selection remain recoverable without custom-pet generation.",
+  "section_id": "b10bf15c-568d-4462-9033-44f99553b9a4",
+  "plans": [
+    {
+      "plan_id": "bdb98428-ac48-4689-8260-a077f4dba762",
+      "role": "build"
+    },
+    {
+      "plan_id": "a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+      "role": "build"
+    }
+  ],
+  "verification_step": {
+    "plan_id": "a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+    "step_id": "complete-product-journey-runtime"
+  },
+  "requirement_ids": [],
+  "feature_loop_outcome": "With Iron already available, a user chooses or explicitly skips role and interests, starts scouting, inspects original demand evidence and risks, and saves or skips an opportunity. Empty, partial, blocked and cached results remain honest and state survives restart.",
+  "feature_loop_closure": {
+    "closed_loop_summary": "Explicit scouting starts with the user choice and ends with an understandable sourced opportunity or a truthful no-result state. Preferences, feedback, freshness and the current selection remain recoverable without custom-pet generation.",
+    "why_these_plans_are_one_feature": "The scouting implementation and verification steps are one closed user path from preference setup through research, evidence inspection and selection; provider setup, result parsing and feedback are not separate user-facing features. The fixed-Iron complete-journey plan proves the entry and integration boundary; it remains independent of optional pet creation.",
+    "long_running_improvement_rationale": "Long-term improvements can deepen relevance, explain evidence, improve partial-search recovery and preserve user feedback, while every source continues to respect the same provenance and truthful-result contract."
+  },
+  "discovered_from_candidate_id": "70607395-c73f-4391-8a3c-8ad5c9959f7b",
+  "design_doc_refs": [
+    "docs/architecture/product-roadmap.md"
+  ],
+  "primary_journeys": [
+    "journey:choose-interests-scout-review-and-select"
+  ],
+  "produced_refs": [
+    "70607395-c73f-4391-8a3c-8ad5c9959f7b"
+  ],
+  "delivery_standard_pack": "product-capability-delivery-v1",
+  "improvement_state": "unreviewed",
+  "agent_final_rationale": "Explicit scouting starts with the user choice and ends with an understandable sourced opportunity or a truthful no-result state. Preferences, feedback, freshness and the current selection remain recoverable without custom-pet generation. The scouting implementation and verification steps are one closed user path from preference setup through research, evidence inspection and selection; provider setup, result parsing and feedback are not separate user-facing features. The fixed-Iron complete-journey plan proves the entry and integration boundary; it remains independent of optional pet creation. Verification is unfinished; no Tasks or delivery evidence are carried into this clean template."
+}

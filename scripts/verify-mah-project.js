@@ -5,12 +5,14 @@ const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { extractFile } = require('@electron/asar');
 const { findMahProjectRoot } = require('../src/mah-project');
+const { verifyDistributionRoadmap, verifyCoordinationSnapshot } = require('../src/mah-distribution');
 
 const root = fs.realpathSync(process.argv[2]);
 const json = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
 const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, ...args], { encoding: 'utf8' }).trim();
 const manifest = json('bundle-manifest.json');
 const descriptor = json('.mah-project/project.json');
+const roadmap = verifyDistributionRoadmap(root);
 if (process.env.OPPORTUNITY_PET_BETA === '1') {
   assert.equal(manifest.distribution?.channel, 'beta');
   assert.equal(manifest.distribution.notarized, false);
@@ -34,10 +36,11 @@ assert.equal(git(component, 'remote', 'get-url', 'origin'), 'https://github.com/
 assert.equal(descriptor.components[0].git.remote, git(component, 'remote', 'get-url', 'origin'));
 assert.equal(git(component, 'rev-parse', 'HEAD'), manifest.source_commit);
 assert.equal(git(root, 'remote', 'get-url', 'origin'), '.project-origin.git');
+assert.equal(git(root, 'rev-list', '--count', 'main'), '1', 'The download contains one clean snapshot, not seed-construction or author project history.');
 assert.equal(git(root, 'ls-remote', 'origin', 'HEAD').split(/\s/)[0], git(root, 'rev-parse', 'HEAD'));
 const coordination = git(root, 'rev-parse', 'refs/mah/remotes/origin/coordination');
 assert.equal(git(root, 'ls-remote', 'origin', 'refs/mah/coordination').split(/\s/)[0], coordination);
-assert.match(git(root, 'show', '-s', '--format=%B', coordination), new RegExp(`MAH-Coordination-Main: ${git(root, 'rev-parse', 'HEAD')}`));
+verifyCoordinationSnapshot(root);
 assert.equal(fs.existsSync(path.join(root, '.mah')), false, 'No personal runtime or task history is bundled.');
 assert.equal(fs.existsSync(path.join(component, '.git/objects/info/alternates')), false);
 const app = path.join(root, manifest.app_path);
@@ -61,4 +64,4 @@ assert.match(extractFile(archive, 'src/mah-scout-setup.js').toString(), /0 9 \* 
 assert.match(renderer, /if \(!scoutPreferences \|\| !scoutSetupReady\)/);
 assert.equal(extractFile(archive, 'assets/teiguo/idle/idle_001.png').length > 0, true);
 console.log(JSON.stringify({ ok: true, version: manifest.version, sourceCommit: manifest.source_commit,
-  entry: entry.label, universal: true, portableProjectBinding: true, personalRuntimeIncluded: false }, null, 2));
+  entry: entry.label, universal: true, portableProjectBinding: true, personalRuntimeIncluded: false, roadmap }, null, 2));

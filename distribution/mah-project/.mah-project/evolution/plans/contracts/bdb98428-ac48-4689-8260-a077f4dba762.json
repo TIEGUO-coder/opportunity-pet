@@ -1,0 +1,89 @@
+{
+  "plan_id": "bdb98428-ac48-4689-8260-a077f4dba762",
+  "contract": {
+    "trust_boundary": "auto_with_agent_review",
+    "depends_on": [],
+    "design_doc_refs": [
+      "docs/architecture/product-roadmap.md"
+    ],
+    "acceptance_criteria_prompt": "With fixed Iron, let a user choose or explicitly skip role and interests, start scouting, inspect actual source evidence and risks, save or skip an opportunity, and recover preferences and the selected opportunity after restart. Show empty, partial, blocked and cached results honestly. Verify the source and actual application journey separately. Custom data-source adapters remain optional Later scope.",
+    "steps": [
+      {
+        "step_id": "relevant-opportunity-scouting",
+        "number": 1,
+        "kind": "implementation",
+        "summary": "Make preferences, feedback, evidence and freshness one consistent fixed-Iron opportunity flow.",
+        "binds_design_doc_refs": [
+          "docs/architecture/product-roadmap.md"
+        ],
+        "depends_on_steps": [],
+        "acceptance_signals_prompt": "Do not start scouting until the user chooses Start scouting or explicitly skips setup. Preserve role, interests and feedback. Present source links, freshness, match reasons, risks and the smallest experiment. Distinguish no matches, blocked search, partial batches and stale cache; never present examples as researched demand.",
+        "expected_implementation_kinds_prompt": "Maintain one boundary across opportunities, scout-preferences, mah-scout, scout setup and renderer. Exercise explicit onboarding, provenance, feedback, no matches, cache recovery and normalization. Optional custom-source adapters are not required for the fixed-Iron release.",
+        "capability_outcome_prompt": "The user expresses what they want to explore and receives opportunities with understandable evidence, risks and a smallest next step.",
+        "delivery_gate": "source_gate",
+        "verification_scenarios": []
+      },
+      {
+        "step_id": "opportunity-choice-runtime",
+        "number": 2,
+        "kind": "verification",
+        "summary": "Verify setup, evidence, opportunity choice, feedback and restart with Iron.",
+        "binds_design_doc_refs": [
+          "docs/architecture/product-roadmap.md"
+        ],
+        "depends_on_steps": [
+          "relevant-opportunity-scouting"
+        ],
+        "acceptance_signals_prompt": "Observe that setup waits for user action; role and interests may be selected or explicitly skipped. Inspect match reasons, source evidence, risks and the smallest experiment. Verify save/skip and feedback persistence without claiming live source content from fixtures. Restart must preserve the current selection and preferences.",
+        "expected_implementation_kinds_prompt": "Exercise the scouting runtime scenario in the delivered development app, recording interactions and canonical scout readbacks. Preserve failures and empty results. Source assertions, static screenshots and curated example order do not replace a real interaction check.",
+        "capability_outcome_prompt": "Opportunity discovery forms a complete user journey before MAH execution, without requiring a custom pet.",
+        "delivery_gate": "task_runtime_gate",
+        "verification_scenarios": [
+          {
+            "scenario_id": "preferences-feedback-and-relevance",
+            "profile_id": "opportunity-pet-scouting-runtime",
+            "acceptance_ids": [
+              "scout.preference-not-skipped",
+              "scout.fit-reason-visible",
+              "scout.evidence-risk-experiment-visible",
+              "scout.feedback-changes-ranking",
+              "scout.restart-preserves-learning"
+            ],
+            "runtime_required": true,
+            "execution_environment": "development"
+          }
+        ]
+      }
+    ],
+    "stage_gates": {
+      "design": {
+        "step_ids": [],
+        "agent_final_rationale": ""
+      },
+      "implementation": {
+        "step_ids": [
+          "relevant-opportunity-scouting"
+        ],
+        "agent_final_rationale": "The owner confirmed the first release uses fixed Iron to discover an opportunity and continue it in MAH. Personalization and optional extensions belong in Later for downloaders to build themselves. All editable project guidance must be English."
+      },
+      "verification": {
+        "step_ids": [
+          "opportunity-choice-runtime"
+        ],
+        "agent_final_rationale": "The owner confirmed the first release uses fixed Iron to discover an opportunity and continue it in MAH. Personalization and optional extensions belong in Later for downloaders to build themselves. All editable project guidance must be English."
+      }
+    },
+    "steps_rationale": "The owner confirmed the first release uses fixed Iron to discover an opportunity and continue it in MAH. Personalization and optional extensions belong in Later for downloaders to build themselves. All editable project guidance must be English.",
+    "step_counter": 2,
+    "auto_implement_policy": {
+      "merge": "gated_agent",
+      "rollback": "human_only"
+    },
+    "steps_authored_by_agent_id": "codex",
+    "steps_authored_at": "2026-12-23T05:53:47.164Z"
+  },
+  "reason": "Provide a clean English roadmap for downloaders: fixed Iron, scouting and real MAH work first; optional extensions in Later; no author tasks or automatic execution.",
+  "updated_at": "2026-12-23T05:53:47.164Z",
+  "updated_by": "cli",
+  "schema_version": 6
+}

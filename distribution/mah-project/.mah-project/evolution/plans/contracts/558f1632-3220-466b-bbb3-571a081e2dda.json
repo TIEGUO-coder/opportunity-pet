@@ -1,0 +1,91 @@
+{
+  "plan_id": "558f1632-3220-466b-bbb3-571a081e2dda",
+  "contract": {
+    "trust_boundary": "auto_with_agent_review",
+    "depends_on": [
+      "a63dcc87-d10d-468e-abe6-62ea0bd387bc"
+    ],
+    "design_doc_refs": [
+      "docs/architecture/product-roadmap.md"
+    ],
+    "acceptance_criteria_prompt": "Optional future direction for downloaders, outside the maintained first-release commitment. A downloader may use their own photos to create the same animal, approve its identity, build a complete action pack and verify interruption and restart recovery. This plan stays in Later until its new owner deliberately chooses to implement it. It is not a prerequisite for fixed Iron, opportunity scouting, MAH execution or first-release acceptance.",
+    "steps": [
+      {
+        "step_id": "personalized-pet-foundation",
+        "number": 1,
+        "kind": "implementation",
+        "summary": "Prepare an optional photo-to-pet workflow with identity approval, complete action packs, recovery and local privacy.",
+        "binds_design_doc_refs": [
+          "docs/architecture/product-roadmap.md"
+        ],
+        "depends_on_steps": [],
+        "acceptance_signals_prompt": "Keep one workflow from photo preparation through identity approval and complete actions. Reject stale jobs, missing frames, identity drift and invalid output. Preserve explicit photo consent and local storage boundaries. Iron remains the fixed first-release pet; photo upload is optional future scope.",
+        "expected_implementation_kinds_prompt": "Extend the existing pet-generation, pose-guides, MAH pet workflow, generation skill and renderer boundaries. Verify state, recovery, cleanup, complete actions and failure paths before claiming support. Do not generate a real pet as part of roadmap maintenance.",
+        "capability_outcome_prompt": "A downloader can extend the project to create their own pet, understand its progress and recover without accepting an incorrect or incomplete animal.",
+        "delivery_gate": "source_gate",
+        "verification_scenarios": []
+      },
+      {
+        "step_id": "personalized-pet-runtime",
+        "number": 2,
+        "kind": "verification",
+        "summary": "Verify the optional custom pet workflow and recovery when a downloader elects to build it.",
+        "binds_design_doc_refs": [
+          "docs/architecture/product-roadmap.md"
+        ],
+        "depends_on_steps": [
+          "personalized-pet-foundation"
+        ],
+        "acceptance_signals_prompt": "When an owner elects to implement this extension and supplies approved photos, verify identity approval, the complete action pack, interruption recovery, stale-job rejection and restart persistence. Fixtures do not prove animal likeness or natural motion. No photos or generation are required for the current release.",
+        "expected_implementation_kinds_prompt": "Use the declared personalized-pet runtime profile only after an extension owner opts in and a supported generation route exists. Preserve the distinction between fixtures, real likeness and complete natural actions; do not claim the extension is delivered now.",
+        "capability_outcome_prompt": "The extension can eventually demonstrate creation, recovery and durable loading in a real application, separately from the fixed-Iron release.",
+        "delivery_gate": "task_runtime_gate",
+        "verification_scenarios": [
+          {
+            "scenario_id": "personalized-pet-create-recover-and-restart",
+            "profile_id": "opportunity-pet-personalized-runtime",
+            "acceptance_ids": [
+              "pet.identity-approved",
+              "pet.complete-action-pack",
+              "pet.interruption-resumes",
+              "pet.stale-job-rejected",
+              "pet.restart-preserves-profile"
+            ],
+            "runtime_required": true,
+            "execution_environment": "development"
+          }
+        ]
+      }
+    ],
+    "stage_gates": {
+      "design": {
+        "step_ids": [],
+        "agent_final_rationale": ""
+      },
+      "implementation": {
+        "step_ids": [
+          "personalized-pet-foundation"
+        ],
+        "agent_final_rationale": "The owner confirmed the first release uses fixed Iron to discover an opportunity and continue it in MAH. Personalization and optional extensions belong in Later for downloaders to build themselves. All editable project guidance must be English."
+      },
+      "verification": {
+        "step_ids": [
+          "personalized-pet-runtime"
+        ],
+        "agent_final_rationale": "The owner confirmed the first release uses fixed Iron to discover an opportunity and continue it in MAH. Personalization and optional extensions belong in Later for downloaders to build themselves. All editable project guidance must be English."
+      }
+    },
+    "steps_rationale": "The owner confirmed the first release uses fixed Iron to discover an opportunity and continue it in MAH. Personalization and optional extensions belong in Later for downloaders to build themselves. All editable project guidance must be English.",
+    "step_counter": 2,
+    "auto_implement_policy": {
+      "merge": "gated_agent",
+      "rollback": "human_only"
+    },
+    "steps_authored_by_agent_id": "codex",
+    "steps_authored_at": "2026-12-23T05:53:57.063Z"
+  },
+  "reason": "Provide a clean English roadmap for downloaders: fixed Iron, scouting and real MAH work first; optional extensions in Later; no author tasks or automatic execution.",
+  "updated_at": "2026-12-23T05:53:57.063Z",
+  "updated_by": "cli",
+  "schema_version": 6
+}

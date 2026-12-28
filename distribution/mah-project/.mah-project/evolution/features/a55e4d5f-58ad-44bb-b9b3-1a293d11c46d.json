@@ -1,0 +1,43 @@
+{
+  "schema_version": 5,
+  "feature_id": "a55e4d5f-58ad-44bb-b9b3-1a293d11c46d",
+  "number": 4,
+  "title": "Download and Get Started",
+  "journey": "A newcomer downloads the complete project, opens it in MAH, launches fixed Iron, tries opportunity discovery and continues one selected opportunity in the correct real task without first creating a personalized pet.",
+  "acceptance": "The complete first-use loop spans one downloaded build from project opening through Iron, explicit scouting, source inspection, real MAH continuation and usable output. Restart and repeated entry retain the same preferences and task.",
+  "section_id": "b10bf15c-568d-4462-9033-44f99553b9a4",
+  "plans": [
+    {
+      "plan_id": "a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+      "role": "build"
+    },
+    {
+      "plan_id": "326d4d13-bc18-4e27-96dd-a5494c0a0f87",
+      "role": "build"
+    }
+  ],
+  "verification_step": {
+    "plan_id": "a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+    "step_id": "complete-product-journey-runtime"
+  },
+  "requirement_ids": [],
+  "feature_loop_outcome": "A newcomer downloads the complete project, opens it in MAH, launches fixed Iron, tries opportunity discovery and continues one selected opportunity in the correct real task without first creating a personalized pet.",
+  "feature_loop_closure": {
+    "closed_loop_summary": "The complete first-use loop spans one downloaded build from project opening through Iron, explicit scouting, source inspection, real MAH continuation and usable output. Restart and repeated entry retain the same preferences and task.",
+    "why_these_plans_are_one_feature": "The complete-journey plan joins the existing desktop, scouting and MAH implementations through declared prerequisites. Packaging and first launch only serve this first-use outcome and are not independent evidence of delivery. The fixed-Iron complete-journey plan proves the entry and integration boundary; it remains independent of optional pet creation.",
+    "long_running_improvement_rationale": "Later onboarding and distribution work should keep the complete folder portable, make first opening clear, preserve source/build identity and verify the actual chosen platform instead of advertising untested packages."
+  },
+  "discovered_from_candidate_id": "a55e4d5f-58ad-44bb-b9b3-1a293d11c46d",
+  "design_doc_refs": [
+    "docs/architecture/product-roadmap.md"
+  ],
+  "primary_journeys": [
+    "journey:download-open-iron-scout-mah-and-result"
+  ],
+  "produced_refs": [
+    "a55e4d5f-58ad-44bb-b9b3-1a293d11c46d"
+  ],
+  "delivery_standard_pack": "product-capability-delivery-v1",
+  "improvement_state": "unreviewed",
+  "agent_final_rationale": "The complete first-use loop spans one downloaded build from project opening through Iron, explicit scouting, source inspection, real MAH continuation and usable output. Restart and repeated entry retain the same preferences and task. The complete-journey plan joins the existing desktop, scouting and MAH implementations through declared prerequisites. Packaging and first launch only serve this first-use outcome and are not independent evidence of delivery. The fixed-Iron complete-journey plan proves the entry and integration boundary; it remains independent of optional pet creation. Verification is unfinished; no Tasks or delivery evidence are carried into this clean template."
+}

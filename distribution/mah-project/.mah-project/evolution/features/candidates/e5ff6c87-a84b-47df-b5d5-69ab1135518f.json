@@ -1,0 +1,102 @@
+{
+  "schema_version": 4,
+  "candidate_id": "e5ff6c87-a84b-47df-b5d5-69ab1135518f",
+  "agent_output_text_language": "en",
+  "agent_candidate_order": 5,
+  "feature_loop_title": "Personalized Pet — Build Your Own",
+  "feature_loop_outcome": "Optional Later extension: an adopting downloader may create a pet from their own photos, approve identity, generate a complete validated action pack and recover it after interruption and restart. This is outside the current first-release delivery commitment.",
+  "feature_loop_closure": {
+    "closed_loop_summary": "The future path requires explicit photo consent, latest-preview approval and a complete identity-bound action pack before durable activation. Iron remains usable throughout; the maintained first release does not require this extension.",
+    "why_these_plans_are_one_feature": "The existing personalized-pet foundation and verification steps belong to one optional creation-to-recovery path. Keeping them in the original Later plan preserves prior work without putting photo collection in core onboarding. The fixed-Iron complete-journey plan proves the entry and integration boundary; it remains independent of optional pet creation.",
+    "long_running_improvement_rationale": "A downloader who deliberately adopts this direction can improve animal likeness, natural motion, complete-pack validation and recovery. Fixtures or a waiting-for-photos task never prove real likeness, generation or first-release availability."
+  },
+  "feature_loop_anchor_ref": "capability-candidate-decision:e5ff6c87-a84b-47df-b5d5-69ab1135518f",
+  "candidate_decision_ref": "capability-candidate-decision:e5ff6c87-a84b-47df-b5d5-69ab1135518f",
+  "single_plan_complete_feature_proof": "This one optional Later plan contains both the photo-to-pet implementation and its independent runtime verification. Its user-visible entry is an adopting downloader deliberately choosing to create their own animal; its exit is a latest-approved, complete identity-bound action pack durably loaded after restart. Approval, invalid-output rejection and recovery are in that same plan. The fixed-Iron release is merely an earlier prerequisite and is not part of personalized-pet acceptance. No source step alone, fixture, or pending photo task proves this complete path.",
+  "candidate_execution_boundary": {
+    "execution_intent": "discover",
+    "candidate_kind": "complete_closed_loop_feature",
+    "semantic_authority": "agent_final_judgment",
+    "candidate_semantic_source": "agent_output",
+    "algorithmic_candidate_input": "forbidden",
+    "input_boundary": "agent_authored_packet",
+    "output_contract": "mah.evolution.feature_candidate",
+    "candidate_source_policy": "agent_task_authored_only",
+    "candidate_input_source": "agent_task_complete_feature_output_only",
+    "algorithmic_extraction": "forbidden",
+    "algorithmic_result_candidate_policy": "never_candidate_even_if_candidate_shaped",
+    "algorithmic_extraction_result_input": "forbidden_even_when_candidate_shaped",
+    "renderer_projection": "forbidden"
+  },
+  "source_sections": [
+    "section:3067fa39-44a6-4320-af30-c45acc5d0161"
+  ],
+  "source_plans": [
+    "plan:558f1632-3220-466b-bbb3-571a081e2dda"
+  ],
+  "design_doc_refs": [
+    "design-doc:docs/architecture/product-roadmap.md"
+  ],
+  "agent_final_acceptance": {
+    "acceptance_kind": "agent_final_feature",
+    "target_cli": "feature.accept-candidate",
+    "payload_schema": "AgentFinalFeature",
+    "prefilled_payload": {
+      "feature_id": "e5ff6c87-a84b-47df-b5d5-69ab1135518f",
+      "title": "Personalized Pet — Build Your Own",
+      "feature_loop_outcome": "Optional Later extension: an adopting downloader may create a pet from their own photos, approve identity, generate a complete validated action pack and recover it after interruption and restart. This is outside the current first-release delivery commitment.",
+      "feature_loop_closure": {
+        "closed_loop_summary": "The future path requires explicit photo consent, latest-preview approval and a complete identity-bound action pack before durable activation. Iron remains usable throughout; the maintained first release does not require this extension.",
+        "why_these_plans_are_one_feature": "The existing personalized-pet foundation and verification steps belong to one optional creation-to-recovery path. Keeping them in the original Later plan preserves prior work without putting photo collection in core onboarding. The fixed-Iron complete-journey plan proves the entry and integration boundary; it remains independent of optional pet creation.",
+        "long_running_improvement_rationale": "A downloader who deliberately adopts this direction can improve animal likeness, natural motion, complete-pack validation and recovery. Fixtures or a waiting-for-photos task never prove real likeness, generation or first-release availability."
+      },
+      "discovered_from_candidate_id": "e5ff6c87-a84b-47df-b5d5-69ab1135518f",
+      "source_plans": [
+        "558f1632-3220-466b-bbb3-571a081e2dda"
+      ],
+      "design_doc_refs": [
+        "docs/architecture/product-roadmap.md"
+      ],
+      "primary_journeys": [
+        "journey:optional-photo-identity-actions-and-recovery"
+      ],
+      "produced_refs": [
+        "e5ff6c87-a84b-47df-b5d5-69ab1135518f"
+      ],
+      "delivery_standard_pack": "product-capability-delivery-v1",
+      "improvement_state": "unreviewed"
+    },
+    "section_candidates": [
+      "section:3067fa39-44a6-4320-af30-c45acc5d0161"
+    ],
+    "section_options": [
+      {
+        "section_ref": "section:3067fa39-44a6-4320-af30-c45acc5d0161",
+        "label": "Future Directions — Build Your Own"
+      }
+    ],
+    "agent_final_required_fields": [
+      "section",
+      "agent_final_rationale"
+    ]
+  },
+  "evidence_refs": [
+    "capability-candidate-decision:e5ff6c87-a84b-47df-b5d5-69ab1135518f",
+    "plan:558f1632-3220-466b-bbb3-571a081e2dda",
+    "plan-contract:558f1632-3220-466b-bbb3-571a081e2dda",
+    "design-doc:docs/architecture/product-roadmap.md"
+  ],
+  "review_assurance_observations": [
+    "observation:personalized-distribution-user-journey-reviewed"
+  ],
+  "status": "accepted",
+  "candidate_write_provenance": {
+    "agent_id": "codex",
+    "model_id": "gpt-6",
+    "identity_source": "self_declared",
+    "execution_intent": "discover",
+    "output_contract": "mah.evolution.feature_candidate",
+    "candidate_decision_ref": "capability-candidate-decision:e5ff6c87-a84b-47df-b5d5-69ab1135518f",
+    "algorithmic_extraction_result_source": "forbidden"
+  }
+}

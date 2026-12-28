@@ -1,0 +1,39 @@
+{
+  "schema_version": 5,
+  "feature_id": "e5ff6c87-a84b-47df-b5d5-69ab1135518f",
+  "number": 5,
+  "title": "Personalized Pet — Build Your Own",
+  "journey": "Optional Later extension: an adopting downloader may create a pet from their own photos, approve identity, generate a complete validated action pack and recover it after interruption and restart. This is outside the current first-release delivery commitment.",
+  "acceptance": "The future path requires explicit photo consent, latest-preview approval and a complete identity-bound action pack before durable activation. Iron remains usable throughout; the maintained first release does not require this extension.",
+  "section_id": "3067fa39-44a6-4320-af30-c45acc5d0161",
+  "plans": [
+    {
+      "plan_id": "558f1632-3220-466b-bbb3-571a081e2dda",
+      "role": "build"
+    }
+  ],
+  "verification_step": {
+    "plan_id": "558f1632-3220-466b-bbb3-571a081e2dda",
+    "step_id": "personalized-pet-runtime"
+  },
+  "requirement_ids": [],
+  "feature_loop_outcome": "Optional Later extension: an adopting downloader may create a pet from their own photos, approve identity, generate a complete validated action pack and recover it after interruption and restart. This is outside the current first-release delivery commitment.",
+  "feature_loop_closure": {
+    "closed_loop_summary": "The future path requires explicit photo consent, latest-preview approval and a complete identity-bound action pack before durable activation. Iron remains usable throughout; the maintained first release does not require this extension.",
+    "why_these_plans_are_one_feature": "The existing personalized-pet foundation and verification steps belong to one optional creation-to-recovery path. Keeping them in the original Later plan preserves prior work without putting photo collection in core onboarding. The fixed-Iron complete-journey plan proves the entry and integration boundary; it remains independent of optional pet creation.",
+    "long_running_improvement_rationale": "A downloader who deliberately adopts this direction can improve animal likeness, natural motion, complete-pack validation and recovery. Fixtures or a waiting-for-photos task never prove real likeness, generation or first-release availability."
+  },
+  "discovered_from_candidate_id": "e5ff6c87-a84b-47df-b5d5-69ab1135518f",
+  "design_doc_refs": [
+    "docs/architecture/product-roadmap.md"
+  ],
+  "primary_journeys": [
+    "journey:optional-photo-identity-actions-and-recovery"
+  ],
+  "produced_refs": [
+    "e5ff6c87-a84b-47df-b5d5-69ab1135518f"
+  ],
+  "delivery_standard_pack": "product-capability-delivery-v1",
+  "improvement_state": "unreviewed",
+  "agent_final_rationale": "The future path requires explicit photo consent, latest-preview approval and a complete identity-bound action pack before durable activation. Iron remains usable throughout; the maintained first release does not require this extension. The existing personalized-pet foundation and verification steps belong to one optional creation-to-recovery path. Keeping them in the original Later plan preserves prior work without putting photo collection in core onboarding. The fixed-Iron complete-journey plan proves the entry and integration boundary; it remains independent of optional pet creation. Verification is unfinished; no Tasks or delivery evidence are carried into this clean template."
+}

@@ -1,0 +1,89 @@
+{
+  "plan_id": "97fdca47-507d-46bd-937f-5382c662e28d",
+  "contract": {
+    "trust_boundary": "auto_with_agent_review",
+    "depends_on": [
+      "a63dcc87-d10d-468e-abe6-62ea0bd387bc"
+    ],
+    "design_doc_refs": [
+      "docs/architecture/product-roadmap.md"
+    ],
+    "acceptance_criteria_prompt": "Optional downloader-owned future direction, excluded from the maintained first release and delivery commitment. A downloader ports the complete Iron-to-opportunity-to-MAH journey to a chosen additional platform or connects a chosen external tool. The project owner is not implementing or starting this extension. It stays in Later until a downloader deliberately adopts it. Start at package.json platform builds, scripts/build-mah-project.js distribution and src/mah-task-navigation.js platform boundary. Choose one target, preserve supported task receipts and local state, and declare unsupported navigation honestly. Do not advertise a platform until its actual packaged journey is verified.",
+    "steps": [
+      {
+        "step_id": "platform-integrations-implementation",
+        "number": 1,
+        "kind": "implementation",
+        "summary": "Implement the selected extension only when its new owner opts in.",
+        "binds_design_doc_refs": [
+          "docs/architecture/product-roadmap.md"
+        ],
+        "depends_on_steps": [],
+        "acceptance_signals_prompt": "A downloader ports the complete Iron-to-opportunity-to-MAH journey to a chosen additional platform or connects a chosen external tool. Preserve the fixed-Iron core experience and document the chosen target and limits.",
+        "expected_implementation_kinds_prompt": "Start at package.json platform builds, scripts/build-mah-project.js distribution and src/mah-task-navigation.js platform boundary. Choose one target, preserve supported task receipts and local state, and declare unsupported navigation honestly. Do not advertise a platform until its actual packaged journey is verified.",
+        "capability_outcome_prompt": "A downloader ports the complete Iron-to-opportunity-to-MAH journey to a chosen additional platform or connects a chosen external tool.",
+        "delivery_gate": "source_gate",
+        "verification_scenarios": []
+      },
+      {
+        "step_id": "platform-integrations-verification",
+        "number": 2,
+        "kind": "verification",
+        "summary": "Verify the extension on its selected real user path before claiming it is available.",
+        "binds_design_doc_refs": [
+          "docs/architecture/product-roadmap.md"
+        ],
+        "depends_on_steps": [
+          "platform-integrations-implementation"
+        ],
+        "acceptance_signals_prompt": "Exercise the selected target through ordinary interfaces, inspect its real output, verify retry/restart and preserve failure evidence. Source checks and fixtures alone do not prove runtime availability.",
+        "expected_implementation_kinds_prompt": "The extension owner must provide the declared runtime profile for their chosen target before starting verification. Record the actual source/build identity, interactions and limitations; do not start verification merely to maintain this roadmap.",
+        "capability_outcome_prompt": "The adopter can distinguish a proposed extension from one proven usable in their chosen environment.",
+        "delivery_gate": "task_runtime_gate",
+        "verification_scenarios": [
+          {
+            "scenario_id": "platform-integrations-complete-journey",
+            "profile_id": "opportunity-pet-platform-integrations",
+            "acceptance_ids": [
+              "platform.package-launch",
+              "platform.scout-to-mah",
+              "platform.restart-and-retry"
+            ],
+            "runtime_required": true,
+            "execution_environment": "development"
+          }
+        ]
+      }
+    ],
+    "stage_gates": {
+      "design": {
+        "step_ids": [],
+        "agent_final_rationale": ""
+      },
+      "implementation": {
+        "step_ids": [
+          "platform-integrations-implementation"
+        ],
+        "agent_final_rationale": "The owner reserved this extension for downloaders, after the fixed-Iron first release."
+      },
+      "verification": {
+        "step_ids": [
+          "platform-integrations-verification"
+        ],
+        "agent_final_rationale": "The adopting downloader verifies the extension separately; it does not gate the maintained first release."
+      }
+    },
+    "steps_rationale": "Owner-requested optional future direction for downloaders; no execution is authorized by listing it.",
+    "step_counter": 2,
+    "auto_implement_policy": {
+      "merge": "gated_agent",
+      "rollback": "human_only"
+    },
+    "steps_authored_by_agent_id": "codex",
+    "steps_authored_at": "2026-12-23T05:54:11.367Z"
+  },
+  "reason": "Provide a clean English roadmap for downloaders: fixed Iron, scouting and real MAH work first; optional extensions in Later; no author tasks or automatic execution.",
+  "updated_at": "2026-12-23T05:54:11.367Z",
+  "updated_by": "cli",
+  "schema_version": 6
+}

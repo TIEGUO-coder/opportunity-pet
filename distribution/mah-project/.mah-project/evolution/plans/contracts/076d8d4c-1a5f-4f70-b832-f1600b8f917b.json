@@ -1,0 +1,89 @@
+{
+  "plan_id": "076d8d4c-1a5f-4f70-b832-f1600b8f917b",
+  "contract": {
+    "trust_boundary": "auto_with_agent_review",
+    "depends_on": [
+      "a63dcc87-d10d-468e-abe6-62ea0bd387bc"
+    ],
+    "design_doc_refs": [
+      "docs/architecture/product-roadmap.md"
+    ],
+    "acceptance_criteria_prompt": "Optional downloader-owned future direction, excluded from the maintained first release and delivery commitment. A downloader adds their own pet behavior or validated action pack while keeping the default Iron experience usable. The project owner is not implementing or starting this extension. It stays in Later until a downloader deliberately adopts it. Start at src/pet-animation-timing.js, src/renderer.js and skills/pet-action-pack. Specify the added action, timing, transparent frames and import checks. Preserve the current pet until the entire replacement pack validates; verify interrupted transitions and restart.",
+    "steps": [
+      {
+        "step_id": "pet-action-extensions-implementation",
+        "number": 1,
+        "kind": "implementation",
+        "summary": "Implement the selected extension only when its new owner opts in.",
+        "binds_design_doc_refs": [
+          "docs/architecture/product-roadmap.md"
+        ],
+        "depends_on_steps": [],
+        "acceptance_signals_prompt": "A downloader adds their own pet behavior or validated action pack while keeping the default Iron experience usable. Preserve the fixed-Iron core experience and document the chosen target and limits.",
+        "expected_implementation_kinds_prompt": "Start at src/pet-animation-timing.js, src/renderer.js and skills/pet-action-pack. Specify the added action, timing, transparent frames and import checks. Preserve the current pet until the entire replacement pack validates; verify interrupted transitions and restart.",
+        "capability_outcome_prompt": "A downloader adds their own pet behavior or validated action pack while keeping the default Iron experience usable.",
+        "delivery_gate": "source_gate",
+        "verification_scenarios": []
+      },
+      {
+        "step_id": "pet-action-extensions-verification",
+        "number": 2,
+        "kind": "verification",
+        "summary": "Verify the extension on its selected real user path before claiming it is available.",
+        "binds_design_doc_refs": [
+          "docs/architecture/product-roadmap.md"
+        ],
+        "depends_on_steps": [
+          "pet-action-extensions-implementation"
+        ],
+        "acceptance_signals_prompt": "Exercise the selected target through ordinary interfaces, inspect its real output, verify retry/restart and preserve failure evidence. Source checks and fixtures alone do not prove runtime availability.",
+        "expected_implementation_kinds_prompt": "The extension owner must provide the declared runtime profile for their chosen target before starting verification. Record the actual source/build identity, interactions and limitations; do not start verification merely to maintain this roadmap.",
+        "capability_outcome_prompt": "The adopter can distinguish a proposed extension from one proven usable in their chosen environment.",
+        "delivery_gate": "task_runtime_gate",
+        "verification_scenarios": [
+          {
+            "scenario_id": "pet-action-extensions-complete-journey",
+            "profile_id": "opportunity-pet-pet-action-extensions",
+            "acceptance_ids": [
+              "actions.complete-pack",
+              "actions.timing-and-transitions",
+              "actions.failed-import-keeps-iron"
+            ],
+            "runtime_required": true,
+            "execution_environment": "development"
+          }
+        ]
+      }
+    ],
+    "stage_gates": {
+      "design": {
+        "step_ids": [],
+        "agent_final_rationale": ""
+      },
+      "implementation": {
+        "step_ids": [
+          "pet-action-extensions-implementation"
+        ],
+        "agent_final_rationale": "The owner reserved this extension for downloaders, after the fixed-Iron first release."
+      },
+      "verification": {
+        "step_ids": [
+          "pet-action-extensions-verification"
+        ],
+        "agent_final_rationale": "The adopting downloader verifies the extension separately; it does not gate the maintained first release."
+      }
+    },
+    "steps_rationale": "Owner-requested optional future direction for downloaders; no execution is authorized by listing it.",
+    "step_counter": 2,
+    "auto_implement_policy": {
+      "merge": "gated_agent",
+      "rollback": "human_only"
+    },
+    "steps_authored_by_agent_id": "codex",
+    "steps_authored_at": "2026-12-23T05:54:08.067Z"
+  },
+  "reason": "Provide a clean English roadmap for downloaders: fixed Iron, scouting and real MAH work first; optional extensions in Later; no author tasks or automatic execution.",
+  "updated_at": "2026-12-23T05:54:08.067Z",
+  "updated_by": "cli",
+  "schema_version": 6
+}

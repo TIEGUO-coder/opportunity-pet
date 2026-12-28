@@ -1,0 +1,88 @@
+{
+  "plan_id": "4921b6e9-92cf-40e0-86a5-5a8424ee377b",
+  "contract": {
+    "trust_boundary": "auto_with_agent_review",
+    "depends_on": [],
+    "design_doc_refs": [
+      "docs/architecture/product-roadmap.md"
+    ],
+    "acceptance_criteria_prompt": "Fixed Iron brings a user-selected opportunity into real MAH work with its original goal and evidence. The user can identify the matching task, inspect progress and open a useful result. Setup interruptions, retries and restart preserve one request; photo-based pet creation is not required. Required proposal review, payment and publication approvals remain explicit.",
+    "steps": [
+      {
+        "step_id": "opportunity-to-mah",
+        "number": 1,
+        "kind": "implementation",
+        "summary": "Preserve the selected opportunity and continue it in identifiable real MAH work.",
+        "binds_design_doc_refs": [
+          "docs/architecture/product-roadmap.md"
+        ],
+        "depends_on_steps": [],
+        "acceptance_signals_prompt": "Save the original goal, preferences, source evidence and idempotency key before entering MAH. Use supported submission/readback to identify the exact task or requirement. Keep saved context across setup, retry and restart. Opening an app or showing a preview is not accepted work.",
+        "expected_implementation_kinds_prompt": "Maintain the existing official handoff and navigation boundaries. Preserve receipts, safe links and the selected opportunity. Respect user review of a prefilled Requirement and applicable payment/publication approvals.",
+        "capability_outcome_prompt": "Preserve the selected opportunity and continue it in identifiable real MAH work.",
+        "delivery_gate": "source_gate",
+        "verification_scenarios": []
+      },
+      {
+        "step_id": "mah-result-verification",
+        "number": 2,
+        "kind": "verification",
+        "summary": "Verify the original opportunity reaches the correct MAH work and yields a usable artifact.",
+        "binds_design_doc_refs": [
+          "docs/architecture/product-roadmap.md"
+        ],
+        "depends_on_steps": [
+          "opportunity-to-mah"
+        ],
+        "acceptance_signals_prompt": "Observe real submission or user-reviewed Requirement admission, the matching task, its actual progress and an openable useful output. Retry and restart preserve the same request without duplicate work. Do not claim a real result from a fixture or an application launch.",
+        "expected_implementation_kinds_prompt": "Use the delivered application and official project/task/requirement readbacks. Record the actual source/build, supported route and limitations. Keep missing external capability or output visibly incomplete.",
+        "capability_outcome_prompt": "Verify the original opportunity reaches the correct MAH work and yields a usable artifact.",
+        "delivery_gate": "task_runtime_gate",
+        "verification_scenarios": [
+          {
+            "scenario_id": "selected-opportunity-to-real-mah-result",
+            "profile_id": "opportunity-pet-mah-journey",
+            "acceptance_ids": [
+              "mah.goal-preserved",
+              "mah.exact-work-identity",
+              "mah.usable-output",
+              "mah.retry-and-restart"
+            ],
+            "runtime_required": true,
+            "execution_environment": "development"
+          }
+        ]
+      }
+    ],
+    "stage_gates": {
+      "design": {
+        "step_ids": [],
+        "agent_final_rationale": ""
+      },
+      "implementation": {
+        "step_ids": [
+          "opportunity-to-mah"
+        ],
+        "agent_final_rationale": "One supported opportunity handoff preserves the original user intent."
+      },
+      "verification": {
+        "step_ids": [
+          "mah-result-verification"
+        ],
+        "agent_final_rationale": "Verify real matching work and output independently from source fixtures."
+      }
+    },
+    "steps_rationale": "The first release demonstrates fixed Iron finding an opportunity and MAH continuing it. This is a clean downloadable roadmap, not author task history.",
+    "step_counter": 2,
+    "auto_implement_policy": {
+      "merge": "gated_agent",
+      "rollback": "human_only"
+    },
+    "steps_authored_by_agent_id": "codex",
+    "steps_authored_at": "2026-12-23T05:53:50.499Z"
+  },
+  "reason": "Provide a clean English roadmap for downloaders: fixed Iron, scouting and real MAH work first; optional extensions in Later; no author tasks or automatic execution.",
+  "updated_at": "2026-12-23T05:53:50.499Z",
+  "updated_by": "cli",
+  "schema_version": 6
+}

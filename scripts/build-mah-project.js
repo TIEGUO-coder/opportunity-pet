@@ -4,6 +4,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const { createHash } = require('node:crypto');
+const { verifyDistributionRoadmap } = require('../src/mah-distribution');
 
 const publicRemote = 'https://github.com/TIEGUO-coder/opportunity-pet.git';
 function git(cwd, args) {
@@ -14,6 +15,7 @@ function git(cwd, args) {
 }
 
 function buildProject({ sourceRoot, appPath, output, beta = false, templateRoot = path.join(__dirname, '../distribution/mah-project') }) {
+  verifyDistributionRoadmap(templateRoot);
   sourceRoot = fs.realpathSync(sourceRoot);
   appPath = fs.realpathSync(appPath);
   if (!fs.existsSync(path.join(appPath, 'Contents/MacOS/Opportunity Pet'))) throw new Error('A built macOS Opportunity Pet.app is required.');

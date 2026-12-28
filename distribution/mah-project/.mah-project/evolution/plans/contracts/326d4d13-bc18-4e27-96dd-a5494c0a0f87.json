@@ -1,0 +1,56 @@
+{
+  "plan_id": "326d4d13-bc18-4e27-96dd-a5494c0a0f87",
+  "contract": {
+    "trust_boundary": "auto_with_agent_review",
+    "depends_on": [],
+    "design_doc_refs": [
+      "docs/architecture/product-roadmap.md"
+    ],
+    "acceptance_criteria_prompt": "Start with the bundled Iron desktop pet immediately, without photo upload, identity approval or custom generation. Keep actions, the single card, opportunity selection, window behavior and restart recovery consistent. Verify source behavior and the real application separately. The desktop experience and first release must not depend on personalized-pet delivery.",
+    "steps": [
+      {
+        "step_id": "desktop-experience-resilience",
+        "number": 1,
+        "kind": "implementation",
+        "summary": "Keep fixed Iron, the single card, animations, timers, storage and MAH handoff consistent.",
+        "binds_design_doc_refs": [
+          "docs/architecture/product-roadmap.md"
+        ],
+        "depends_on_steps": [],
+        "acceptance_signals_prompt": "Launch with bundled Iron and no photo request. Preserve one card through preferences, opportunities and MAH status. Cancel obsolete timers and actions on transitions. Keep dragging, always-on-top, single-instance startup and restart consistent. Maintain IPC validation, navigation limits, safe external links and escaped content.",
+        "expected_implementation_kinds_prompt": "Maintain clear state boundaries for renderer pages, animation, persistence and external handoff while keeping a single implementation. Verify window layout, animation timing, card preservation, single-instance launch and behavior-level build checks. Do not make custom creation a desktop prerequisite.",
+        "capability_outcome_prompt": "A user can meet Iron immediately, inspect opportunities and return from MAH without losing the pet, preferences or selected opportunity.",
+        "delivery_gate": "source_gate",
+        "verification_scenarios": []
+      }
+    ],
+    "stage_gates": {
+      "design": {
+        "step_ids": [],
+        "agent_final_rationale": ""
+      },
+      "implementation": {
+        "step_ids": [
+          "desktop-experience-resilience"
+        ],
+        "agent_final_rationale": "The owner confirmed the first release uses fixed Iron to discover an opportunity and continue it in MAH. Personalization and optional extensions belong in Later for downloaders to build themselves. All editable project guidance must be English."
+      },
+      "verification": {
+        "step_ids": [],
+        "agent_final_rationale": ""
+      }
+    },
+    "steps_rationale": "The owner confirmed the first release uses fixed Iron to discover an opportunity and continue it in MAH. Personalization and optional extensions belong in Later for downloaders to build themselves. All editable project guidance must be English.",
+    "step_counter": 1,
+    "auto_implement_policy": {
+      "merge": "gated_agent",
+      "rollback": "human_only"
+    },
+    "steps_authored_by_agent_id": "codex",
+    "steps_authored_at": "2026-12-23T05:53:43.690Z"
+  },
+  "reason": "Provide a clean English roadmap for downloaders: fixed Iron, scouting and real MAH work first; optional extensions in Later; no author tasks or automatic execution.",
+  "updated_at": "2026-12-23T05:53:43.690Z",
+  "updated_by": "cli",
+  "schema_version": 6
+}

@@ -1,0 +1,105 @@
+{
+  "schema_version": 4,
+  "candidate_id": "a55e4d5f-58ad-44bb-b9b3-1a293d11c46d",
+  "agent_output_text_language": "en",
+  "agent_candidate_order": 4,
+  "feature_loop_title": "Download and Get Started",
+  "feature_loop_outcome": "A newcomer downloads the complete project, opens it in MAH, launches fixed Iron, tries opportunity discovery and continues one selected opportunity in the correct real task without first creating a personalized pet.",
+  "feature_loop_closure": {
+    "closed_loop_summary": "The complete first-use loop spans one downloaded build from project opening through Iron, explicit scouting, source inspection, real MAH continuation and usable output. Restart and repeated entry retain the same preferences and task.",
+    "why_these_plans_are_one_feature": "The complete-journey plan joins the existing desktop, scouting and MAH implementations through declared prerequisites. Packaging and first launch only serve this first-use outcome and are not independent evidence of delivery. The fixed-Iron complete-journey plan proves the entry and integration boundary; it remains independent of optional pet creation.",
+    "long_running_improvement_rationale": "Later onboarding and distribution work should keep the complete folder portable, make first opening clear, preserve source/build identity and verify the actual chosen platform instead of advertising untested packages."
+  },
+  "feature_loop_anchor_ref": "capability-candidate-decision:a55e4d5f-58ad-44bb-b9b3-1a293d11c46d",
+  "candidate_decision_ref": "capability-candidate-decision:a55e4d5f-58ad-44bb-b9b3-1a293d11c46d",
+  "candidate_execution_boundary": {
+    "execution_intent": "discover",
+    "candidate_kind": "complete_closed_loop_feature",
+    "semantic_authority": "agent_final_judgment",
+    "candidate_semantic_source": "agent_output",
+    "algorithmic_candidate_input": "forbidden",
+    "input_boundary": "agent_authored_packet",
+    "output_contract": "mah.evolution.feature_candidate",
+    "candidate_source_policy": "agent_task_authored_only",
+    "candidate_input_source": "agent_task_complete_feature_output_only",
+    "algorithmic_extraction": "forbidden",
+    "algorithmic_result_candidate_policy": "never_candidate_even_if_candidate_shaped",
+    "algorithmic_extraction_result_input": "forbidden_even_when_candidate_shaped",
+    "renderer_projection": "forbidden"
+  },
+  "source_sections": [
+    "section:b10bf15c-568d-4462-9033-44f99553b9a4"
+  ],
+  "source_plans": [
+    "plan:a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+    "plan:326d4d13-bc18-4e27-96dd-a5494c0a0f87"
+  ],
+  "design_doc_refs": [
+    "design-doc:docs/architecture/product-roadmap.md"
+  ],
+  "agent_final_acceptance": {
+    "acceptance_kind": "agent_final_feature",
+    "target_cli": "feature.accept-candidate",
+    "payload_schema": "AgentFinalFeature",
+    "prefilled_payload": {
+      "feature_id": "a55e4d5f-58ad-44bb-b9b3-1a293d11c46d",
+      "title": "Download and Get Started",
+      "feature_loop_outcome": "A newcomer downloads the complete project, opens it in MAH, launches fixed Iron, tries opportunity discovery and continues one selected opportunity in the correct real task without first creating a personalized pet.",
+      "feature_loop_closure": {
+        "closed_loop_summary": "The complete first-use loop spans one downloaded build from project opening through Iron, explicit scouting, source inspection, real MAH continuation and usable output. Restart and repeated entry retain the same preferences and task.",
+        "why_these_plans_are_one_feature": "The complete-journey plan joins the existing desktop, scouting and MAH implementations through declared prerequisites. Packaging and first launch only serve this first-use outcome and are not independent evidence of delivery. The fixed-Iron complete-journey plan proves the entry and integration boundary; it remains independent of optional pet creation.",
+        "long_running_improvement_rationale": "Later onboarding and distribution work should keep the complete folder portable, make first opening clear, preserve source/build identity and verify the actual chosen platform instead of advertising untested packages."
+      },
+      "discovered_from_candidate_id": "a55e4d5f-58ad-44bb-b9b3-1a293d11c46d",
+      "source_plans": [
+        "a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+        "326d4d13-bc18-4e27-96dd-a5494c0a0f87"
+      ],
+      "design_doc_refs": [
+        "docs/architecture/product-roadmap.md"
+      ],
+      "primary_journeys": [
+        "journey:download-open-iron-scout-mah-and-result"
+      ],
+      "produced_refs": [
+        "a55e4d5f-58ad-44bb-b9b3-1a293d11c46d"
+      ],
+      "delivery_standard_pack": "product-capability-delivery-v1",
+      "improvement_state": "unreviewed"
+    },
+    "section_candidates": [
+      "section:b10bf15c-568d-4462-9033-44f99553b9a4"
+    ],
+    "section_options": [
+      {
+        "section_ref": "section:b10bf15c-568d-4462-9033-44f99553b9a4",
+        "label": "Core Experience"
+      }
+    ],
+    "agent_final_required_fields": [
+      "section",
+      "agent_final_rationale"
+    ]
+  },
+  "evidence_refs": [
+    "capability-candidate-decision:a55e4d5f-58ad-44bb-b9b3-1a293d11c46d",
+    "plan:a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+    "plan-contract:a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+    "plan:326d4d13-bc18-4e27-96dd-a5494c0a0f87",
+    "plan-contract:326d4d13-bc18-4e27-96dd-a5494c0a0f87",
+    "design-doc:docs/architecture/product-roadmap.md"
+  ],
+  "review_assurance_observations": [
+    "observation:download-distribution-user-journey-reviewed"
+  ],
+  "status": "accepted",
+  "candidate_write_provenance": {
+    "agent_id": "codex",
+    "model_id": "gpt-6",
+    "identity_source": "self_declared",
+    "execution_intent": "discover",
+    "output_contract": "mah.evolution.feature_candidate",
+    "candidate_decision_ref": "capability-candidate-decision:a55e4d5f-58ad-44bb-b9b3-1a293d11c46d",
+    "algorithmic_extraction_result_source": "forbidden"
+  }
+}

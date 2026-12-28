@@ -1,0 +1,71 @@
+name: Publish clean English download
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'release/clean-english-download'
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      REQUIRE_NOTARIZED_RELEASE: '0'
+      OPPORTUNITY_PET_BETA: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check:distribution
+      - run: npm run check
+      - name: Build universal unnotarized beta
+        run: npm run dist:dir:beta -- --mac --universal
+      - name: Package beta with English first-open guide
+        run: npm run bundle:mah:beta
+      - name: Verify beta extraction, architectures and project binding
+        run: |
+          mkdir -p "$RUNNER_TEMP/Extracted beta with spaces"
+          ditto -x -k release/OpportunityPet-beta.zip "$RUNNER_TEMP/Extracted beta with spaces"
+          node scripts/verify-mah-project.js "$RUNNER_TEMP/Extracted beta with spaces/OpportunityPet"
+          cp docs/beta-first-open.md release/FIRST_OPEN.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OpportunityPet-Unnotarized-Beta
+          compression-level: 0
+          path: |
+            release/OpportunityPet-beta.zip
+            release/OpportunityPet-beta.zip.sha256
+            release/FIRST_OPEN.md
+          if-no-files-found: error
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: OpportunityPet-Unnotarized-Beta
+          path: release
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: mah-beta-v0.1.9-beta.2
+          name: Opportunity Pet 0.2.0 — Clean English Roadmap Beta
+          prerelease: true
+          make_latest: false
+          body_path: docs/clean-english-release.md
+          fail_on_unmatched_files: true
+          files: |
+            release/OpportunityPet-beta.zip
+            release/OpportunityPet-beta.zip.sha256
+            release/FIRST_OPEN.md

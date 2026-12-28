@@ -1,0 +1,105 @@
+{
+  "schema_version": 4,
+  "candidate_id": "920e9003-7fc1-40db-9fa5-bbf105963377",
+  "agent_output_text_language": "en",
+  "agent_candidate_order": 3,
+  "feature_loop_title": "Continue Opportunities in MAH",
+  "feature_loop_outcome": "A user selects an opportunity in Iron, continues its original goal and evidence in the matching real MAH task, sees actual progress and opens useful output. Retry, setup interruption and restart reuse the same request and task.",
+  "feature_loop_closure": {
+    "closed_loop_summary": "The user path starts with a selected opportunity and ends in identifiable real MAH work and its usable artifact. Saving context, submitting a task, navigating to it and completing work are distinct facts verified through supported receipts.",
+    "why_these_plans_are_one_feature": "The existing managed-project, entry-continuation and opportunity-reception steps share one original goal and receipt across setup and retry. Reusing the existing plan avoids a parallel execution route or fabricated preview work. The fixed-Iron complete-journey plan proves the entry and integration boundary; it remains independent of optional pet creation.",
+    "long_running_improvement_rationale": "Ongoing improvements can reduce entry friction, improve task navigation and explain blockers while preserving exact task identity, original evidence, idempotency and appropriate publication/payment approvals."
+  },
+  "feature_loop_anchor_ref": "capability-candidate-decision:920e9003-7fc1-40db-9fa5-bbf105963377",
+  "candidate_decision_ref": "capability-candidate-decision:920e9003-7fc1-40db-9fa5-bbf105963377",
+  "candidate_execution_boundary": {
+    "execution_intent": "discover",
+    "candidate_kind": "complete_closed_loop_feature",
+    "semantic_authority": "agent_final_judgment",
+    "candidate_semantic_source": "agent_output",
+    "algorithmic_candidate_input": "forbidden",
+    "input_boundary": "agent_authored_packet",
+    "output_contract": "mah.evolution.feature_candidate",
+    "candidate_source_policy": "agent_task_authored_only",
+    "candidate_input_source": "agent_task_complete_feature_output_only",
+    "algorithmic_extraction": "forbidden",
+    "algorithmic_result_candidate_policy": "never_candidate_even_if_candidate_shaped",
+    "algorithmic_extraction_result_input": "forbidden_even_when_candidate_shaped",
+    "renderer_projection": "forbidden"
+  },
+  "source_sections": [
+    "section:b10bf15c-568d-4462-9033-44f99553b9a4"
+  ],
+  "source_plans": [
+    "plan:4921b6e9-92cf-40e0-86a5-5a8424ee377b",
+    "plan:a63dcc87-d10d-468e-abe6-62ea0bd387bc"
+  ],
+  "design_doc_refs": [
+    "design-doc:docs/architecture/product-roadmap.md"
+  ],
+  "agent_final_acceptance": {
+    "acceptance_kind": "agent_final_feature",
+    "target_cli": "feature.accept-candidate",
+    "payload_schema": "AgentFinalFeature",
+    "prefilled_payload": {
+      "feature_id": "920e9003-7fc1-40db-9fa5-bbf105963377",
+      "title": "Continue Opportunities in MAH",
+      "feature_loop_outcome": "A user selects an opportunity in Iron, continues its original goal and evidence in the matching real MAH task, sees actual progress and opens useful output. Retry, setup interruption and restart reuse the same request and task.",
+      "feature_loop_closure": {
+        "closed_loop_summary": "The user path starts with a selected opportunity and ends in identifiable real MAH work and its usable artifact. Saving context, submitting a task, navigating to it and completing work are distinct facts verified through supported receipts.",
+        "why_these_plans_are_one_feature": "The existing managed-project, entry-continuation and opportunity-reception steps share one original goal and receipt across setup and retry. Reusing the existing plan avoids a parallel execution route or fabricated preview work. The fixed-Iron complete-journey plan proves the entry and integration boundary; it remains independent of optional pet creation.",
+        "long_running_improvement_rationale": "Ongoing improvements can reduce entry friction, improve task navigation and explain blockers while preserving exact task identity, original evidence, idempotency and appropriate publication/payment approvals."
+      },
+      "discovered_from_candidate_id": "920e9003-7fc1-40db-9fa5-bbf105963377",
+      "source_plans": [
+        "4921b6e9-92cf-40e0-86a5-5a8424ee377b",
+        "a63dcc87-d10d-468e-abe6-62ea0bd387bc"
+      ],
+      "design_doc_refs": [
+        "docs/architecture/product-roadmap.md"
+      ],
+      "primary_journeys": [
+        "journey:selected-opportunity-real-mah-task-and-output"
+      ],
+      "produced_refs": [
+        "920e9003-7fc1-40db-9fa5-bbf105963377"
+      ],
+      "delivery_standard_pack": "product-capability-delivery-v1",
+      "improvement_state": "unreviewed"
+    },
+    "section_candidates": [
+      "section:b10bf15c-568d-4462-9033-44f99553b9a4"
+    ],
+    "section_options": [
+      {
+        "section_ref": "section:b10bf15c-568d-4462-9033-44f99553b9a4",
+        "label": "Core Experience"
+      }
+    ],
+    "agent_final_required_fields": [
+      "section",
+      "agent_final_rationale"
+    ]
+  },
+  "evidence_refs": [
+    "capability-candidate-decision:920e9003-7fc1-40db-9fa5-bbf105963377",
+    "plan:4921b6e9-92cf-40e0-86a5-5a8424ee377b",
+    "plan-contract:4921b6e9-92cf-40e0-86a5-5a8424ee377b",
+    "plan:a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+    "plan-contract:a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+    "design-doc:docs/architecture/product-roadmap.md"
+  ],
+  "review_assurance_observations": [
+    "observation:mah-distribution-user-journey-reviewed"
+  ],
+  "status": "accepted",
+  "candidate_write_provenance": {
+    "agent_id": "codex",
+    "model_id": "gpt-6",
+    "identity_source": "self_declared",
+    "execution_intent": "discover",
+    "output_contract": "mah.evolution.feature_candidate",
+    "candidate_decision_ref": "capability-candidate-decision:920e9003-7fc1-40db-9fa5-bbf105963377",
+    "algorithmic_extraction_result_source": "forbidden"
+  }
+}

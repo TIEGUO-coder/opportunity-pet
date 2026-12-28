@@ -1,0 +1,43 @@
+{
+  "schema_version": 5,
+  "feature_id": "920e9003-7fc1-40db-9fa5-bbf105963377",
+  "number": 3,
+  "title": "Continue Opportunities in MAH",
+  "journey": "A user selects an opportunity in Iron, continues its original goal and evidence in the matching real MAH task, sees actual progress and opens useful output. Retry, setup interruption and restart reuse the same request and task.",
+  "acceptance": "The user path starts with a selected opportunity and ends in identifiable real MAH work and its usable artifact. Saving context, submitting a task, navigating to it and completing work are distinct facts verified through supported receipts.",
+  "section_id": "b10bf15c-568d-4462-9033-44f99553b9a4",
+  "plans": [
+    {
+      "plan_id": "4921b6e9-92cf-40e0-86a5-5a8424ee377b",
+      "role": "build"
+    },
+    {
+      "plan_id": "a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+      "role": "build"
+    }
+  ],
+  "verification_step": {
+    "plan_id": "a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+    "step_id": "complete-product-journey-runtime"
+  },
+  "requirement_ids": [],
+  "feature_loop_outcome": "A user selects an opportunity in Iron, continues its original goal and evidence in the matching real MAH task, sees actual progress and opens useful output. Retry, setup interruption and restart reuse the same request and task.",
+  "feature_loop_closure": {
+    "closed_loop_summary": "The user path starts with a selected opportunity and ends in identifiable real MAH work and its usable artifact. Saving context, submitting a task, navigating to it and completing work are distinct facts verified through supported receipts.",
+    "why_these_plans_are_one_feature": "The existing managed-project, entry-continuation and opportunity-reception steps share one original goal and receipt across setup and retry. Reusing the existing plan avoids a parallel execution route or fabricated preview work. The fixed-Iron complete-journey plan proves the entry and integration boundary; it remains independent of optional pet creation.",
+    "long_running_improvement_rationale": "Ongoing improvements can reduce entry friction, improve task navigation and explain blockers while preserving exact task identity, original evidence, idempotency and appropriate publication/payment approvals."
+  },
+  "discovered_from_candidate_id": "920e9003-7fc1-40db-9fa5-bbf105963377",
+  "design_doc_refs": [
+    "docs/architecture/product-roadmap.md"
+  ],
+  "primary_journeys": [
+    "journey:selected-opportunity-real-mah-task-and-output"
+  ],
+  "produced_refs": [
+    "920e9003-7fc1-40db-9fa5-bbf105963377"
+  ],
+  "delivery_standard_pack": "product-capability-delivery-v1",
+  "improvement_state": "unreviewed",
+  "agent_final_rationale": "The user path starts with a selected opportunity and ends in identifiable real MAH work and its usable artifact. Saving context, submitting a task, navigating to it and completing work are distinct facts verified through supported receipts. The existing managed-project, entry-continuation and opportunity-reception steps share one original goal and receipt across setup and retry. Reusing the existing plan avoids a parallel execution route or fabricated preview work. The fixed-Iron complete-journey plan proves the entry and integration boundary; it remains independent of optional pet creation. Verification is unfinished; no Tasks or delivery evidence are carried into this clean template."
+}

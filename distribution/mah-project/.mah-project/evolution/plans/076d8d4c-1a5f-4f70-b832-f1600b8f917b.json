@@ -1,0 +1,18 @@
+{
+  "plan_id": "076d8d4c-1a5f-4f70-b832-f1600b8f917b",
+  "number": 8,
+  "former_handles": [],
+  "title": "Pet Behaviors and Action Packs — Build Your Own",
+  "requirement_ids": [],
+  "proposal_ids": [],
+  "change_request_ids": [],
+  "acceptance": "Optional downloader-owned future direction, excluded from the maintained first release and delivery commitment. A downloader adds their own pet behavior or validated action pack while keeping the default Iron experience usable. The project owner is not implementing or starting this extension. It stays in Later until a downloader deliberately adopts it. Start at src/pet-animation-timing.js, src/renderer.js and skills/pet-action-pack. Specify the added action, timing, transparent frames and import checks. Preserve the current pet until the entire replacement pack validates; verify interrupted transitions and restart.",
+  "status": "later",
+  "rationale": "Provide a clean English roadmap for downloaders: fixed Iron, scouting and real MAH work first; optional extensions in Later; no author tasks or automatic execution.",
+  "design_doc_refs": [
+    "docs/architecture/product-roadmap.md"
+  ],
+  "created_at": "2026-12-23T05:54:08.068Z",
+  "updated_at": "2026-12-23T05:54:08.068Z",
+  "schema_version": 5
+}

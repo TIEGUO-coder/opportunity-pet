@@ -1,0 +1,30 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { verifyDistributionRoadmap } = require('../src/mah-distribution');
+const template = path.resolve(__dirname, '../distribution/mah-project');
+assert.deepEqual(verifyDistributionRoadmap(template), { plans: 9, features: 5, later: 5, authorTasksIncluded: false, language: 'en' });
+const root = fs.mkdtempSync(path.join(os.tmpdir(), 'opportunity-pet-distribution-check-'));
+try {
+  fs.cpSync(template, root, { recursive: true });
+  fs.mkdirSync(path.join(root, '.mah'));
+  assert.throws(() => verifyDistributionRoadmap(root), /personal MAH runtime/);
+  fs.rmdirSync(path.join(root, '.mah'));
+  const featuresRoot = path.join(root, '.mah-project/evolution/features');
+  const file = path.join(featuresRoot, fs.readdirSync(featuresRoot).find(name => /^[a-f0-9-]{36}\.json$/i.test(name)));
+  const content = fs.readFileSync(file, 'utf8');
+  fs.unlinkSync(file);
+  assert.throws(() => verifyDistributionRoadmap(root), /populated Features catalog/);
+  fs.writeFileSync(file, content);
+  const plansRoot = path.join(root, '.mah-project/evolution/plans');
+  const plans = fs.readdirSync(plansRoot).filter(name => name.endsWith('.json')).map(name => JSON.parse(fs.readFileSync(path.join(plansRoot, name))));
+  const core = plans.find(plan => plan.status === 'ready');
+  const later = plans.find(plan => plan.status === 'later');
+  const contractPath = path.join(plansRoot, 'contracts', `${core.plan_id}.json`);
+  const contract = JSON.parse(fs.readFileSync(contractPath));
+  contract.contract.depends_on.push(later.plan_id);
+  fs.writeFileSync(contractPath, JSON.stringify(contract));
+  assert.throws(() => verifyDistributionRoadmap(root), /No core plan may depend on a Later extension/);
+} finally { fs.rmSync(root, { recursive: true, force: true }); }
+console.log('Clean English distribution roadmap, author-runtime exclusion and Later independence verified.');

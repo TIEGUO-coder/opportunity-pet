@@ -11,4 +11,6 @@ Choose Start scouting after selecting interests, or Skip and start scouting for 
 
 Keep the app inside runtime/ so it can discover this project. Copying only the app elsewhere loses this automatic binding.
 
-This project has no author task history, photos, accounts or research cache. Automatic Evolution and release are off. The hidden .project-origin.git folder is this copy's local project remote; keep it with the project.
+Workbench starts with an empty Tasks list. Plans and Features are already populated in English: fixed Iron → opportunity scouting → real MAH work and a useful result. Personalized Pet and other optional extensions are in Later for downloaders who choose to build them. These are plans, not completed work; opening the project starts no tasks. See docs/architecture/product-roadmap.md.
+
+This project has no author task history, photos, accounts, saved schedules or research cache. Tasks are created only by your own actions, such as Start scouting or submitting work in MAH. Automatic Evolution and release are off. The hidden .project-origin.git folder is this copy's local project remote; keep it with the project.

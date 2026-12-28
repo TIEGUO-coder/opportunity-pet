@@ -1,0 +1,18 @@
+{
+  "plan_id": "bdb98428-ac48-4689-8260-a077f4dba762",
+  "number": 2,
+  "former_handles": [],
+  "title": "Daily Opportunity Scout",
+  "requirement_ids": [],
+  "proposal_ids": [],
+  "change_request_ids": [],
+  "acceptance": "With fixed Iron, let a user choose or explicitly skip role and interests, start scouting, inspect actual source evidence and risks, save or skip an opportunity, and recover preferences and the selected opportunity after restart. Show empty, partial, blocked and cached results honestly. Verify the source and actual application journey separately. Custom data-source adapters remain optional Later scope.",
+  "status": "ready",
+  "rationale": "Provide a clean English roadmap for downloaders: fixed Iron, scouting and real MAH work first; optional extensions in Later; no author tasks or automatic execution.",
+  "design_doc_refs": [
+    "docs/architecture/product-roadmap.md"
+  ],
+  "created_at": "2026-12-23T05:53:47.165Z",
+  "updated_at": "2026-12-23T05:53:47.165Z",
+  "schema_version": 5
+}

@@ -1,0 +1,105 @@
+{
+  "schema_version": 4,
+  "candidate_id": "70607395-c73f-4391-8a3c-8ad5c9959f7b",
+  "agent_output_text_language": "en",
+  "agent_candidate_order": 2,
+  "feature_loop_title": "Daily Opportunity Scout",
+  "feature_loop_outcome": "With Iron already available, a user chooses or explicitly skips role and interests, starts scouting, inspects original demand evidence and risks, and saves or skips an opportunity. Empty, partial, blocked and cached results remain honest and state survives restart.",
+  "feature_loop_closure": {
+    "closed_loop_summary": "Explicit scouting starts with the user choice and ends with an understandable sourced opportunity or a truthful no-result state. Preferences, feedback, freshness and the current selection remain recoverable without custom-pet generation.",
+    "why_these_plans_are_one_feature": "The scouting implementation and verification steps are one closed user path from preference setup through research, evidence inspection and selection; provider setup, result parsing and feedback are not separate user-facing features. The fixed-Iron complete-journey plan proves the entry and integration boundary; it remains independent of optional pet creation.",
+    "long_running_improvement_rationale": "Long-term improvements can deepen relevance, explain evidence, improve partial-search recovery and preserve user feedback, while every source continues to respect the same provenance and truthful-result contract."
+  },
+  "feature_loop_anchor_ref": "capability-candidate-decision:70607395-c73f-4391-8a3c-8ad5c9959f7b",
+  "candidate_decision_ref": "capability-candidate-decision:70607395-c73f-4391-8a3c-8ad5c9959f7b",
+  "candidate_execution_boundary": {
+    "execution_intent": "discover",
+    "candidate_kind": "complete_closed_loop_feature",
+    "semantic_authority": "agent_final_judgment",
+    "candidate_semantic_source": "agent_output",
+    "algorithmic_candidate_input": "forbidden",
+    "input_boundary": "agent_authored_packet",
+    "output_contract": "mah.evolution.feature_candidate",
+    "candidate_source_policy": "agent_task_authored_only",
+    "candidate_input_source": "agent_task_complete_feature_output_only",
+    "algorithmic_extraction": "forbidden",
+    "algorithmic_result_candidate_policy": "never_candidate_even_if_candidate_shaped",
+    "algorithmic_extraction_result_input": "forbidden_even_when_candidate_shaped",
+    "renderer_projection": "forbidden"
+  },
+  "source_sections": [
+    "section:b10bf15c-568d-4462-9033-44f99553b9a4"
+  ],
+  "source_plans": [
+    "plan:bdb98428-ac48-4689-8260-a077f4dba762",
+    "plan:a63dcc87-d10d-468e-abe6-62ea0bd387bc"
+  ],
+  "design_doc_refs": [
+    "design-doc:docs/architecture/product-roadmap.md"
+  ],
+  "agent_final_acceptance": {
+    "acceptance_kind": "agent_final_feature",
+    "target_cli": "feature.accept-candidate",
+    "payload_schema": "AgentFinalFeature",
+    "prefilled_payload": {
+      "feature_id": "70607395-c73f-4391-8a3c-8ad5c9959f7b",
+      "title": "Daily Opportunity Scout",
+      "feature_loop_outcome": "With Iron already available, a user chooses or explicitly skips role and interests, starts scouting, inspects original demand evidence and risks, and saves or skips an opportunity. Empty, partial, blocked and cached results remain honest and state survives restart.",
+      "feature_loop_closure": {
+        "closed_loop_summary": "Explicit scouting starts with the user choice and ends with an understandable sourced opportunity or a truthful no-result state. Preferences, feedback, freshness and the current selection remain recoverable without custom-pet generation.",
+        "why_these_plans_are_one_feature": "The scouting implementation and verification steps are one closed user path from preference setup through research, evidence inspection and selection; provider setup, result parsing and feedback are not separate user-facing features. The fixed-Iron complete-journey plan proves the entry and integration boundary; it remains independent of optional pet creation.",
+        "long_running_improvement_rationale": "Long-term improvements can deepen relevance, explain evidence, improve partial-search recovery and preserve user feedback, while every source continues to respect the same provenance and truthful-result contract."
+      },
+      "discovered_from_candidate_id": "70607395-c73f-4391-8a3c-8ad5c9959f7b",
+      "source_plans": [
+        "bdb98428-ac48-4689-8260-a077f4dba762",
+        "a63dcc87-d10d-468e-abe6-62ea0bd387bc"
+      ],
+      "design_doc_refs": [
+        "docs/architecture/product-roadmap.md"
+      ],
+      "primary_journeys": [
+        "journey:choose-interests-scout-review-and-select"
+      ],
+      "produced_refs": [
+        "70607395-c73f-4391-8a3c-8ad5c9959f7b"
+      ],
+      "delivery_standard_pack": "product-capability-delivery-v1",
+      "improvement_state": "unreviewed"
+    },
+    "section_candidates": [
+      "section:b10bf15c-568d-4462-9033-44f99553b9a4"
+    ],
+    "section_options": [
+      {
+        "section_ref": "section:b10bf15c-568d-4462-9033-44f99553b9a4",
+        "label": "Core Experience"
+      }
+    ],
+    "agent_final_required_fields": [
+      "section",
+      "agent_final_rationale"
+    ]
+  },
+  "evidence_refs": [
+    "capability-candidate-decision:70607395-c73f-4391-8a3c-8ad5c9959f7b",
+    "plan:bdb98428-ac48-4689-8260-a077f4dba762",
+    "plan-contract:bdb98428-ac48-4689-8260-a077f4dba762",
+    "plan:a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+    "plan-contract:a63dcc87-d10d-468e-abe6-62ea0bd387bc",
+    "design-doc:docs/architecture/product-roadmap.md"
+  ],
+  "review_assurance_observations": [
+    "observation:scout-distribution-user-journey-reviewed"
+  ],
+  "status": "accepted",
+  "candidate_write_provenance": {
+    "agent_id": "codex",
+    "model_id": "gpt-6",
+    "identity_source": "self_declared",
+    "execution_intent": "discover",
+    "output_contract": "mah.evolution.feature_candidate",
+    "candidate_decision_ref": "capability-candidate-decision:70607395-c73f-4391-8a3c-8ad5c9959f7b",
+    "algorithmic_extraction_result_source": "forbidden"
+  }
+}

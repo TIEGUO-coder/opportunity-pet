@@ -1,0 +1,10 @@
+{
+  "plans": {
+    "bdb98428-ac48-4689-8260-a077f4dba762": {
+      "location": "active",
+      "number": 2
+    }
+  },
+  "prefix": "bd",
+  "schema_version": 1
+}

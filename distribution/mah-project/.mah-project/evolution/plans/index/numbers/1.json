@@ -1,0 +1,42 @@
+{
+  "plans": {
+    "1": {
+      "location": "active",
+      "plan_id": "326d4d13-bc18-4e27-96dd-a5494c0a0f87"
+    },
+    "2": {
+      "location": "active",
+      "plan_id": "bdb98428-ac48-4689-8260-a077f4dba762"
+    },
+    "3": {
+      "location": "active",
+      "plan_id": "4921b6e9-92cf-40e0-86a5-5a8424ee377b"
+    },
+    "4": {
+      "location": "active",
+      "plan_id": "a63dcc87-d10d-468e-abe6-62ea0bd387bc"
+    },
+    "5": {
+      "location": "active",
+      "plan_id": "558f1632-3220-466b-bbb3-571a081e2dda"
+    },
+    "6": {
+      "location": "active",
+      "plan_id": "f3c1858d-fde4-4e35-a4fd-65cf92f380f8"
+    },
+    "7": {
+      "location": "active",
+      "plan_id": "09c7d290-2041-4df7-9657-4e8237435795"
+    },
+    "8": {
+      "location": "active",
+      "plan_id": "076d8d4c-1a5f-4f70-b832-f1600b8f917b"
+    },
+    "9": {
+      "location": "active",
+      "plan_id": "97fdca47-507d-46bd-937f-5382c662e28d"
+    }
+  },
+  "schema_version": 1,
+  "segment_start": 1
+}

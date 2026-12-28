@@ -1,6 +1,11 @@
 {
-  "schema_version": 3,
-  "project_id": "4c026b8f-b988-4586-9012-dd7f16b6722f",
+  "schema_version": 4,
+  "project_id": "f07e647f-762d-41b8-ae03-95c6d9a615a5",
+  "versioning": {
+    "mode": "mah",
+    "major_minor": "0.1",
+    "serial_start": 1
+  },
   "between_rounds_release_profile_id": null,
   "release_profiles": []
 }
