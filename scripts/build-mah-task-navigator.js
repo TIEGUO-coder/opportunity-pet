@@ -26,8 +26,9 @@ async function buildBridge(arch = process.arch) {
   try { developerRoot = require('node:child_process').execFileSync('/usr/bin/xcode-select', ['--print-path'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(); } catch { /* Compilation is optional in source mode. */ }
   const compiler = [path.join(developerRoot, 'usr/bin/clang++'), path.join(developerRoot, 'Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++')].find(file => developerRoot && fs.existsSync(file));
   if (!compiler) throw new Error('Automatic prefill needs Xcode Command Line Tools. The source app can copy the draft instead.');
+  const { stdout: sdkPath } = await execFile('/usr/bin/xcrun', ['--sdk', 'macosx', '--show-sdk-path']);
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  await execFile(compiler, ['-std=c++17', '-fobjc-arc', '-O1', '-bundle', '-undefined', 'dynamic_lookup',
+  await execFile(compiler, ['-isysroot', sdkPath.trim(), '-std=c++17', '-fobjc-arc', '-O1', '-bundle', '-undefined', 'dynamic_lookup',
     '-target', `${arch === 'x64' ? 'x86_64' : arch}-apple-macos11.0`, '-framework', 'Cocoa', '-framework', 'ApplicationServices',
     '-I', include, source, '-o', target], { timeout: 180000 });
   return target;
