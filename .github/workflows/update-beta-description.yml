@@ -1,0 +1,55 @@
+name: Update prebuilt beta description
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/prebuilt-beta-release.md'
+      - '.github/workflows/update-beta-description.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  describe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: docs/prebuilt-beta-release.md
+          sparse-checkout-cone-mode: false
+      - name: Correct description without rebuilding or changing downloads
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('node:fs');
+            const body = fs.readFileSync('docs/prebuilt-beta-release.md', 'utf8');
+            const name = body.split('\n')[0].replace(/^#\s+/, '');
+            if (/roadmap/i.test(name) || /nine complete English Plans/i.test(body)) {
+              throw new Error('The release must describe the opportunity pet user flow.');
+            }
+            const scope = { owner: context.repo.owner, repo: context.repo.repo };
+            const before = (await github.rest.repos.getReleaseByTag({
+              ...scope, tag: 'mah-beta-v0.1.9-beta.2'
+            })).data;
+            const fingerprint = assets => JSON.stringify(assets.map(a => ({
+              id: a.id, name: a.name, size: a.size
+            })).sort((a,b) => a.id-b.id));
+            await github.rest.repos.updateRelease({
+              ...scope, release_id: before.id, name, body,
+              prerelease: true, make_latest: 'false'
+            });
+            const after = (await github.rest.repos.getRelease({
+              ...scope, release_id: before.id
+            })).data;
+            if (after.name !== name || after.body.trim() !== body.trim()) {
+              throw new Error('Release description readback differs.');
+            }
+            if (fingerprint(before.assets) !== fingerprint(after.assets)) {
+              throw new Error('Download assets unexpectedly changed.');
+            }
+            core.notice('Release description corrected; download assets unchanged.');
