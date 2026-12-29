@@ -60,7 +60,7 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: mah-beta-v0.1.9-beta.2
-          name: Opportunity Pet 0.2.0 — Clean English Roadmap Beta
+          name: Opportunity Pet — Legacy Prebuilt macOS Beta
           prerelease: true
           make_latest: false
           body_path: docs/clean-english-release.md

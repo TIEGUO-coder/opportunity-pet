@@ -1,18 +1,28 @@
-# Opportunity Pet 0.2.0 — Clean English Roadmap Beta
+# Opportunity Pet — Legacy Prebuilt macOS Beta
 
-Download **OpportunityPet-beta.zip** and its matching checksum below. Assets marked legacy are the previous package.
+Opportunity Pet is a floating desktop companion that helps you discover opportunities, inspect their sources, and continue a chosen opportunity in MAH.
 
-Fresh downloads start with **zero Tasks**, **nine complete English Plans**, and **five complete English Features**. Plans contain **Now 3, Next 1, Later 5**. **Personalized Pet — Build Your Own** stays in **Later**, alongside four optional extensions for users to build themselves.
+**Recommended setup:** follow the current [Source Setup](https://github.com/TIEGUO-coder/opportunity-pet#source-setup). Install MAH, Node.js 22.12+ with npm, and Git; run the one-time initializer, then open the generated project in MAH and click **Open Iron**. The transparent desktop pet and opportunity cards are retained.
 
-First experience: **fixed Iron → discover and choose an opportunity → continue in MAH → inspect useful output**. Photo uploads and custom pet generation are optional future work.
+## Existing prebuilt download
 
-No author Tasks, schedules, research cache, account data, or delivery history are included. Automatic Evolution and automatic release are off. Opening the project starts no research or implementation; Tasks appear after the user's explicit actions.
+This older prebuilt package remains available for testers: [OpportunityPet-beta.zip](https://github.com/TIEGUO-coder/opportunity-pet/releases/download/mah-beta-v0.1.9-beta.2/OpportunityPet-beta.zip) and its [SHA-256 checksum](https://github.com/TIEGUO-coder/opportunity-pet/releases/download/mah-beta-v0.1.9-beta.2/OpportunityPet-beta.zip.sha256). Assets marked legacy are earlier copies.
 
-## Open the project
+This package includes predefined MAH development Plans and Features. These records describe planned work; they are not discovered opportunities or completed deliverables. Use the current source initializer for an independent project without those preloaded development records.
 
-1. Install [MAH](https://mah.bot/download) and sign in.
-2. Extract the ZIP and keep the complete **OpportunityPet** folder together.
-3. In MAH select **Open Existing Project**, choose the outer **OpportunityPet** folder, then **Open Iron**.
-4. Choose interests or explicitly skip, then select **Start scouting** when ready. Research uses your own MAH Agent access and may consume credits.
+## User flow
 
-This universal Mac package is an **unnotarized beta with an ad-hoc integrity signature**. See **FIRST_OPEN.md** for first-open instructions. The clean project state has been checked in MAH; planned future acceptance work remains planned.
+1. Open **Iron** on your desktop from the MAH project sidebar.
+2. Choose your role and interests, then **Start scouting**. Review a sourced opportunity from the existing English library while MAH background research updates results. Research uses your own MAH agent access and may consume credits.
+3. Choose **Make this happen** to prepare an English requirement draft for MAH. In the current source app, automatic prefill is optional; if unavailable, the complete draft is copied and the card shows where to paste it.
+4. Review or edit the requirement and submit it yourself. The pet then guides you using confirmed MAH status. Approval and enabling **Automatic Evolution** remain your decisions in MAH.
+
+Personalizing your pet in MAH is optional. You can start discovering opportunities with the included Iron.
+
+## First open of this older package
+
+Install [MAH](https://mah.bot/download), extract the ZIP, keep the complete **OpportunityPet** folder together, and open that outer folder in MAH. Click **Open Iron**.
+
+The prebuilt Mac package is **not Developer ID signed or Apple notarized**. Its ad-hoc signature provides integrity checks, not Apple approval. Follow **FIRST_OPEN.md** for macOS first-open instructions. The source setup is a separate installation method and does not guarantee prompt-free execution under every Mac policy.
+
+Opening the project alone starts no research or implementation. The published package excludes author Tasks, schedules, account data, research cache and delivery history; Automatic Evolution and automatic release are off.
